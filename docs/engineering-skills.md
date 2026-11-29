@@ -62,7 +62,13 @@ Name the skill in your ask when you want it for sure: "Rui, use systematic-debug
 | Ponytail | https://github.com/DietrichGebert/ponytail (MIT) | Makes Claude write the smallest code that works, and `/ponytail-review`. Runs two small Node hooks; writes a cost log to `~/.config/ponytail/` (nothing leaves the laptop unless you set a webhook) | Laptop (repo settings) |
 | unslop | Anthropic plugin directory (community) | Removes AI-sounding phrasing from writing (EN/DE). For outreach, grants, website | claude.ai |
 
-Not added: Agent Reach (https://github.com/Panniantong/Agent-Reach, MIT). It reads X, Reddit, YouTube, LinkedIn jobs; login channels copy your Chrome logins into its own browser, and it is sponsored by scraping and proxy firms. Only the no-login channels (YouTube subtitles, GitHub, web) would fit our "public sources, no scraping" rule.
+Agent Reach (https://github.com/Panniantong/Agent-Reach, MIT), laptop only, **no-login channels only** (github, youtube, web, plus v2ex/bilibili defaults). Install in PowerShell:
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+agent-reach setup
+```
+Never `pip install agent-reach` (that PyPI package is someone else's). Don't run `agent-reach add reddit/linkedin/twitter/...`: those copy your Chrome logins and break our "public sources, no scraping" rule.
 
 Remove Ponytail cleanly: run `node scripts/uninstall.js` from its plugin folder first, then `/plugin remove ponytail`.
 
