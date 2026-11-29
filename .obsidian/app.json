@@ -1,0 +1,18 @@
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "notes",
+  "attachmentFolderPath": "notes/attachments",
+  "alwaysUpdateLinks": true,
+  "useMarkdownLinks": false,
+  "newLinkFormat": "absolute",
+  "showUnsupportedFiles": false,
+  "userIgnoreFilters": [
+    ".claude/",
+    "website/assets/",
+    "website/src/",
+    "product/sim/so101_sim/",
+    "product/teach/retarget/",
+    "product/teach/tests/",
+    "product/sim/tests/"
+  ]
+}

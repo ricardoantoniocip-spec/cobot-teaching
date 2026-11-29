@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"type": "file", "path": "notes/Robotonic.md", "title": "Robotonic (start here)"},
+    {"type": "file", "path": "notes/Pivot map.canvas", "title": "Pivot map"},
+    {"type": "file", "path": "docs/context.md", "title": "Project context"}
+  ]
+}

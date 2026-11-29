@@ -7,3 +7,13 @@ outputs/
 *.mp4
 product/teach/models/
 video_data/
+
+# Obsidian: share settings, not personal window state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/
+.obsidian/themes/
+.obsidian/appearance.json
+.obsidian/hotkeys.json
+.trash/
