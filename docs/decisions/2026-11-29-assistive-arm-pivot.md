@@ -1,7 +1,9 @@
-# 2026-11-29: Pivot to a low-cost assistive arm with a vision + LLM assistant
+# 2026-11-29: Pivot to one arm platform: assistive arm first, home rehab later
 
 ## What
 Robotonic moves from cobot teaching for integrators to a low-cost assistive robot arm for people who can't use their own arms (ALS, high spinal cord injury, SMA, MS). The arm has a camera and a language model inside: the user says "get me the cup", it finds the cup and does the task. A carer teaches new tasks by showing. Target price EUR 1,500-2,500. First task: drinking at a table. Ricardo will redesign the arm hardware later (mechanical design background); the SO-101 is the prototype.
+
+Later (same day) Ricardo chose the platform path: design one back-drivable, force-sensing, gentle arm once. Sell it first as the assistive arm (likely MDR class I, self-certified). Add a home rehab mode later (physio teaches exercises, assist-as-needed, physio dashboard), likely class IIa with a notified body and high risk under the AI Act, so only with a clinic partner, a co-founder and some revenue. Rehab deep dive: https://claude.ai/artifact/Txrhnkw3PrvCn2W1gS6Xqp (rehab robots about USD 403M in 2025, upper limb USD 200M, https://www.gminsights.com/industry-analysis/rehabilitation-robots-market).
 
 ## Why
 - Ricardo feels programming cobots in industry is already easy, so the old offer solves a small problem.

@@ -3,6 +3,7 @@
 Shared facts for every agent and skill. Last updated 2026-11-29.
 
 ## PIVOT (2026-11-29)
+- Platform path (chosen 2026-11-29): one back-drivable arm, sold first as the assistive arm, home rehab mode later with a clinic partner (rehab deep dive https://claude.ai/artifact/Txrhnkw3PrvCn2W1gS6Xqp).
 - New direction: a low-cost assistive arm (target EUR 1,500-2,500) with a camera and an LLM inside, for people who can't use their arms (ALS, spinal cord injury, SMA, MS). "Get me the cup" -> finds it -> learned skill does it; carers teach new tasks by showing. First task: drinking at a table. Ricardo redesigns the hardware later. See docs/decisions/2026-11-29-assistive-arm-pivot.md and the market page https://claude.ai/artifact/GBK1atUGwehQX2MYC9AXoc.
 - Market: about USD 10M a year, 11-12% growth, arms USD 20-35k; NL insurance pays (about 150 devices a year). Rivals: Kinova JACO, Assistive Innovations iARM (NL), Obi, Bestic; vision/voice: Sielo Robotics (Canada), VoiceGuard paper (SmolVLA on SO-101), Hello Robot Stretch 4.
 - The cobot-teaching sections below are kept as history and reusable tech; they are no longer the offer.
