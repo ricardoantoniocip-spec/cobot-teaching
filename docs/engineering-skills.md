@@ -54,6 +54,24 @@ Name the skill in your ask when you want it for sure: "Rui, use systematic-debug
 - On the laptop, run `/fewer-permission-prompts` after a week. It allow-lists the safe commands you approve again and again.
 - Keep CLAUDE.md short. Every session reads it.
 
+## Added 2026-11-29
+| What | Source | What it does | Where |
+|---|---|---|---|
+| claude-code-setup | https://github.com/anthropics/claude-plugins-official (Anthropic) | Looks at the repo and suggests hooks, skills, MCP servers and subagents | Laptop (repo settings) + claude.ai |
+| EGM (Elephant-Goldfish Model) | https://github.com/google/elephant-goldfish-model (Google, Apache-2.0) | `/egm:egm-brainstorm`, `/egm:egm-draft`, `/egm:egm-review`: draft a design spec with context, then fresh reviewers with no context check it. Use for the assistive-arm redesign spec | Laptop (repo settings) |
+| Ponytail | https://github.com/DietrichGebert/ponytail (MIT) | Makes Claude write the smallest code that works, and `/ponytail-review`. Runs two small Node hooks; writes a cost log to `~/.config/ponytail/` (nothing leaves the laptop unless you set a webhook) | Laptop (repo settings) |
+| unslop | Anthropic plugin directory (community) | Removes AI-sounding phrasing from writing (EN/DE). For outreach, grants, website | claude.ai |
+
+Agent Reach (https://github.com/Panniantong/Agent-Reach, MIT), laptop only, **no-login channels only** (github, youtube, web, plus v2ex/bilibili defaults). Install in PowerShell:
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+agent-reach setup
+```
+Never `pip install agent-reach` (that PyPI package is someone else's). Don't run `agent-reach add reddit/linkedin/twitter/...`: those copy your Chrome logins and break our "public sources, no scraping" rule.
+
+Remove Ponytail cleanly: run `node scripts/uninstall.js` from its plugin folder first, then `/plugin remove ponytail`.
+
 ## Looked at and left out (for now)
 | What | Source | Why not now |
 |---|---|---|

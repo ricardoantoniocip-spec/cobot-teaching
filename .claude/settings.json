@@ -5,6 +5,18 @@
         "source": "github",
         "repo": "huggingface/skills"
       }
+    },
+    "egm": {
+      "source": {
+        "source": "github",
+        "repo": "google/elephant-goldfish-model"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
     }
   },
   "enabledPlugins": {
@@ -12,7 +24,10 @@
     "security-guidance@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "hf-cli@huggingface-skills": true,
-    "huggingface-trackio@huggingface-skills": true
+    "huggingface-trackio@huggingface-skills": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "egm@egm": true,
+    "ponytail@ponytail": true
   },
   "env": {
     "ENABLE_STOP_REVIEW": "0"
