@@ -1,0 +1,207 @@
+{
+	"nodes": [
+		{
+			"id": "g_old",
+			"type": "group",
+			"label": "Before (Oct to Nov 2026)",
+			"x": -760,
+			"y": -260,
+			"width": 420,
+			"height": 620,
+			"color": "1"
+		},
+		{
+			"id": "g_new",
+			"type": "group",
+			"label": "Now (from 29 Nov 2026)",
+			"x": -260,
+			"y": -460,
+			"width": 1420,
+			"height": 1020,
+			"color": "4"
+		},
+		{
+			"id": "old",
+			"type": "file",
+			"file": "notes/Cobot teaching (superseded).md",
+			"x": -720,
+			"y": -200,
+			"width": 340,
+			"height": 180,
+			"color": "1"
+		},
+		{
+			"id": "rej",
+			"type": "text",
+			"text": "**Rejected 29 Nov**\n- learned cobot skills\n- demo data\n- policy testing\n- operator buddy (privacy)\n- visual inspection (crowded)",
+			"x": -720,
+			"y": 40,
+			"width": 340,
+			"height": 200,
+			"color": "1"
+		},
+		{
+			"id": "opts",
+			"type": "file",
+			"file": "notes/Pivot options 2026-11-29.md",
+			"x": -220,
+			"y": -60,
+			"width": 300,
+			"height": 160
+		},
+		{
+			"id": "arm",
+			"type": "file",
+			"file": "notes/Assistive arm.md",
+			"x": 160,
+			"y": -120,
+			"width": 340,
+			"height": 280,
+			"color": "4"
+		},
+		{
+			"id": "mkt",
+			"type": "file",
+			"file": "notes/Market research.md",
+			"x": 600,
+			"y": -420,
+			"width": 320,
+			"height": 200,
+			"color": "5"
+		},
+		{
+			"id": "rehab",
+			"type": "file",
+			"file": "notes/Home rehab (later).md",
+			"x": 600,
+			"y": 280,
+			"width": 320,
+			"height": 200,
+			"color": "3"
+		},
+		{
+			"id": "tests",
+			"type": "file",
+			"file": "notes/SO-101 tests.md",
+			"x": 160,
+			"y": 240,
+			"width": 340,
+			"height": 240,
+			"color": "6"
+		},
+		{
+			"id": "sw",
+			"type": "file",
+			"file": "notes/Software.md",
+			"x": 600,
+			"y": -160,
+			"width": 320,
+			"height": 180
+		},
+		{
+			"id": "next",
+			"type": "text",
+			"text": "**Next steps**\n1. Talk to 3-5 OTs, users, carers\n2. Drinking test on SO-101 (mouth marker)\n3. Failures become the redesign spec\n4. Redesign a back-drivable arm",
+			"x": 980,
+			"y": -160,
+			"width": 300,
+			"height": 220,
+			"color": "2"
+		},
+		{
+			"id": "carry",
+			"type": "text",
+			"text": "**Carries over**\nSO-101, teach pendant, freedrive, object detector, ACT/SmolVLA, twin, LLM task pattern",
+			"x": -220,
+			"y": 180,
+			"width": 300,
+			"height": 180
+		}
+	],
+	"edges": [
+		{
+			"id": "old-opts",
+			"fromNode": "old",
+			"fromSide": "right",
+			"toNode": "opts",
+			"toSide": "left",
+			"label": "why it changed"
+		},
+		{
+			"id": "rej-opts",
+			"fromNode": "rej",
+			"fromSide": "right",
+			"toNode": "opts",
+			"toSide": "left"
+		},
+		{
+			"id": "opts-arm",
+			"fromNode": "opts",
+			"fromSide": "right",
+			"toNode": "arm",
+			"toSide": "left",
+			"label": "picked"
+		},
+		{
+			"id": "arm-mkt",
+			"fromNode": "arm",
+			"fromSide": "top",
+			"toNode": "mkt",
+			"toSide": "left",
+			"label": "evidence"
+		},
+		{
+			"id": "arm-rehab",
+			"fromNode": "arm",
+			"fromSide": "bottom",
+			"toNode": "rehab",
+			"toSide": "left",
+			"label": "later, same arm"
+		},
+		{
+			"id": "arm-tests",
+			"fromNode": "arm",
+			"fromSide": "bottom",
+			"toNode": "tests",
+			"toSide": "top",
+			"label": "prove it first"
+		},
+		{
+			"id": "arm-sw",
+			"fromNode": "arm",
+			"fromSide": "right",
+			"toNode": "sw",
+			"toSide": "left",
+			"label": "uses"
+		},
+		{
+			"id": "carry-arm",
+			"fromNode": "carry",
+			"fromSide": "right",
+			"toNode": "arm",
+			"toSide": "left"
+		},
+		{
+			"id": "old-carry",
+			"fromNode": "old",
+			"fromSide": "bottom",
+			"toNode": "carry",
+			"toSide": "left",
+			"label": "reused"
+		},
+		{
+			"id": "tests-next",
+			"fromNode": "tests",
+			"fromSide": "right",
+			"toNode": "next",
+			"toSide": "bottom"
+		},
+		{
+			"id": "mkt-next",
+			"fromNode": "mkt",
+			"fromSide": "bottom",
+			"toNode": "next",
+			"toSide": "top"
+		}
+	]
+}

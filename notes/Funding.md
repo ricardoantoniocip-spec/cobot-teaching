@@ -1,0 +1,14 @@
+---
+tags: [hub, funding]
+---
+# Funding
+
+Up: [[Robotonic]]
+
+- [[funding/grants-2026-11-01|Grants check 2026-11-01]] (latest)
+- [[funding/grants-2026-10-27|Grants check 2026-10-27]]
+- Funding map page: [Funding map](https://claude.ai/artifact/3ZiqBX49jChPb4wPnpo2zo)
+- WBSO 2027 draft: [WBSO draft](https://claude.ai/artifact/7FUh4Bzw7RMJwVFz12Wiuj) (deadline 20 Dec 2026, written for cobot teaching, needs updating)
+- Portugal grants: [PT grants and leads](https://claude.ai/artifact/8SXX6nMSMowaCxfdx1u1WX)
+
+To do after the pivot: re-check grants for assistive and health tech (e.g. medical device and e-health calls). Ask Claude for the `grant-check` skill.

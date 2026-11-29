@@ -73,3 +73,7 @@ Shared facts for every agent and skill. Last updated 2026-11-15.
 - Never send, post or schedule messages. Draft only.
 - Source URL for every number about markets, funding or competitors.
 - Never invent traction, interview results or quotes.
+
+## Notes in Obsidian (2026-11-29)
+- The repo root is an Obsidian vault. Start note: notes/Robotonic.md; pivot map: notes/Pivot map.canvas; guide: docs/obsidian.md.
+- When adding a report, decision or guide, add a link to it in the matching hub note in notes/ (Decisions, Software, SO-101 tests, Market research, Customers and outreach, Funding, Learning, Hardware, Artifacts).
