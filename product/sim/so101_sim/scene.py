@@ -46,6 +46,7 @@ SCENE_XML = """<mujoco model="so101_kitting">
     <site name="place_zone" type="cylinder" pos="{qx} {qy} 0.0005" size="0.03 0.0005" rgba="0.2 0.8 0.3 0.5"/>
     <camera name="top" pos="0.22 0 0.75" xyaxes="0 -1 0 1 0 0"/>
     <camera name="front" pos="0.7 0 0.35" xyaxes="0 1 0 -0.4 0 0.9"/>
+    <camera name="wrist" pos="0 0 1" fovy="75"/>  <!-- moved onto the gripper by `look` (example wrist mount) -->
   </worldbody>
 </mujoco>
 """

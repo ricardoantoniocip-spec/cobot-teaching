@@ -88,6 +88,17 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--roll-gain", type=float, default=1.0, help="gripper roll per degree of palm turn (-1 if it turns the wrong way)")
     s.add_argument("--flex-gain", type=float, default=1.0, help="gripper tilt per degree of hand tilt (-1 if it tilts the wrong way)")
 
+    s = sub.add_parser("look", help="test look-before-pick: find the part by name in a twin camera, compare with the truth")
+    s.add_argument("--object", default="blue block", help="what to look for (the twin's part is a blue block)")
+    s.add_argument("--view", default="wrist", choices=["top", "front", "wrist", "all"])
+    s.add_argument("--trials", type=int, default=1, help="random part positions")
+    s.add_argument("--part", help="part position x,y in mm for the first trial")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--model", default="fast", help="fast (OmDet-Turbo) / accurate (LLMDet tiny) / a Hugging Face id")
+    s.add_argument("--device", choices=["cuda", "cpu"])
+    s.add_argument("--save", type=Path, help="save the camera pictures with the box, e.g. look.jpg")
+    s.add_argument("--json", action="store_true", help="print every look")
+
     s = sub.add_parser("to-lerobot")
     s.add_argument("dir", type=Path, help="folder with episode_*.npz from `demos` or `from-video`")
     s.add_argument("repo_id", help="e.g. ricardocipriano/so101_sim_pick_place")
@@ -102,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--video-dir", type=Path)
 
     a = p.parse_args(argv)
+
+    if a.cmd == "look":
+        from .look import print_results, run
+
+        part = [float(v) / 1000 for v in a.part.split(",")] if a.part else None
+        print_results(run(a.object, a.view, a.trials, a.seed, part, a.save, a.model, a.device), a.json)
+        return 0
 
     if a.cmd == "fetch":
         from .fetch import fetch
