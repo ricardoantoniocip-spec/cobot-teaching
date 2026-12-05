@@ -39,9 +39,15 @@ import numpy as np
 from .object_motion import NoObjectMotion, _like
 
 DEFAULT_MODEL = "iSEE-Laboratory/llmdet_tiny"
+# About 8 times faster (0.6 s per picture on a 4-core CPU against 5 s), a little less sure of itself.
+# Apache-2.0. Used by `python -m retarget.find` (look before pick). Needs timm and torchvision too.
+FAST_MODEL = "omlab/omdet-turbo-swin-tiny-hf"
+# Short names for --model
+MODELS = {"fast": FAST_MODEL, "accurate": DEFAULT_MODEL}
 # Looked for when no name is given. Plain words work best with these detectors.
 GENERIC_NAMES = ["box", "carton", "bottle", "can", "cup", "block", "part", "tool", "bag", "object"]
 NOT_OBJECTS = {"hand", "person", "arm", "man", "woman"}
+DISTRACTORS = ["robot arm", "hand", "person", "table"]
 EVERY_S = 0.5
 MIN_SCORE = 0.3
 
@@ -143,14 +149,28 @@ class Detector:
         if device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("cuda asked for, but this torch build cannot use the graphics card. Run: python -m so101_sim devices")
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")  # the graphics card when torch can use it
+        model_id = MODELS.get(model_id, model_id)
         self.processor = AutoProcessor.from_pretrained(model_id)
         self.model = AutoModelForZeroShotObjectDetection.from_pretrained(model_id).to(self.device).eval()
         self.model_id = model_id
+        # OmDet-Turbo takes a list of names and has its own post-processing; Grounding-DINO-style models take one text
+        self.list_style = getattr(self.model.config, "model_type", "") == "omdet-turbo"
 
     def find(self, image_bgr: np.ndarray, names: list[str], min_score: float = MIN_SCORE) -> list[Detection]:
         from PIL import Image
 
         img = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
+        if self.list_style:
+            # Extra names soak up the arm, the hand and the table, so they do not come back as the object
+            labels = [n.strip().lower() for n in names] + [w for w in DISTRACTORS if all(w not in n.lower() for n in names)]
+            inputs = self.processor(images=img, text=labels, task="Detect " + ", ".join(names) + ".", return_tensors="pt").to(self.device)
+            with self.torch.no_grad():
+                out = self.model(**inputs)
+            res = self.processor.post_process_grounded_object_detection(
+                out, text_labels=[labels], target_sizes=[img.size[::-1]], threshold=min_score, nms_threshold=0.3)[0]  # fmt: skip
+            keep = set(labels[: len(names)])
+            return [Detection(str(lab), float(s), tuple(float(v) for v in b))
+                    for s, lab, b in zip(res["scores"], res["text_labels"], res["boxes"]) if lab in keep]  # fmt: skip
         text = " ".join(n.strip().lower().rstrip(".") + "." for n in names)
         inputs = self.processor(images=img, text=text, return_tensors="pt").to(self.device)
         with self.torch.no_grad():
