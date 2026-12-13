@@ -86,7 +86,30 @@ Holding 1 kg fully stretched for a long time is above the continuous rating. The
 - Current sensing in the driver = force sensing. Use it for contact detection and to limit force near the face.
 - Power: 24 V supply. When power fails, the driver shorts the motor phases (dynamic braking) so the arm sinks slowly instead of dropping. The springs help too.
 
-## 5. RA-1 gearbox v0.1 (printable)
+## 5a. RA-1 120 mm version for the STS3215 (current, 2026-12-13)
+Ricardo's size: **120 mm outside diameter, ring gear inner (tooth tip) diameter 105 mm.**
+
+![RA-1 120 mm, exploded, with the STS3215](img/ra1_120_exploded.png)
+
+- Module 1.5, 25° pressure angle, sun 12 / 3 planets 30 / ring 72 teeth: **1:7**. Ring pitch 108 mm, tip 105 mm, root 111.75 mm. Face width 20 mm.
+- Bigger teeth than v0.1, so about 10 MPa tooth stress at servo stall (v0.1: 14 MPa).
+- Only about 4 mm of wall is left outside the teeth. So the ring is **one piece with straight (spur) teeth**: every part slides in from the top, with no split ring and no screws through the thin wall. All screws go into the solid zones above and below the teeth (6 x M3 on a 100 mm circle).
+- Servo numbers were measured from `STS3215_03a v1.step`. Shaft is 12.5 mm off the body centre. The horn is a 20 mm disc with 4 holes on a 13.9 mm circle (2.5 mm, for M3 self-tapping screws). The top face has 4 x M2 holes at 8.3 and 29.0 mm from the shaft, ±10.2 mm. The servo hangs from the cradle deck with 4 x M2 screws.
+- Checked in CAD: gears mesh with 0 overlap, and no part touches another or the real servo model.
+- Height: cradle 42 mm + ring housing 32 mm + top cap 9 mm, about 85 mm in total (the servo sits inside the cradle).
+- Source: `cad/ra1_120.py` (`python cad/ra1_120.py OUTDIR [STS3215.step]`, about 30 s). Files: project files `gearbox-ra1/120-servo/` (STL per part + STEP assembly with the servo).
+
+Parts: `servo_cradle`, `sun`, `planet` (x3), `carrier_lower`, `carrier_upper`, `ring_housing`, `top_cap`.
+
+Assembly:
+1. Push the servo up into `servo_cradle` and fix it with 4 x M2x6 through the deck into its top face.
+2. Screw `sun` onto the horn: 4 x M3x10 self-tapping, from above.
+3. Bolt `ring_housing` onto the cradle: 6 x M3x40 from below.
+4. Press two 683ZZ into each planet and 3 dowels (3x30 mm) into `carrier_lower`. Drop the carrier in, then slide the planets onto the dowels.
+5. Put `carrier_upper` on the dowels and join the halves with 3 x M3x35.
+6. Press the 6810 into `top_cap`, slide it over the carrier hub, and fix it with 6 x M3x10.
+
+## 5. RA-1 gearbox v0.1 (herringbone, 124 mm, first design)
 ![RA-1 servo version, exploded](img/ra1_servo_exploded.png)
 
 Printed files are in the project files folder `gearbox-ra1/` (not in git): `stl-servo/` + `ra1_servo_assembly.step`, and `stl-bldc/` + `ra1_bldc_assembly.step`. Source: `cad/planetary.py` (CadQuery, all numbers in the `P` dict). `input="servo"` gives a sun hub that bolts to the STS3215 horn and a `servo_cradle` that holds the servo on the gearbox axis. `input="bldc"` gives the 8108 `motor_can` and `back_plate` instead. Measure the horn screw circle and the servo ears first (`SERVO_*`, placeholders now). `python cad/planetary.py OUTDIR` checks the gear mesh, writes one STL per part and a STEP assembly for SOLIDWORKS. `python cad/render.py OUTDIR out.png` makes the exploded picture.
@@ -149,6 +172,6 @@ Brushless version:
 - Total about EUR 420-860. The motor price decides it. Target: below EUR 500, so find a cheap 8108-size motor.
 
 ## Next
-1. Measure the STS3215 horn (screw circle, diameter, thickness) and the ear holes, update `SERVO_*` in `cad/planetary.py`.
+1. Print the 120 mm version (`gearbox-ra1/120-servo/`) in PETG and run tests 1, 2, 4 and 5.
 2. Print one RA-1 and run tests 1-4.
 3. Then the belt stage and the shoulder turret.

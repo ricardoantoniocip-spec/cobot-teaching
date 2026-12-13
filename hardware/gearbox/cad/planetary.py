@@ -86,6 +86,8 @@ def tooth_outline(z, *, add, ded, thick_adj, steps=8):
 def gear_solid(pts, r_pitch, hand, face, helix):
     """Herringbone extrusion of a 2D outline, centred on z=0 .. face."""
     h = face / 2
+    if helix == 0:  # plain spur gear
+        return cq.Workplane("XY").polyline(pts).close().extrude(face)
     twist = 0.0 if helix == 0 else math.degrees(h * math.tan(math.radians(helix)) / r_pitch) * hand
     lower = cq.Workplane("XY").polyline(pts).close().twistExtrude(h, twist)
     upper = (cq.Workplane("XY").workplane(offset=h).transformed(rotate=(0, 0, twist))
