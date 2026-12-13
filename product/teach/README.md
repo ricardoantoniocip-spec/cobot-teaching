@@ -83,6 +83,10 @@ python -m retarget.find calibrate-camera --webcam 1 --out camera_wrist.json     
 python -m retarget.find calibrate-wrist --webcam 1 --camera camera_wrist.json --markers retarget\markers.example.json --port COM4
 python -m retarget.find look --webcam 1 --object "red cup" --camera camera_wrist.json --wrist wrist_camera.json --port COM4
 
+# 3b. Same, with the wrist distance sensor (VL53L5CX on the ESP32, COM5): the height is measured, not guessed
+python -m retarget.tof watch --port COM5 --clear          # first: wave a hand, check the map moves like the picture
+python -m retarget.find look --webcam 1 --object "red cup" --camera camera_wrist.json --wrist wrist_camera.json --port COM4 --tof COM5 --tof-mount tof.json
+
 # 4. Turn what it found into a task file and check it like any other
 python -m retarget.find look --webcam 0 --object "red cup" --markers retarget\markers.example.json --task fetch.json --place-mm 200,-100
 python -m taskprog check fetch.json --cell taskprog\cells\so101_twin.json
@@ -94,7 +98,7 @@ python -m retarget.find look path\to\take1.mp4 --at 6 --object "juice carton" --
 What it prints: `found` (box, `xyz_mm`, `size_mm`, `method` = from above / from the side, `confirm`), `notes`, `seconds`.
 `confirm: true` means "not sure enough, ask the user". The colour in the name is checked ("white carton" will not match a red one). Boxes covering most of the picture are dropped. A second run asks the detector whether the box looks more like something else. Use `--no-cross-check` to skip that and save about 0.6 s.
 
-Limits: one camera, so the height is a guess unless you give `--height-mm` or look again from right above the object (the wrist camera does this). Tested in the twin and on take 1 only, not yet on your cameras, Windows or the GPU.
+Limits: one camera, so the height is a guess unless you give `--height-mm`, look again from right above the object (the wrist camera does this) or use the distance sensor (`--tof`, wiring in hardware/wrist-sensors.md). Tested in the twin and on take 1 only, not yet on your cameras, Windows or the GPU.
 
 ### Status (31 Oct 2026)
 - Tested here: 10 unit tests (FK/IK against the URDF, retarget on a synthetic demo, speed cap,

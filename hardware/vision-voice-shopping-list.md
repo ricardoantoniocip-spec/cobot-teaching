@@ -1,6 +1,21 @@
-# Shopping list: vision and voice on the SO-101 (5 Dec 2026)
+# Shopping list: vision and voice on the SO-101 (5 Dec 2026, updated 13 Dec 2026)
 
-Short version: buy one wrist camera and a USB extension cable (about EUR 55-65). Use the webcam and laptop microphone you already have. No depth camera and no extra computer yet.
+Short version (13 Dec): buy the wrist camera, a USB extension cable and the wrist distance sensor (about EUR 85). Use the webcam and laptop microphone you already have. No depth camera and no extra computer yet.
+
+## Order now (exact names)
+
+| What, exact name | Where | Price | Stock (13 Dec) |
+|---|---|---|---|
+| **Seeed Studio RGB USB Camera 100 Degree 720P OV9732 for SO-ARM101** | OpenELAB NL https://openelab.io/nl/products/seeed-studio-rgb-usb-camera-100-degree-720p-ov9732-so-arm101 | EUR 45.10 incl. VAT | Pre-order, ships in 10-20 days |
+| **Pololu VL53L5CX Time-of-Flight 8x8-Zone Distance Sensor Carrier with Voltage Regulator, 400cm Max** (Pololu 3417) | Opencircuit NL https://opencircuit.shop/product/vl53l5cx-time-flight-8-8-zone-distance-sensor | EUR 28.30 incl. VAT | 176 in their outside warehouse, 5-7 days |
+| Same sensor, second shop | EXP Tech DE https://exp-tech.de/en/products/vl53l5cx-time-of-flight-8-8-zone-distance-sensor-carrier-with-voltage-regulator-400cm-max | EUR 20.66 excl. VAT + shipping | 21 in stock |
+| **USB verlengkabel 2 meter zwart** (USB 2.0 A male to A female, 2 m) | huismerken.nl https://huismerken.nl/en/products/bandridge-usb-2-0-a-male-naar-usb-2-0-a-female-2-m-zwart | EUR 10.99 | In stock, 2 working days |
+| 4-wire cable for the sensor, about 1 m (shielded, or twist it yourself) | any shop, or wires from the Freenove kit | a few EUR (not checked) | |
+
+Wiring and tests for the sensor: hardware/wrist-sensors.md. Servo upgrade: hardware/servo-upgrade.md.
+Other VL53L5CX boards were out of stock on 13 Dec 2026: Pimoroni PIM622 (DigiKey NL 0 in stock) and SparkFun SEN-18642 (Antratek, out of stock).
+
+## Full list (5 Dec)
 
 | # | What | Why | Where (NL/EU) | Price | Buy now? |
 |---|---|---|---|---|---|
@@ -20,6 +35,7 @@ Short version: buy one wrist camera and a USB extension cable (about EUR 55-65).
   - The plain wrist camera that looks twice already gets 4-5 mm in the twin.
   - Depth helps with tall or unknown objects, clutter and, later, measuring the distance to the mouth marker.
   - Decide after the first real tests. If those show height errors, the D405 is the one LeRobot and robot-learning people use most.
+  - 13 Dec: the VL53L5CX distance sensor (EUR 28) now covers the height error cheaply. Buy a depth camera only once the Jetson is in and real tests still miss by more than about 1 cm. If so, get the D405 for the wrist, because it sees from about 7 cm. The Orbbec Gemini 2 (EUR 310 at OpenELAB https://openelab.io/products/orbbec-gemini-2-compact-3d-stereo-vision-camera-with-imu) is blind closer than 15 cm and 90 mm wide, so it only works as a fixed camera.
 - **Jetson / mini PC** (Jetson Orin Nano Super 8 GB, EUR 387.49 excl. VAT at Kiwi Electronics, out of stock on 5 Dec, https://www.kiwi-electronics.com/en/single-board-computers-390/nvidia-jetson-orin-nano-super-developer-kit-11461).
   - The GTX 1650 laptop should run detector + speech + small LLM for development (see research/2026-12-05-vision-and-voice-local.md).
   - Buy a computer when you design the product and know the real load.
