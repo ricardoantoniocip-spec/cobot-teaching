@@ -1,11 +1,13 @@
-# Robotonic arm: joints and gearbox (v0.1, 2026-12-12)
+# Robotonic arm: joints and gearbox (v0.1, 2026-12-12, servo version 2026-12-13)
 
 Design note for the assistive arm redesign. Status: first design, not printed or tested yet.
+
+**2026-12-13: Ricardo wants to keep his STS3215 servos.** The same RA-1 gearbox now takes the servo horn as input (`input="servo"`, default). See section 4a. The brushless plan (4b) stays as the later upgrade.
 
 ## 1. Requirements (Ricardo, 2026-12-12)
 - Reach 0.50 m, payload 1.0 kg (a full 0.5 l bottle, a plate).
 - Wrist camera and AI on board (vision picks, carer teaching by moving the arm).
-- Back-drivable: a carer can push the arm by hand to teach it, and it gives way when it touches a person.
+- Back-drivable: a carer can push the arm by hand to teach it, and it gives way when it touches a person. (Dropped for the servo version, see 4a; comes back with brushless.)
 - Quiet enough for a living room, safe near the face, low cost (product price EUR 1,500-2,500).
 
 ## 2. Torque per joint
@@ -35,7 +37,28 @@ Springs at the shoulder can cancel about 2.1 Nm (the arm's own weight). The payl
 
 Why planetary first: one simple module, easy to print on the A1, very back-drivable at 1:7, and proven in open printed actuators. Caden Kraft's printed planetary reached 14 Nm peak holding torque for about $40 of parts ([hackster](https://www.hackster.io/news/caden-kraft-s-3d-printable-quasi-direct-drive-actuators-cost-as-little-as-40-each-b1f5fa7376d7)). A study of printed actuators found only 26 mrad (1.5°) more backlash and 2% less efficiency after 420k cycles, under $200 per actuator ([arXiv 2202.12395](https://arxiv.org/abs/2202.12395v1)).
 
-## 4. Plan per joint
+## 4a. Plan per joint with the STS3215 servos (current)
+STS3215 at 7.4 V: stall 19.5 kg·cm (1.9 Nm), rated 5 kg·cm (0.49 Nm), 52 rpm, 1:345 inside, 12-bit encoder ([Waveshare](https://docs.waveshare.com/ST3215_Servo)). "Hold" below = about half of stall: fine for minutes, the servo gets warm.
+
+| Joint | Drive | Stall / hold / rated (Nm) | Speed | Need (load / peak) |
+|---|---|---|---|---|
+| Base yaw | RA-1 1:7 | 11.4 / 5.7 / 2.9 | 45°/s | 2.0 / 2.9 |
+| Shoulder | RA-1 1:7 + 1:2 belt = 1:14, plus springs | 21.6 / 10.7 / 5.5 | 22°/s | 8.0 / 12.0 |
+| Elbow | RA-1 1:7 in the shoulder turret, belt 1:1 to the elbow | 11.4 / 5.7 / 2.9 | 45°/s | 4.8 / 7.3 |
+| Wrist pitch | printed 1:3 belt | 5.4 / 2.7 / 1.4 | 104°/s | 1.8 / 2.7 |
+| Wrist roll | direct | 1.9 | 312°/s | low |
+| Hand | direct, tendon spool | 1.9 | - | - |
+
+That is 6 servos, the same count as the SO-101.
+
+What changes compared with brushless:
+- **Not back-drivable.** The servo has 1:345 inside, so nobody can push the arm by hand. Teach with the teach pendant mode, the leader arm or vision instead. Use the servo's load reading and torque limit to stop on contact.
+- **Run them at 7.4 V** (6-8.4 V supply, about 10 A for all six). On 5 V they lose a lot of torque, which adds to the shoulder sag you see now.
+- **Position after the gearbox.** The servo encoder only covers one servo turn, but at 1:7 the servo turns 3.5 times for 180° of joint. Add a cheap AS5600 magnetic encoder (about €2) on each geared joint, read by the ESP32. Put its magnet on the free side of the joint (the clevis pivot opposite the gearbox).
+- Shoulder and elbow get warm if the arm holds 1 kg stretched out for long. Springs at the shoulder and elbow are needed, and the software should carry heavy things close to the body.
+- Upgrade path: the 12 V STS3215 (30 kg·cm stall, 10 kg·cm rated, same size) doubles the rated torque. Brushless motors (4b) give back-drivability for the rehab mode later. The gearbox stays the same, only the input part changes.
+
+## 4b. Plan per joint with brushless motors (later upgrade)
 
 | Joint | Motor | Drive | Output peak / continuous | Notes |
 |---|---|---|---|---|
@@ -64,18 +87,18 @@ Holding 1 kg fully stretched for a long time is above the continuous rating. The
 - Power: 24 V supply. When power fails, the driver shorts the motor phases (dynamic braking) so the arm sinks slowly instead of dropping. The springs help too.
 
 ## 5. RA-1 gearbox v0.1 (printable)
-![RA-1 exploded](img/ra1_exploded.png)
+![RA-1 servo version, exploded](img/ra1_servo_exploded.png)
 
-Printed files (STL per part + STEP assembly, 38 MB) are in the project files folder `gearbox-ra1/`, not in git. Source: `cad/planetary.py` (CadQuery, all numbers in the `P` dict). `python cad/planetary.py OUTDIR` checks the gear mesh, writes one STL per part and a STEP assembly for SOLIDWORKS. `python cad/render.py OUTDIR out.png` makes the exploded picture.
+Printed files are in the project files folder `gearbox-ra1/` (not in git): `stl-servo/` + `ra1_servo_assembly.step`, and `stl-bldc/` + `ra1_bldc_assembly.step`. Source: `cad/planetary.py` (CadQuery, all numbers in the `P` dict). `input="servo"` gives a sun hub that bolts to the STS3215 horn and a `servo_cradle` that holds the servo on the gearbox axis. `input="bldc"` gives the 8108 `motor_can` and `back_plate` instead. Measure the horn screw circle and the servo ears first (`SERVO_*`, placeholders now). `python cad/planetary.py OUTDIR` checks the gear mesh, writes one STL per part and a STEP assembly for SOLIDWORKS. `python cad/render.py OUTDIR out.png` makes the exploded picture.
 
 - Herringbone planetary, module 1.25, 25° pressure angle, helix 25°.
 - Sun 12 teeth (input, bolts to the motor rotor), 3 planets 30 teeth, ring 72 teeth fixed in the housing. Carrier = output. Ratio 1 + 72/12 = **1:7**.
 - Face width 20 mm, 0.15 mm backlash allowance per gear, 0.25 mm gap between moving parts.
 - Housing 124 mm diameter, about 80 mm long including the motor can and output hub. About 300-450 g of PETG per actuator, depending on infill.
 - Mesh check: 0.000 mm² overlap between sun, planets and ring (bottom, middle and top of the helix).
-- Gear tooth stress (Lewis, 1.2 Nm motor peak, 3 planets): about 9 MPa. PETG is fine for tests; plan nylon gears later.
+- Gear tooth stress (Lewis, 3 planets): about 9 MPa at the 8108 peak (1.2 Nm), about 14 MPa at the servo stall (1.9 Nm). PETG is fine for tests but set the servo torque limit to about 70%. Plan nylon gears later.
 
-Parts (print 1 each, 3 planets): `back_plate`, `motor_can`, `ring_lower`, `ring_upper`, `sun_lower`, `sun_upper`, `planet`, `carrier_lower`, `carrier_upper`.
+Parts (print 1 each, 3 planets): `servo_cradle` (or `back_plate` + `motor_can` for brushless), `ring_lower`, `ring_upper`, `sun_lower`, `sun_upper`, `planet`, `carrier_lower`, `carrier_upper`.
 
 Buy per actuator (about EUR 15, prices not checked): 6 x 683ZZ (3x7x3), 1 x 6810-2RS (50x65x7), 3 x 3 mm steel dowel 30 mm, 3 x M3x35 (carrier), 1 x low-head M3x12 (sun), 6 x M3x~100 or threaded rod (housing), 6 x M3 (output), 4 x M4 (stator), 4 x M3 (rotor), 6x2.5 mm diametric magnet if you add an output encoder.
 
@@ -87,7 +110,7 @@ Buy per actuator (about EUR 15, prices not checked): 6 x 683ZZ (3x7x3), 1 x 6810
 ### Assembly
 Herringbone teeth cannot slide straight into each other, so the ring and the sun are both split at the middle. Each half is a plain helical gear that screws in.
 1. Press two 683ZZ into each planet. Press the 3 dowels into `carrier_lower`.
-2. Bolt `sun_lower` to the motor rotor. Bolt the stator to `back_plate`, add `motor_can` and `ring_lower`.
+2. Servo: screw the STS3215 into `servo_cradle` (M2 through the ears), bolt `sun_lower` to its horn, add `ring_lower`. (Brushless: bolt `sun_lower` to the rotor, the stator to `back_plate`, add `motor_can` and `ring_lower`.)
 3. Drop `carrier_lower` in (it sits around the sun hub).
 4. Lower each planet onto its dowel. It turns as it goes in, meshing with `sun_lower` and `ring_lower`.
 5. Put `sun_upper` on the hex post (it turns into the planets) and clamp it with a low-head M3x12.
@@ -101,7 +124,7 @@ Try the fit first with a quick PLA print. If it will not go together, set `helix
 |---|---|---|---|
 | 1 | Fit | Turn input by hand | Smooth, no tight spot over 7 turns |
 | 2 | Backlash | Lock motor, ±1 Nm on a 300 mm lever, laser pointer on a wall 2 m away | ≤ 0.3° (≈ 10 mm on the wall). At 0.5 m reach, 0.3° = 2.6 mm at the hand |
-| 3 | Back-drive | Unpowered, luggage scale on a 100 mm lever | ≤ 0.5 Nm (≤ 5 N on the scale) |
+| 3 | Back-drive (brushless only) | Unpowered, luggage scale on a 100 mm lever | ≤ 0.5 Nm (≤ 5 N on the scale) |
 | 4 | Peak torque | Ramp current, 100 mm lever on a scale | 7 Nm with no skipped tooth. Break a spare set to learn the limit |
 | 5 | Heat | Hold 3 Nm for 10 min | Motor < 70 °C, gears < 50 °C |
 | 6 | Wear | 20,000 moves of ±90° at 2 Nm | Backlash grows < 0.2° |
@@ -117,12 +140,15 @@ If backlash fails (test 2): tighten `backlash` and `clearance` in `P`, or switch
 - Compute (laptop now, Jetson later) sits in the base, next to the 24 V supply and the shoulder turret motors.
 
 ## 8. Rough cost per arm (actuators only, unverified prices)
+Servo version: the 6 servos you have, plus per geared joint (3x) bearings and screws ~EUR 15 and filament ~EUR 5, 3 x AS5600 ~EUR 6, belts, pulleys and springs ~EUR 45, 7.4 V 10 A supply ~EUR 25. About EUR 140 extra.
+
+Brushless version:
 - 3 x 8108 joints: motor EUR 60-200, driver ~EUR 35, bearings and screws ~EUR 15, filament ~EUR 5.
 - 1 x 5010 wrist joint: motor ~EUR 25, driver ~EUR 35, parts ~EUR 10.
 - 2 x STS3215, belts and pulleys, springs: ~EUR 60.
 - Total about EUR 420-860. The motor price decides it. Target: below EUR 500, so find a cheap 8108-size motor.
 
 ## Next
-1. Measure the motor you buy and update `MOTOR_*` in `cad/planetary.py`.
+1. Measure the STS3215 horn (screw circle, diameter, thickness) and the ear holes, update `SERVO_*` in `cad/planetary.py`.
 2. Print one RA-1 and run tests 1-4.
 3. Then the belt stage and the shoulder turret.

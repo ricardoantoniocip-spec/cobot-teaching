@@ -15,3 +15,6 @@
 - Bench tests fail: backlash above 0.3°, back-drive above 0.5 Nm, gears skipping or melting. Then try a printed cycloidal or a capstan drive.
 - No 8108-size motor under about EUR 70: then look at skateboard motors for the base-turret joints.
 - Users need more reach (wheelchair mounting) or less payload.
+
+## Update 2026-12-13: keep the STS3215 servos
+Ricardo wants to use the servos he has. The RA-1 gearbox now takes the STS3215 horn as input (servo cradle). Shoulder 1:14 (RA-1 + 1:2 belt), elbow and base 1:7, wrist pitch 1:3 belt, wrist roll and hand direct: 6 servos. Trade-off: not back-drivable (teach with pendant, leader arm or vision), needs 7.4 V supply and an AS5600 encoder on each geared joint. Brushless stays the upgrade path for the rehab mode.

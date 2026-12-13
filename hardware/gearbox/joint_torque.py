@@ -27,6 +27,9 @@ MOTORS = {
     "GM4108 gimbal": dict(peak=0.15, cont=0.10, rotor_J=3.0e-5, mass=0.125),
     "5010 360KV":    dict(peak=0.45, cont=0.20, rotor_J=2.5e-5, mass=0.085),
     "8108 100KV":    dict(peak=1.20, cont=0.50, rotor_J=1.6e-4, mass=0.250),
+    # Ricardo's servos. Waveshare/Feetech data at 7.4 V: stall 19.5 kg.cm,
+    # rated 5 kg.cm, 52 rpm. "hold" = ~50% of stall, OK for minutes, gets warm.
+    "STS3215 7.4V":  dict(peak=1.91, cont=0.49, hold=0.95, rpm=52, rotor_J=0.0, mass=0.055),
 }
 
 # Chosen drive per joint: motor, gearbox ratio, extra belt ratio
@@ -37,6 +40,14 @@ PLAN = {
     "wrist":    ("5010 360KV", 7, 1.0),
 }
 BELT_EFF = 0.95
+
+# Plan with the STS3215 servos he already has (6 servos, 2026-12-13)
+PLAN_SERVO = {
+    "base_yaw": ("STS3215 7.4V", 7, 1.0),
+    "shoulder": ("STS3215 7.4V", 7, 2.0),
+    "elbow":    ("STS3215 7.4V", 7, 1.0),
+    "wrist":    ("STS3215 7.4V", 1, 3.0),   # printed 1:3 belt, no planetary
+}
 
 ACC = 3.0     # rad/s^2 joint accel (slow assistive motion)
 MARGIN = 1.5  # safety factor on peak torque
@@ -88,6 +99,13 @@ def main():
             mo = MOTORS[mn]; k = g * b * EFF * (BELT_EFF if b > 1 else 1)
             ok = "OK" if mo["peak"] * k >= t[j] * MARGIN else "TOO WEAK"
             print(f"      {j:9s} {mn} 1:{g}x{b:g} -> {mo['peak']*k:5.1f} / {mo['cont']*k:4.1f} Nm  {ok}")
+        print("  servo plan (stall / hold ~50% / rated output torque, joint speed):")
+        for j, (mn, g, b) in PLAN_SERVO.items():
+            mo = MOTORS[mn]; k = g * b * (EFF if g > 1 else 1) * (BELT_EFF if b > 1 else 1)
+            ok = "OK" if mo["peak"] * k >= t[j] * MARGIN else "TOO WEAK"
+            spd = mo["rpm"] * 6 / (g * b)
+            print(f"      {j:9s} 1:{g}x{b:g} -> {mo['peak']*k:5.1f} / {mo['hold']*k:4.1f} / {mo['cont']*k:4.1f} Nm, "
+                  f"{spd:3.0f} deg/s  {ok}")
         print(f"  shoulder spring can cancel ~{own:4.2f} Nm (own weight); motor then sees "
               f"{(t['shoulder'] - own) * MARGIN:4.2f} Nm peak")
 

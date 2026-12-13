@@ -11,12 +11,14 @@ from planetary import P, rp, planet_phase
 d = pathlib.Path(sys.argv[1]); out = sys.argv[2]
 a = rp(P["zs"]) + rp(P["zp"])
 # (file, colour, z lift for the exploded view, copies)
-layout = [("back_plate", "#555555", -60), ("motor_can", "#888888", -40), ("ring_lower", "#9aa5b1", 0),
+layout = [("back_plate", "#555555", -60), ("motor_can", "#888888", -40), ("servo_cradle", "#777777", -50), ("ring_lower", "#9aa5b1", 0),
           ("carrier_lower", "#3d7ab8", 25), ("sun_lower", "#e8892c", 50), ("sun_upper", "#e8892c", 70), ("planet", "#e8c22c", 50),
           ("ring_upper", "#c9d1d9", 85), ("carrier_upper", "#3d7ab8", 120)]
 fig = plt.figure(figsize=(8, 10)); ax = fig.add_subplot(111, projection="3d")
 light = np.array([0.4, -0.5, 0.8]); light /= np.linalg.norm(light)
 for name, col, dz in layout:
+    if not (d / f"{name}.stl").exists():
+        continue
     m = mesh.Mesh.from_file(str(d / f"{name}.stl"))
     copies = []
     if name == "planet":
@@ -36,6 +38,6 @@ for name, col, dz in layout:
         ax.add_collection3d(pc)
 ax.set_xlim(-65, 65); ax.set_ylim(-65, 65); ax.set_zlim(-100, 160)
 ax.set_box_aspect((130, 130, 260)); ax.view_init(elev=22, azim=-55); ax.set_axis_off()
-ax.set_title("Robotonic RA-1 gearbox v0.1, exploded (1:7 herringbone planetary)", fontsize=10)
+ax.set_title(f"Robotonic RA-1 gearbox v0.1, exploded (1:7 herringbone planetary, input: {P['input']})", fontsize=10)
 plt.tight_layout(); plt.savefig(out, dpi=110)
 print("wrote", out)

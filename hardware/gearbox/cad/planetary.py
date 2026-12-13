@@ -3,8 +3,9 @@ Sun 12T in, ring 72T fixed, 3 planets 30T, carrier = output.  Units: mm.
 
 Run:  python planetary.py OUTDIR      -> mesh check + STL per part + STEP assembly
 Needs: pip install cadquery
-Change the numbers in P and re-run. Motor interface numbers (MOTOR_*) are
-placeholders: measure your motor before printing the back plate and sun hub."""
+Change the numbers in P and re-run. input="servo" (default) drives the sun
+from an STS3215 horn and makes a servo cradle; input="bldc" uses an 8108
+motor. Measure your servo/motor (SERVO_*, MOTOR_*) before printing."""
 import math, sys, pathlib
 import cadquery as cq
 
@@ -32,6 +33,16 @@ P = dict(
     MOTOR_stator_bc=36.0,      # stator mount bolt circle (4 x M4)
     MOTOR_stator_hole=4.4,
     MOTOR_rotor_bc=20.0,       # rotor top bolt circle for the sun hub (4 x M3)
+    # input: "servo" = Feetech STS3215 (Ricardo's servos, 2026-12-13), "bldc" = 8108
+    input="servo",
+    # STS3215 interface. Body size from the arm concept model; horn numbers are
+    # PLACEHOLDERS: measure your horn and servo ears before printing.
+    SERVO_body=(45.2, 24.7, 35.0),   # length, width, height (mm)
+    SERVO_shaft_off=11.3,            # shaft axis from body centre, along length
+    SERVO_horn_d=22.0, SERVO_horn_h=3.5,
+    SERVO_horn_bc=14.0,              # horn screw circle (4 x M2)
+    SERVO_ear_below_top=9.0, SERVO_ear_t=2.5, SERVO_ear_len=59.2,
+    SERVO_ear_holes=(26.5, 7.0),     # ear screw holes at (+-x, +-y) from body centre, M2
 )
 
 def rp(z): return P["m"] * z / 2
@@ -116,11 +127,16 @@ def make_parts():
 
     # sun: gear + hub flange that bolts to the rotor top
     sun = external_gear(P["zs"], +1).translate((0, 0, 0))
-    hub = (cq.Workplane("XY").workplane(offset=-plate - gap).circle(P["MOTOR_rotor_bc"] / 2 + 5)
+    servo = P["input"] == "servo"
+    hub_bc = P["SERVO_horn_bc"] if servo else P["MOTOR_rotor_bc"]
+    hub_r = max(hub_bc / 2 + 5, P["SERVO_horn_d"] / 2 + 1 if servo else 0)
+    hub = (cq.Workplane("XY").workplane(offset=-plate - gap).circle(hub_r)
            .extrude(plate))
     hub = hub.union(cq.Workplane("XY").workplane(offset=-gap).circle(rp(P["zs"]) - 1.25 * m)
                     .extrude(gap))
-    hub = hub.faces("<Z").workplane().polarArray(P["MOTOR_rotor_bc"] / 2, 45, 360, 4).hole(3.2)
+    hub = hub.faces("<Z").workplane().polarArray(hub_bc / 2, 45, 360, 4).hole(2.2 if servo else 3.2)
+    if servo:  # shallow pocket that centres the horn
+        hub = hub.cut(cq.Workplane("XY").workplane(offset=-plate - gap).circle(P["SERVO_horn_d"] / 2 + 0.15).extrude(1.0))
     # herringbone gears cannot slide together axially, so the sun is split at
     # the mid-plane like the ring. The upper half sits on a 5 mm hex post
     # (60 deg steps = whole teeth, so the halves always line up) and is
@@ -164,7 +180,7 @@ def make_parts():
     out_hub = cq.Workplane("XY").workplane(offset=face + gap + plate).circle(od / 2).extrude(oB + 3)
     carrier = carrier.union(out_hub)
     carrier = carrier.cut(cq.Workplane("XY").workplane(offset=-gap - plate - 1)
-                          .circle(P["MOTOR_rotor_bc"] / 2 + 5 + cl).extrude(plate + 1))
+                          .circle(hub_r + cl).extrude(plate + 1))
     carrier = carrier.cut(cq.Workplane("XY").workplane(offset=-gap - 1)
                           .circle(rp(P["zs"]) + m + 1.5).extrude(gap + 1))
     for i in range(n):
@@ -215,6 +231,9 @@ def make_parts():
     high = high.cut(cq.Workplane("XY").workplane(offset=seat_z).circle(oD / 2 - 3).extrude(oB + 10))
     parts["ring_upper"] = high
 
+    if servo:
+        parts["servo_cradle"] = servo_cradle(ring_od, bolt_r)
+        return parts, a
     # motor can: tube from back plate to the ring, around the outrunner rotor
     can_z0 = -gap - plate - 1 - P["MOTOR_h"] - 3
     can = (cq.Workplane("XY").workplane(offset=can_z0).circle(ring_od / 2)
@@ -231,6 +250,33 @@ def make_parts():
                     .polarArray(bolt_r, 0, 360, P["housing_bolts"]).circle(P["bolt_d"] / 2).extrude(6))
     parts["back_plate"] = back
     return parts, a
+
+def servo_cradle(ring_od, bolt_r):
+    """Block under the gearbox that holds the STS3215 with its shaft on the
+    gearbox axis. Servo sits in a pocket, ears rest on a ledge (M2 screws)."""
+    L, W, H = P["SERVO_body"]; off = P["SERVO_shaft_off"]
+    top = -P["gap"] - P["plate"] - P["SERVO_horn_h"]      # servo top face
+    z_ring = -P["gap"] - P["plate"] - 1                     # ring_lower bottom
+    floor = 3.0
+    z0 = top - H - floor
+    c = cq.Workplane("XY").workplane(offset=z0).circle(ring_od / 2).extrude(z_ring - z0)
+    cx = -off                                               # body centre (shaft at 0)
+    c = c.cut(cq.Workplane("XY").workplane(offset=top - H).center(cx, 0).rect(L + 0.4, W + 0.4).extrude(H + 20))
+    ear_z = top - P["SERVO_ear_below_top"] - P["SERVO_ear_t"] / 2
+    c = c.cut(cq.Workplane("XY").workplane(offset=ear_z).center(cx, 0)
+              .rect(P["SERVO_ear_len"] + 0.6, W + 0.4).extrude(top - ear_z + 20))
+    hx, hy = P["SERVO_ear_holes"]
+    c = c.cut(cq.Workplane("XY").workplane(offset=ear_z - 8).pushPoints(
+        [(cx + sx * hx, sy * hy) for sx in (1, -1) for sy in (1, -1)]).circle(0.8).extrude(8.1))
+    c = c.cut(cq.Workplane("XY").workplane(offset=top).circle(P["SERVO_horn_d"] / 2 + 1.5).extrude(z_ring - top + 0.1))
+    c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).center(cx - L / 2 + 6, 0).rect(10, 14).extrude(floor + 2))  # cable
+    # lighten the sides
+    for sy in (1, -1):
+        c = c.cut(cq.Workplane("XY").workplane(offset=z0 + floor).center(0, sy * (W / 2 + 4 + 14))
+                  .rect(70, 28).extrude(top - P["SERVO_ear_below_top"] - 4 - z0 - floor))
+    c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).polarArray(bolt_r, 0, 360, P["housing_bolts"])
+              .circle(P["bolt_d"] / 2).extrude(z_ring - z0 + 2))
+    return c
 
 def place_planets(planet, a):
     out = []
@@ -275,7 +321,7 @@ def main(outdir):
         print(f"  {name:14s} {p.val().Volume()/1000:6.1f} cm3  {bb.xlen:5.1f} x {bb.ylen:5.1f} x {bb.zlen:5.1f} mm")
     asm = cq.Assembly()
     colors = dict(sun_lower="orange", sun_upper="orange", planet="gold", carrier_lower="steelblue", carrier_upper="steelblue",
-                  ring_lower="gray50", ring_upper="gray70", motor_can="gray30", back_plate="gray20")
+                  ring_lower="gray50", ring_upper="gray70", motor_can="gray30", back_plate="gray20", servo_cradle="gray30")
     for name, p in parts.items():
         if name == "planet":
             for i, pl in enumerate(place_planets(p, a)):
