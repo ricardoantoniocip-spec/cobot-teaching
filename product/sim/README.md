@@ -82,6 +82,16 @@ python -m so101_sim evaluate outputs\act_so101_sim --trials 20 --video-dir outpu
 
 Write the score in learning/progress.md. Pass mark, same as week 2 of the learning plan: 12/20.
 
+## Look before pick in the twin (5 Dec 2026)
+
+Finds the blue block by name in a rendered camera picture and compares the position it gives with the truth. Cameras: `top`, `front` (fixed) and `wrist` (on the gripper, example mount: looks, then moves above the block and looks again).
+
+```powershell
+python -m so101_sim look --view all --trials 12 --save look\look.jpg
+```
+
+Cloud result (12 random block positions, fast detector on the CPU): front 2 mm median (4 worst), top 3 mm (5 worst, 11/12 found), wrist first look 14 mm, second look 4 mm (5 worst). Needs requirements-vision.txt from product/teach.
+
 ## Live: your arm leads, the robot follows (15 Nov 2026)
 
 One window. Left: the webcam with your body, both hands and the objects drawn on it. Right: the

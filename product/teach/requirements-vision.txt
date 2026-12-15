@@ -1,6 +1,9 @@
-# Only for finding the object by name (retarget.objects, so101_sim from-video --object "...").
-# CPU works (about 5 s per picture); a CUDA build of torch is about 10 times faster.
-# The model (LLMDet tiny, Apache-2.0, about 700 MB) downloads from Hugging Face on first use.
+# For finding objects by name (python -m retarget.find, so101_sim from-video --object "...", so101_sim look).
+# CPU works: about 0.6 s per picture with the fast model (OmDet-Turbo), 5 s with the accurate one (LLMDet tiny).
+# A CUDA build of torch is much faster (see product/sim/README.md, "Graphics card").
+# Models (Apache-2.0) download from Hugging Face on first use: about 500 MB (fast) and 700 MB (accurate).
 torch>=2.4
+torchvision
+timm
 transformers>=4.55
 pillow

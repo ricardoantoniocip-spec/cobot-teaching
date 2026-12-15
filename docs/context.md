@@ -1,11 +1,12 @@
 # Project context (read this first)
 
-Shared facts for every agent and skill. Last updated 2026-11-29.
+Shared facts for every agent and skill. Last updated 2026-12-05.
 
 ## PIVOT (2026-11-29)
 - Platform path (chosen 2026-11-29): one back-drivable arm, sold first as the assistive arm, home rehab mode later with a clinic partner (rehab deep dive https://claude.ai/artifact/Txrhnkw3PrvCn2W1gS6Xqp).
 - New direction: a low-cost assistive arm (target EUR 1,500-2,500) with a camera and an LLM inside, for people who can't use their arms (ALS, spinal cord injury, SMA, MS). "Get me the cup" -> finds it -> learned skill does it; carers teach new tasks by showing. First task: drinking at a table. Ricardo redesigns the hardware later. See docs/decisions/2026-11-29-assistive-arm-pivot.md and the market page https://claude.ai/artifact/GBK1atUGwehQX2MYC9AXoc.
 - Market: about USD 10M a year, 11-12% growth, arms USD 20-35k; NL insurance pays (about 150 devices a year). Rivals: Kinova JACO, Assistive Innovations iARM (NL), Obi, Bestic; vision/voice: Sielo Robotics (Canada), VoiceGuard paper (SmolVLA on SO-101), Hello Robot Stretch 4.
+- Vision for the assistive arm (2026-12-05): `python -m retarget.find look --object "red cup"` finds an object by name, offline. It uses OmDet-Turbo, Apache-2.0, about 0.6 s on a CPU, and gives its position in robot mm from a fixed camera with the table marker or from a wrist camera via the arm's FK. In the twin: fixed cameras 2-3 mm; wrist camera 14 mm, then 4 mm after a second look from above. The user confirms before the first pick, because small detectors guess. No depth camera or extra computer yet. Voice plan: Vosk stop word + ESP32 button (no LLM), faster-whisper, rules + Qwen3 1.7B via Ollama, fixed JSON commands only. See docs/decisions/2026-12-05-fast-detector-look-twice.md, research/2026-12-05-vision-and-voice-local.md, hardware/vision-voice-shopping-list.md.
 - The cobot-teaching sections below are kept as history and reusable tech; they are no longer the offer.
 
 ## Ricardo
