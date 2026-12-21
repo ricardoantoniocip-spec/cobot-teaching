@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotonic: affordable assistive robotics</title>
+<meta name="claude:search" content="One-page company website for Robotonic, a startup building an affordable assistive robotic arm. Teal and navy design with an illustrated hero of a robot arm handing a cup to a person in a wheelchair, mission, solution and vision columns, development stage and contact cards. A landing page.">
+<meta name="description" content="Robotonic is developing a low-cost, easy-to-use robotic arm to help people who cannot independently use their arms. Early-stage prototype.">
+<meta property="og:title" content="Robotonic: affordable assistive robotics">
+<meta property="og:description" content="A low-cost, easy-to-use robotic arm for people who cannot independently use their arms. Early-stage prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b8a84'/%3E%3Ccircle cx='21' cy='13' r='5' fill='white'/%3E%3Cpath d='M12 38c0-9 4-14 9-17 5-3 9-5 13-11' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0d2a4a; --navy-deep: #0a2140; --ink: #0f2540; --muted: #55657a;
+  --teal: #0b8a84; --teal-dark: #08706b; --teal-soft: #e3f4f2;
+  --line: #dfe8ee; --paper: #ffffff;
+  --f: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--f); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -.02em; }
+p { margin: 0; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+/* logo */
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo svg { width: 46px; height: 46px; flex: none; }
+.logo b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--navy); }
+.logo small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+
+/* header */
+header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+nav { display: flex; align-items: center; gap: 6px; }
+nav a { text-decoration: none; font-weight: 500; font-size: 16px; padding: 10px 16px; border-radius: 999px; color: var(--ink); }
+nav a:hover { background: var(--teal-soft); }
+nav a.cta { background: var(--teal); color: #fff; }
+nav a.cta:hover { background: var(--teal-dark); }
+@media (max-width: 900px) { nav a:not(.cta) { display: none; } .logo small { display: none; } .logo b { font-size: 26px; } }
+
+/* hero */
+.hero { position: relative; background: linear-gradient(100deg, #f4f9fd 0%, #eaf3fa 45%, #e6f0f6 100%); overflow: hidden; }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: 24px; padding-top: clamp(40px, 6vw, 72px); }
+.hero-text { padding-bottom: clamp(40px, 6vw, 80px); }
+.hero h1 { font-size: clamp(48px, 6.4vw, 88px); font-weight: 800; color: var(--navy); letter-spacing: -.035em; }
+.hero h2 { margin-top: 14px; font-size: clamp(26px, 2.8vw, 38px); font-weight: 700; color: var(--navy); line-height: 1.15; }
+.hero h2 span { color: var(--teal); }
+.hero p { margin-top: 18px; font-size: clamp(18px, 1.5vw, 21px); color: #24364d; max-width: 30ch; }
+.btn { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; min-height: 54px; padding: 0 28px; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 600; font-size: 19px; text-decoration: none; box-shadow: 0 10px 24px rgba(11,138,132,.25); transition: background .2s, transform .2s; }
+.btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
+.btn svg { width: 18px; height: 18px; }
+.scene { align-self: end; }
+.scene svg { display: block; width: 100%; height: auto; }
+.swoosh { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero-text { padding-bottom: 0; }
+}
+
+/* pillars */
+.pillars { padding: clamp(48px, 7vw, 80px) 0; }
+.pillars .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pillar { text-align: center; padding: 8px clamp(16px, 3vw, 40px); }
+.pillar + .pillar { border-left: 1px solid var(--line); }
+.pillar svg { width: 76px; height: 76px; stroke: var(--teal); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pillar h3 { margin-top: 14px; font-size: 30px; font-weight: 600; color: var(--navy); }
+.pillar p { margin: 10px auto 0; color: var(--muted); font-size: 18px; font-weight: 300; max-width: 30ch; }
+@media (max-width: 760px) {
+  .pillars .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .pillar + .pillar { border-left: 0; border-top: 1px solid var(--line); padding-top: 36px; }
+}
+
+/* stage + contact */
+.duo { padding-bottom: clamp(48px, 7vw, 80px); }
+.duo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+@media (max-width: 900px) { .duo .wrap { grid-template-columns: 1fr; } }
+.panel { border-radius: 20px; padding: clamp(24px, 3vw, 36px); box-shadow: 0 6px 24px rgba(13,42,74,.08); }
+.panel h2 { font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; color: var(--navy); }
+.stage { background: linear-gradient(135deg, #dff2f1, #e9f6f6); }
+.stage-row { display: flex; gap: 20px; align-items: flex-start; margin-top: 18px; }
+.stage-row svg { flex: none; width: 92px; height: 72px; stroke: var(--teal); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.stage-row p { color: #24364d; }
+@media (max-width: 480px) { .stage-row svg { width: 64px; height: 50px; } }
+.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 14px; color: var(--muted); }
+.steps li { border-top: 5px solid #c4e2df; padding-top: 8px; line-height: 1.3; }
+.steps li.now { border-color: var(--teal); color: var(--navy); font-weight: 600; }
+.steps li.now::after { content: "We are here"; display: block; font-weight: 500; color: var(--teal-dark); font-size: 13px; margin-top: 2px; }
+@media (max-width: 480px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 14px; } }
+
+.contact { background: #f3f8fc; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 24px; align-items: center; }
+.contact > svg { width: 84px; height: 66px; stroke: var(--teal); fill: none; stroke-width: 4; stroke-linejoin: round; }
+.contact p { margin-top: 10px; color: #24364d; }
+.mail { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; text-decoration: none; color: var(--navy); background: #fff; padding: 8px 14px; border-radius: 10px; }
+.mail:hover { color: var(--teal-dark); }
+.mail svg { flex: none; width: 22px; height: 18px; stroke: var(--teal); fill: none; stroke-width: 2; stroke-linejoin: round; }
+.sign { grid-column: 1 / -1; border-top: 1.5px solid #cfe3e1; padding-top: 14px; font: 600 30px/1.1 var(--hand); color: var(--teal); text-align: right; }
+.sign svg { display: inline-block; vertical-align: middle; width: 90px; margin-left: 8px; stroke: var(--teal); fill: none; stroke-width: 3; stroke-linecap: round; }
+@media (max-width: 640px) { .contact { grid-template-columns: 1fr; } .contact > svg { width: 64px; height: 50px; } .sign { text-align: left; font-size: 27px; } .mail { font-size: 15px; overflow-wrap: anywhere; } }
+
+/* footer */
+footer { position: relative; background: var(--navy-deep); color: #c8d4e3; overflow: hidden; }
+footer .wrap { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 28px; padding-bottom: 28px; }
+footer .logo b { color: #fff; font-size: 28px; }
+footer .tag { font-style: italic; font-weight: 300; font-size: 18px; border-left: 1px solid #3a5275; padding-left: 24px; margin-right: auto; }
+footer .fine { font-size: 14px; text-align: right; }
+footer .wave { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 760px) { footer .tag { border-left: 0; padding-left: 0; } footer .fine { text-align: left; } footer .wave { opacity: .35; } }
+
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+.rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Robotonic, back to top">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="21" cy="11" r="6" fill="#0b8a84"/>
+        <path d="M10 42c0-11 4-17 10-21 6-4 11-6 16-14" fill="none" stroke="#0b8a84" stroke-width="7" stroke-linecap="round"/>
+        <path d="M21 27c5 3 8 8 9 15" fill="none" stroke="#0d2a4a" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <span><b>Robotonic</b><small>Assistive robotics for a more independent life</small></span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#mission">Our mission</a>
+      <a href="#solution">Our solution</a>
+      <a href="#stage">Development</a>
+      <a class="cta" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <svg class="swoosh" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M760 640 C 900 380, 1100 220, 1460 110" fill="none" stroke="#0b8a84" stroke-opacity=".2" stroke-width="34"/>
+    </svg>
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Robotonic</h1>
+        <h2>Affordable assistive robotics for <span>greater independence.</span></h2>
+        <p>A low-cost, easy-to-use robotic arm to help people who cannot independently use their arms.</p>
+        <a class="btn" href="#mission">Our mission
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <!-- Illustration: a table-top assistive arm hands a cup to a person in a wheelchair -->
+      <div class="scene rise">
+        <svg viewBox="0 0 640 460" role="img" aria-label="Illustration of a white and teal robotic arm on a table handing a cup to a smiling person in a wheelchair">
+          <!-- window light and plant -->
+          <rect x="40" y="20" width="170" height="200" rx="10" fill="#ffffff" opacity=".6"/>
+          <line x1="125" y1="20" x2="125" y2="220" stroke="#dbe8f2" stroke-width="4"/>
+          <rect x="70" y="236" width="44" height="40" rx="6" fill="#c9b79c"/>
+          <g fill="#5f9a6e">
+            <path d="M92 238 C 70 196, 60 176, 48 146 C 80 166, 92 196, 92 238Z"/>
+            <path d="M92 238 C 100 186, 118 156, 140 136 C 132 176, 112 211, 92 238Z"/>
+            <path d="M92 238 C 80 201, 86 166, 96 126 C 106 166, 102 206, 92 238Z" fill="#4c8a5c"/>
+          </g>
+
+          <!-- wheelchair back -->
+          <rect x="482" y="140" width="92" height="210" rx="28" fill="#2a3340"/>
+          <rect x="494" y="108" width="68" height="54" rx="20" fill="#2a3340"/>
+
+          <!-- person -->
+          <path d="M450 236 C 424 246, 412 292, 416 356 L 548 356 C 552 300, 540 248, 506 236 Z" fill="#e8dccb"/>
+          <path d="M416 352 L 392 414 L 526 414 L 548 352 Z" fill="#3b4656"/>
+          <rect x="466" y="208" width="22" height="32" rx="8" fill="#c99a7a"/>
+          <ellipse cx="477" cy="186" rx="30" ry="34" fill="#d4a585"/>
+          <path d="M447 184 C 441 144, 473 130, 497 142 C 515 150, 519 176, 513 208 C 507 188, 503 174, 489 166 C 473 170, 459 166, 451 158 C 449 170, 449 178, 447 184Z" fill="#3d2a22"/>
+          <path d="M511 198 C 519 212, 515 234, 503 242" fill="none" stroke="#3d2a22" stroke-width="10" stroke-linecap="round"/>
+          <path d="M455 202 q 9 9 19 2" fill="none" stroke="#7a4a36" stroke-width="3" stroke-linecap="round"/>
+          <path d="M452 181 q 5 -5 10 0" fill="none" stroke="#3d2a22" stroke-width="3" stroke-linecap="round"/>
+          <path d="M440 300 C 428 332, 450 350, 494 346" fill="none" stroke="#ddd0bc" stroke-width="22" stroke-linecap="round"/>
+
+          <!-- wheelchair wheel and armrest (in front) -->
+          <path d="M520 352 L 612 352" stroke="#2a3340" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="556" cy="404" r="46" fill="none" stroke="#2a3340" stroke-width="10"/>
+          <circle cx="556" cy="404" r="34" fill="none" stroke="#4a5666" stroke-width="3"/>
+          <circle cx="556" cy="404" r="7" fill="#2a3340"/>
+
+          <!-- table -->
+          <path d="M0 330 L 392 330 L 410 358 L 0 358 Z" fill="#d9b48a"/>
+          <rect x="0" y="358" width="410" height="14" fill="#c49c71"/>
+
+          <!-- robot arm -->
+          <ellipse cx="180" cy="328" rx="84" ry="9" fill="#1f2a36"/>
+          <rect x="120" y="290" width="120" height="36" rx="14" fill="#f4f7f9" stroke="#d6dee5" stroke-width="2"/>
+          <rect x="121" y="307" width="118" height="6" fill="#0b8a84"/>
+          <path d="M170 280 L 228 150" stroke="#b9c6d1" stroke-width="50" stroke-linecap="round"/>
+          <path d="M170 280 L 228 150" stroke="#f7f9fb" stroke-width="44" stroke-linecap="round"/>
+          <path d="M184 262 L 224 172" stroke="#0b8a84" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+          <circle cx="170" cy="280" r="28" fill="#1f2a36"/><circle cx="170" cy="280" r="19" fill="none" stroke="#0b8a84" stroke-width="5"/>
+          <path d="M228 150 L 342 140" stroke="#b9c6d1" stroke-width="42" stroke-linecap="round"/>
+          <path d="M228 150 L 342 140" stroke="#f7f9fb" stroke-width="36" stroke-linecap="round"/>
+          <path d="M252 148 L 322 142" stroke="#0b8a84" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+          <circle cx="228" cy="150" r="26" fill="#1f2a36"/><circle cx="228" cy="150" r="17" fill="none" stroke="#0b8a84" stroke-width="5"/>
+          <circle cx="348" cy="142" r="18" fill="#1f2a36"/>
+          <rect x="350" y="110" width="28" height="18" rx="5" fill="#1f2a36"/>
+          <circle cx="370" cy="119" r="5" fill="#3aa9d6"/>
+          <!-- gripper -->
+          <path d="M362 142 L 384 150 L 384 192" fill="none" stroke="#1f2a36" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M356 152 L 366 196" fill="none" stroke="#1f2a36" stroke-width="9" stroke-linecap="round"/>
+          <!-- mug -->
+          <path d="M370 162 L 424 162 L 420 230 L 374 230 Z" fill="#ffffff" stroke="#cfd8df" stroke-width="2"/>
+          <path d="M422 178 c 22 2, 22 34, -2 36" fill="none" stroke="#ffffff" stroke-width="9"/>
+          <path d="M422 178 c 22 2, 22 34, -2 36" fill="none" stroke="#cfd8df" stroke-width="2"/>
+          <path d="M386 168 L 384 192" stroke="#1f2a36" stroke-width="9" stroke-linecap="round"/>
+          <path d="M398 150 q 6 -10 0 -20 M 412 150 q 6 -10 0 -20" fill="none" stroke="#b8c7d3" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="pillars">
+    <div class="wrap">
+      <div class="pillar" id="mission">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="28" cy="20" r="10"/><path d="M8 58c0-13 9-21 20-21 6 0 10 2 13 5"/><path d="M54 66s-16-9-16-19a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 10-16 19-16 19z"/></svg>
+        <h3>Our mission</h3>
+        <p>To make robotic assistance accessible, affordable and easy to use, improving quality of life for everyone who needs it.</p>
+      </div>
+      <div class="pillar" id="solution">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="10"/><circle cx="38" cy="38" r="22"/><path d="M38 8v8M38 60v8M8 38h8M60 38h8M17 17l6 6M53 53l6 6M17 59l6-6M53 23l6-6"/></svg>
+        <h3>Our solution</h3>
+        <p>A compact robotic arm for everyday tasks: bringing a cup to drink, helping with food, and fetching things by name.</p>
+      </div>
+      <div class="pillar">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M44 12c10-4 18-4 20-2 2 2 2 10-2 20L40 52 24 36z"/><circle cx="48" cy="28" r="5"/><path d="M24 36l-10 2-6 8 12 2M40 52l-2 10-8 6-2-12M22 54l-10 10"/></svg>
+        <h3>Our vision</h3>
+        <p>A more independent, inclusive future, where assistive robotics is within reach of every family.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="duo">
+    <div class="wrap">
+      <div class="panel stage" id="stage">
+        <h2>Current development stage</h2>
+        <div class="stage-row">
+          <svg viewBox="0 0 92 72" aria-hidden="true"><rect x="12" y="6" width="68" height="46" rx="5"/><path d="M4 62h84M38 22l-8 8 8 8M54 22l8 8-8 8"/></svg>
+          <p>We are an early-stage prototype. We are building and testing the arm, refining the software, and talking to users, carers and therapists to make Robotonic practical, safe and affordable.</p>
+        </div>
+        <ol class="steps" aria-label="Development steps">
+          <li class="now">Prototype</li>
+          <li>Own arm design</li>
+          <li>Home trials</li>
+          <li>Certification</li>
+        </ol>
+      </div>
+
+      <div class="panel contact" id="contact">
+        <svg viewBox="0 0 84 66" aria-hidden="true"><rect x="4" y="4" width="76" height="58" rx="6"/><path d="M4 8l38 30 38-30"/></svg>
+        <div>
+          <h2>Get in touch</h2>
+          <p>We'd love to hear from you, whether you're a user, carer, collaborator or supporter.</p>
+          <a class="mail" href="mailto:ricardo.antonio.cip@gmail.com?subject=Hello%20Robotonic">
+            <svg viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="1" width="20" height="16" rx="2"/><path d="M1 3l10 8 10-8"/></svg>
+            ricardo.antonio.cip@gmail.com
+          </a>
+        </div>
+        <div class="sign">Together, we can build a more independent tomorrow.
+          <svg viewBox="0 0 120 12" aria-hidden="true"><path d="M2 8 C 40 2, 80 2, 118 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M520 130 C 760 60, 980 20, 1440 0" fill="none" stroke="#0b8a84" stroke-width="16" stroke-opacity=".8"/>
+  </svg>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Robotonic, back to top">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="21" cy="11" r="6" fill="#ffffff"/>
+        <path d="M10 42c0-11 4-17 10-21 6-4 11-6 16-14" fill="none" stroke="#2bb3aa" stroke-width="7" stroke-linecap="round"/>
+        <path d="M21 27c5 3 8 8 9 15" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <b>Robotonic</b>
+    </a>
+    <span class="tag">Innovation for independence</span>
+    <span class="fine">© 2026 Robotonic. Early-stage prototype,<br>not a medical device and not for sale.</span>
+  </div>
+</footer>
+
+</body>
+</html>
