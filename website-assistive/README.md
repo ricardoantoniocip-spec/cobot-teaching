@@ -2,7 +2,7 @@
 
 One static page: `index.html` plus two font files. No build step, no framework.
 
-- Contact email: replace `EMAIL_PLACEHOLDER` (2 places) in `index.html`.
+- Contact email: Ricardo's Gmail (his choice, 2026-12-21), 2 places in `index.html`.
 - Look at it: open `index.html` in a browser.
 - The older 5-page site in `website/` is about the earlier cobot-teaching idea.
 
