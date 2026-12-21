@@ -1,6 +1,6 @@
 # Robotonic one-page website (assistive arm)
 
-One static page: `index.html` plus two font files. No build step, no framework.
+One static page: `index.html` (fonts Outfit + Caveat from Google Fonts). No build step, no framework. Style: teal and navy, from Ricardo's mock-up (2026-12-21).
 
 - Contact email: Ricardo's Gmail (his choice, 2026-12-21), 2 places in `index.html`.
 - Look at it: open `index.html` in a browser.
