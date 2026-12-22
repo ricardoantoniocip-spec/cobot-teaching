@@ -51,6 +51,8 @@ STS3215 at 7.4 V: stall 19.5 kg·cm (1.9 Nm), rated 5 kg·cm (0.49 Nm), 52 rpm, 
 
 That is 6 servos, the same count as the SO-101.
 
+**Check (2026-12-22):** holding 1 kg stretched out is a static load the servo must carry for many seconds (a cup at the mouth), so it has to stay under the *rated* torque, not just the stall torque. With STS3215 the elbow (4.8 Nm static vs 2.9 rated), wrist (1.8 vs 1.4) and shoulder (8.0, or 5.9 with springs, vs 5.5) all run above rated. The STS3250 plan from 13 Dec (`hardware/servo-upgrade.md`: shoulder, elbow, wrist pitch) passes: 17.7 / 9.3 / 4.5 Nm rated. `joint_torque.py` now checks both and prints HOT when the static load is above rated. With the STS3250 the shoulder stalls at about 55 Nm, far more than needed: set the servo torque limit in software before it goes near a person.
+
 What changes compared with brushless:
 - **Not back-drivable.** The servo has 1:345 inside, so nobody can push the arm by hand. Teach with the teach pendant mode, the leader arm or vision instead. Use the servo's load reading and torque limit to stop on contact.
 - **Run them at 7.4 V** (6-8.4 V supply, about 10 A for all six). On 5 V they lose a lot of torque, which adds to the shoulder sag you see now.
