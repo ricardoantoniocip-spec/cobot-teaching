@@ -1,6 +1,6 @@
 # Robotonic one-page website (assistive arm)
 
-One static page: `index.html` (fonts Outfit + Caveat from Google Fonts). No build step, no framework. Style: teal and navy, from Ricardo's mock-up (2026-12-21).
+One static page: `index.html` (Inter from Google Fonts, system font on Apple devices), plus `media/` (demo video + poster). No build step. Style: clean product-page layout (2026-12-22), teal accent.
 
 - Contact email: Ricardo.Cipriano@robotonic.eu (Zoho, since 2026-12-22).
 - Live: https://robotonic.eu (Netlify project "robotonic", deployed by upload, not linked to this repo).

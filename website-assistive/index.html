@@ -4,165 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robotonic: affordable assistive robotics</title>
-<meta name="claude:search" content="One-page company website for Robotonic, a startup building an affordable assistive robotic arm. Teal and navy design with an illustrated hero, a simulation demo video, how it works and safety principles, development stage, a section for therapists and researchers, and contact. A landing page.">
+<meta name="claude:search" content="One-page company website for Robotonic, a startup building an affordable assistive robotic arm. Clean minimalist product-page style with large centered headlines, full-width light and dark sections, a simulation demo video, how it works, safety tiles, development timeline, a section for therapists and researchers, and contact.">
 <meta name="description" content="Robotonic is developing a low-cost, easy-to-use robotic arm to help people who cannot independently use their arms. Early-stage prototype.">
 <link rel="canonical" href="https://robotonic.eu/">
 <meta property="og:url" content="https://robotonic.eu/">
 <meta property="og:image" content="https://robotonic.eu/media/demo-poster.jpg">
-<meta property="og:title" content="Robotonic: affordable assistive robotics">
+<meta property="og:title" content="Robotonic: a helping arm, when yours can't">
 <meta property="og:description" content="A low-cost, easy-to-use robotic arm for people who cannot independently use their arms. Early-stage prototype.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b8a84'/%3E%3Ccircle cx='21' cy='13' r='5' fill='white'/%3E%3Cpath d='M12 38c0-9 4-14 9-17 5-3 9-5 13-11' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --navy: #0d2a4a; --navy-deep: #0a2140; --ink: #0f2540; --muted: #55657a;
-  --teal: #0b8a84; --teal-dark: #08706b; --teal-soft: #e3f4f2;
-  --line: #dfe8ee; --paper: #ffffff;
-  --f: "Outfit", "Segoe UI", system-ui, sans-serif;
-  --hand: "Caveat", "Segoe Print", cursive;
+  --ink: #1d1d1f; --muted: #6e6e73; --soft: #f5f5f7; --line: #d2d2d7;
+  --teal: #0b8a84; --teal-dark: #08706b; --teal-light: #2bc2b8; --night: #000;
+  --f: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--f); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; scroll-padding-top: 52px; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.47 var(--f); letter-spacing: -.011em; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -.02em; }
-p { margin: 0; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { letter-spacing: -.03em; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+.center { text-align: center; }
+.links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 32px; margin-top: 22px; font-size: 19px; }
+.link { color: var(--teal-dark); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.dark .link { color: var(--teal-light); }
+.link::after { content: " \203A"; }
+.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: var(--teal); color: #fff; text-decoration: none; font-size: 17px; font-weight: 500; transition: background .2s; }
+.pill:hover { background: var(--teal-dark); }
 
-/* logo */
-.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo svg { width: 46px; height: 46px; flex: none; }
-.logo b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--navy); }
-.logo small { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
-
-/* header */
-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
-nav { display: flex; align-items: center; gap: 6px; }
-nav a { text-decoration: none; font-weight: 500; font-size: 16px; padding: 10px 16px; border-radius: 999px; color: var(--ink); }
-nav a:hover { background: var(--teal-soft); }
-nav a.cta { background: var(--teal); color: #fff; }
-nav a.cta:hover { background: var(--teal-dark); }
-@media (max-width: 1100px) { nav a:not(.cta) { display: none; } }
-@media (max-width: 900px) { .logo small { display: none; } .logo b { font-size: 26px; } }
+/* nav */
+header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.08); }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.logo { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 19px; letter-spacing: -.02em; }
+.logo svg { width: 26px; height: 26px; }
+nav { display: flex; align-items: center; gap: 26px; font-size: 13px; }
+nav a { text-decoration: none; color: #424245; }
+nav a:hover { color: var(--ink); }
+nav .pill { min-height: 30px; padding: 0 14px; font-size: 13px; color: #fff; }
+@media (max-width: 760px) { nav a:not(.pill) { display: none; } }
 
 /* hero */
-.hero { position: relative; background: linear-gradient(100deg, #f4f9fd 0%, #eaf3fa 45%, #e6f0f6 100%); overflow: hidden; }
-.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: 24px; padding-top: clamp(40px, 6vw, 72px); }
-.hero-text { padding-bottom: clamp(40px, 6vw, 80px); }
-.hero h1 { font-size: clamp(48px, 6.4vw, 88px); font-weight: 800; color: var(--navy); letter-spacing: -.035em; }
-.hero h2 { margin-top: 14px; font-size: clamp(26px, 2.8vw, 38px); font-weight: 700; color: var(--navy); line-height: 1.15; }
-.hero h2 span { color: var(--teal); }
-.hero p { margin-top: 18px; font-size: clamp(18px, 1.5vw, 21px); color: #24364d; max-width: 30ch; }
-.btn { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; min-height: 54px; padding: 0 28px; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 600; font-size: 19px; text-decoration: none; box-shadow: 0 10px 24px rgba(11,138,132,.25); transition: background .2s, transform .2s; }
-.btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
-.btn svg { width: 18px; height: 18px; }
-.scene { align-self: end; }
-.scene svg { display: block; width: 100%; height: auto; }
-.swoosh { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-@media (max-width: 860px) {
-  .hero .wrap { grid-template-columns: 1fr; }
-  .hero-text { padding-bottom: 0; }
-}
+.hero { padding: clamp(56px, 9vw, 110px) 0 0; background: linear-gradient(#fff 0%, #fff 55%, var(--soft) 100%); }
+.kick { font-size: clamp(19px, 2vw, 24px); font-weight: 600; color: var(--teal); }
+.hero h1 { margin-top: 8px; font-size: clamp(44px, 8vw, 96px); font-weight: 700; line-height: 1.04; letter-spacing: -.045em; }
+.hero h1 span { color: var(--muted); }
+.hero .sub { margin: 18px auto 0; max-width: 30ch; font-size: clamp(19px, 2.2vw, 28px); font-weight: 500; line-height: 1.25; color: var(--ink); }
+.hero-art { max-width: 860px; margin: clamp(28px, 5vw, 56px) auto 0; }
+.hero-art svg { display: block; width: 100%; height: auto; }
 
-/* pillars */
-.pillars { padding: clamp(48px, 7vw, 80px) 0; }
-.pillars .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pillar { text-align: center; padding: 8px clamp(16px, 3vw, 40px); }
-.pillar + .pillar { border-left: 1px solid var(--line); }
-.pillar svg { width: 76px; height: 76px; stroke: var(--teal); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.pillar h3 { margin-top: 14px; font-size: 30px; font-weight: 600; color: var(--navy); }
-.pillar p { margin: 10px auto 0; color: var(--muted); font-size: 18px; font-weight: 300; max-width: 30ch; }
-@media (max-width: 760px) {
-  .pillars .wrap { grid-template-columns: 1fr; gap: 36px; }
-  .pillar + .pillar { border-left: 0; border-top: 1px solid var(--line); padding-top: 36px; }
-}
+/* sections */
+section { padding: clamp(72px, 11vw, 140px) 0; }
+.big { font-size: clamp(40px, 6.4vw, 80px); font-weight: 700; line-height: 1.05; letter-spacing: -.045em; }
+.mid { font-size: clamp(32px, 4.6vw, 56px); font-weight: 700; line-height: 1.07; letter-spacing: -.04em; }
+.lede { margin: 20px auto 0; max-width: 40ch; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.35; color: var(--muted); font-weight: 500; }
+.lede b { color: var(--ink); font-weight: 600; }
+.dark { background: var(--night); color: #f5f5f7; }
+.dark .lede { color: #a1a1a6; }
+.dark .lede b { color: #f5f5f7; }
+.grey { background: var(--soft); }
 
 /* demo */
-.demo { background: var(--navy-deep); color: #dbe4ef; padding: clamp(48px, 7vw, 88px) 0; }
-.demo .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
-.demo h2, .sec h2 { font-size: clamp(30px, 3.4vw, 46px); font-weight: 700; }
-.demo h2 { color: #fff; }
-.demo p { margin-top: 14px; font-size: 18px; }
-.demo ul { margin: 18px 0 0; padding: 0; list-style: none; }
-.demo li { padding: 6px 0 6px 28px; position: relative; }
-.demo li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 8px; border-left: 3px solid #2bb3aa; border-bottom: 3px solid #2bb3aa; transform: rotate(-45deg); }
-.video { border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.video { margin: clamp(36px, 6vw, 64px) auto 0; max-width: 980px; border-radius: 22px; overflow: hidden; background: #111; }
 .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.tag-sim { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: #0a2140; background: #ffd166; border-radius: 999px; padding: 4px 12px; }
-@media (max-width: 860px) { .demo .wrap { grid-template-columns: 1fr; } }
+.simtag { display: inline-block; margin-top: 22px; font-size: 14px; color: #a1a1a6; border: 1px solid #424245; border-radius: 999px; padding: 5px 14px; }
+.facts { margin: clamp(40px, 6vw, 64px) auto 0; max-width: 980px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.facts div { border-top: 1px solid #424245; padding-top: 16px; }
+.facts b { display: block; font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; letter-spacing: -.03em; color: #fff; }
+.facts span { color: #a1a1a6; font-size: 15px; }
+@media (max-width: 760px) { .facts { grid-template-columns: 1fr 1fr; } }
 
-/* how it works */
-.sec { padding: clamp(48px, 7vw, 88px) 0; }
-.sec h2 { color: var(--navy); }
-.sec .intro { margin-top: 12px; color: var(--muted); font-size: 18px; max-width: 60ch; }
-.flow { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: f; }
-.flow li { counter-increment: f; background: #f3f8fc; border-radius: 16px; padding: 24px; }
-.flow li::before { content: counter(f); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; margin-bottom: 14px; }
-.flow b { display: block; font-size: 21px; color: var(--navy); margin-bottom: 6px; }
-.flow span { color: var(--muted); }
-.safe { margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.safe div { border-top: 4px solid var(--teal); padding-top: 14px; }
-.safe b { display: block; color: var(--navy); font-size: 18px; }
-.safe span { color: var(--muted); font-size: 16px; }
-.note { margin-top: 24px; font-size: 15px; color: var(--muted); }
-@media (max-width: 860px) { .flow { grid-template-columns: 1fr; } .safe { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 480px) { .safe { grid-template-columns: 1fr; } }
+/* steps */
+.steps { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; text-align: left; }
+.step { background: #fff; border-radius: 22px; padding: 34px 30px 36px; }
+.step em { font-style: normal; font-size: 56px; font-weight: 700; letter-spacing: -.05em; color: var(--teal); line-height: 1; }
+.step h3 { margin-top: 18px; font-size: 26px; font-weight: 700; }
+.step p { margin-top: 8px; color: var(--muted); }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* safety tiles */
+.tiles { margin-top: clamp(40px, 6vw, 72px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; text-align: left; }
+.tile { border-radius: 22px; padding: clamp(28px, 4vw, 44px); min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; background: var(--soft); }
+.tile.t-dark { background: #000; color: #f5f5f7; }
+.tile.t-teal { background: var(--teal); color: #fff; }
+.tile h3 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 700; line-height: 1.05; letter-spacing: -.04em; }
+.tile p { margin-top: 18px; font-size: 17px; color: var(--muted); max-width: 34ch; }
+.tile.t-dark p { color: #a1a1a6; }
+.tile.t-teal p { color: #d8f3f1; }
+.tile svg { width: 44px; height: 44px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 28px; opacity: .9; }
+.small-note { margin-top: 28px; font-size: 14px; color: var(--muted); }
+@media (max-width: 760px) { .tiles { grid-template-columns: 1fr; } .tile { min-height: 0; } }
+
+/* timeline */
+.line { margin: clamp(48px, 7vw, 80px) auto 0; max-width: 900px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: left; position: relative; }
+.line::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: var(--line); }
+.line li { list-style: none; position: relative; padding: 36px 16px 0 0; color: var(--muted); }
+.line li::before { content: ""; position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--line); }
+.line li b { display: block; color: var(--ink); font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.line li.now::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 6px rgba(11,138,132,.18); }
+.line li.now b { color: var(--teal-dark); }
+.line ol, .line { padding-left: 0; }
+@media (max-width: 760px) {
+  .line { grid-template-columns: 1fr; gap: 26px; padding-left: 34px; }
+  .line::before { left: 9px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .line li { padding: 0; }
+  .line li::before { left: -34px; }
+}
 
 /* professionals */
-.pros { background: linear-gradient(135deg, #dff2f1, #eaf6f6); }
-.pros h2 { font-size: clamp(28px, 2.8vw, 38px) !important; }
-.pros { margin-bottom: clamp(48px, 7vw, 80px); }
-.pros .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-.pros ul { margin: 0; padding-left: 20px; color: #24364d; }
-.pros li { margin: 8px 0; }
-.pros .btn { margin-top: 24px; }
-.about { margin-top: 28px; display: flex; gap: 14px; align-items: center; color: #24364d; font-size: 16px; }
-.about i { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; }
-@media (max-width: 860px) { .pros .wrap { grid-template-columns: 1fr; } }
+.pros-list { margin: clamp(36px, 5vw, 56px) auto 0; max-width: 760px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; text-align: left; }
+.pros-list div { background: var(--soft); border-radius: 18px; padding: 22px 24px; font-size: 17px; }
+.pros-list b { display: block; font-size: 19px; margin-bottom: 4px; }
+.pros-list span { color: var(--muted); }
+@media (max-width: 640px) { .pros-list { grid-template-columns: 1fr; } }
+.founder { margin: 40px auto 0; display: inline-flex; gap: 14px; align-items: center; text-align: left; color: var(--muted); font-size: 15px; max-width: 520px; }
+.founder i { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 15px; }
+.founder a { color: var(--teal-dark); }
 
-/* stage + contact */
-.duo { padding-bottom: clamp(48px, 7vw, 80px); }
-.duo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
-@media (max-width: 900px) { .duo .wrap { grid-template-columns: 1fr; } }
-.panel { border-radius: 20px; padding: clamp(24px, 3vw, 36px); box-shadow: 0 6px 24px rgba(13,42,74,.08); }
-.panel h2 { font-size: clamp(26px, 2.4vw, 32px); font-weight: 600; color: var(--navy); }
-.stage { background: linear-gradient(135deg, #dff2f1, #e9f6f6); }
-.stage-row { display: flex; gap: 20px; align-items: flex-start; margin-top: 18px; }
-.stage-row svg { flex: none; width: 92px; height: 72px; stroke: var(--teal); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.stage-row p { color: #24364d; }
-@media (max-width: 480px) { .stage-row svg { width: 64px; height: 50px; } }
-.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 14px; color: var(--muted); }
-.steps li { border-top: 5px solid #c4e2df; padding-top: 8px; line-height: 1.3; }
-.steps li.now { border-color: var(--teal); color: var(--navy); font-weight: 600; }
-.steps li.now::after { content: "We are here"; display: block; font-weight: 500; color: var(--teal-dark); font-size: 13px; margin-top: 2px; }
-@media (max-width: 480px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 14px; } }
+/* contact */
+.mail { display: inline-block; margin-top: 28px; font-size: clamp(22px, 3.6vw, 40px); font-weight: 600; letter-spacing: -.03em; color: var(--teal-light); text-decoration: none; overflow-wrap: anywhere; }
+.mail:hover { text-decoration: underline; }
 
-.contact { background: #f3f8fc; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 24px; align-items: center; }
-.contact > svg { width: 84px; height: 66px; stroke: var(--teal); fill: none; stroke-width: 4; stroke-linejoin: round; }
-.contact p { margin-top: 10px; color: #24364d; }
-.mail { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; text-decoration: none; color: var(--navy); background: #fff; padding: 8px 14px; border-radius: 10px; }
-.mail:hover { color: var(--teal-dark); }
-.mail svg { flex: none; width: 22px; height: 18px; stroke: var(--teal); fill: none; stroke-width: 2; stroke-linejoin: round; }
-.sign { grid-column: 1 / -1; border-top: 1.5px solid #cfe3e1; padding-top: 14px; font: 600 30px/1.1 var(--hand); color: var(--teal); text-align: right; }
-.sign svg { display: inline-block; vertical-align: middle; width: 90px; margin-left: 8px; stroke: var(--teal); fill: none; stroke-width: 3; stroke-linecap: round; }
-@media (max-width: 640px) { .contact { grid-template-columns: 1fr; } .contact > svg { width: 64px; height: 50px; } .sign { text-align: left; font-size: 27px; } .mail { font-size: 15px; overflow-wrap: anywhere; } }
+footer { background: var(--soft); color: var(--muted); font-size: 12px; }
+footer .wrap { padding-top: 20px; padding-bottom: 28px; }
+footer p + p { margin-top: 8px; }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 
-/* footer */
-footer { position: relative; background: var(--navy-deep); color: #c8d4e3; overflow: hidden; }
-footer .wrap { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-top: 28px; padding-bottom: 28px; }
-footer .logo b { color: #fff; font-size: 28px; }
-footer .tag { font-style: italic; font-weight: 300; font-size: 18px; border-left: 1px solid #3a5275; padding-left: 24px; margin-right: auto; }
-footer .fine { font-size: 14px; text-align: right; }
-footer .wave { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (max-width: 760px) { footer .tag { border-left: 0; padding-left: 0; } footer .fine { text-align: left; } footer .wave { opacity: .35; } }
-
+/* reveal */
+.rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; transition: none; } }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
-.rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -170,42 +147,32 @@ footer .wave { position: absolute; inset: 0; width: 100%; height: 100%; }
 <header>
   <div class="wrap bar">
     <a class="logo" href="#top" aria-label="Robotonic, back to top">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="21" cy="11" r="6" fill="#0b8a84"/>
-        <path d="M10 42c0-11 4-17 10-21 6-4 11-6 16-14" fill="none" stroke="#0b8a84" stroke-width="7" stroke-linecap="round"/>
-        <path d="M21 27c5 3 8 8 9 15" fill="none" stroke="#0d2a4a" stroke-width="7" stroke-linecap="round"/>
-      </svg>
-      <span><b>Robotonic</b><small>Assistive robotics for a more independent life</small></span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="11" r="6" fill="#0b8a84"/><path d="M10 42c0-11 4-17 10-21 6-4 11-6 16-14" fill="none" stroke="#0b8a84" stroke-width="7" stroke-linecap="round"/><path d="M21 27c5 3 8 8 9 15" fill="none" stroke="#1d1d1f" stroke-width="7" stroke-linecap="round"/></svg>
+      Robotonic
     </a>
     <nav aria-label="Sections">
-      <a href="#mission">Mission</a>
       <a href="#demo">Demo</a>
       <a href="#how">How it works</a>
-      <a href="#stage">Development</a>
+      <a href="#safety">Safety</a>
+      <a href="#stage">Progress</a>
       <a href="#pros">For professionals</a>
-      <a class="cta" href="#contact">Contact</a>
+      <a class="pill" href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-  <section class="hero">
-    <svg class="swoosh" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M760 640 C 900 380, 1100 220, 1460 110" fill="none" stroke="#0b8a84" stroke-opacity=".2" stroke-width="34"/>
-    </svg>
+  <section class="hero center">
     <div class="wrap">
-      <div class="hero-text">
-        <h1>Robotonic</h1>
-        <h2>Affordable assistive robotics for <span>greater independence.</span></h2>
-        <p>A low-cost, easy-to-use robotic arm to help people who cannot independently use their arms.</p>
-        <a class="btn" href="#demo">Watch the demo
-          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+      <p class="kick rv">Robotonic</p>
+      <h1 class="rv">A helping arm.<br><span>When yours can't.</span></h1>
+      <p class="sub rv">An affordable robotic arm that fetches a drink, brings it close and puts it back. Just ask.</p>
+      <div class="links rv">
+        <a class="link" href="#demo">Watch the demo</a>
+        <a class="link" href="#contact">Get in touch</a>
       </div>
-
-      <!-- Illustration: a table-top assistive arm hands a cup to a person in a wheelchair -->
-      <div class="scene rise">
+      <div class="hero-art rv">
         <svg viewBox="0 0 640 460" role="img" aria-label="Illustration of a white and teal robotic arm on a table handing a cup to a smiling person in a wheelchair">
           <!-- window light and plant -->
           <rect x="40" y="20" width="170" height="200" rx="10" fill="#ffffff" opacity=".6"/>
@@ -271,137 +238,124 @@ footer .wave { position: absolute; inset: 0; width: 100%; height: 100%; }
     </div>
   </section>
 
-  <section class="pillars">
+  <section class="center" id="mission">
     <div class="wrap">
-      <div class="pillar" id="mission">
-        <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="28" cy="20" r="10"/><path d="M8 58c0-13 9-21 20-21 6 0 10 2 13 5"/><path d="M54 66s-16-9-16-19a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 10-16 19-16 19z"/></svg>
-        <h3>Our mission</h3>
-        <p>To make robotic assistance accessible, affordable and easy to use, improving quality of life for everyone who needs it.</p>
-      </div>
-      <div class="pillar" id="solution">
-        <svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="10"/><circle cx="38" cy="38" r="22"/><path d="M38 8v8M38 60v8M8 38h8M60 38h8M17 17l6 6M53 53l6 6M17 59l6-6M53 23l6-6"/></svg>
-        <h3>Our solution</h3>
-        <p>A compact robotic arm for everyday tasks: bringing a cup to drink, helping with food, and fetching things by name.</p>
-      </div>
-      <div class="pillar">
-        <svg viewBox="0 0 76 76" aria-hidden="true"><path d="M44 12c10-4 18-4 20-2 2 2 2 10-2 20L40 52 24 36z"/><circle cx="48" cy="28" r="5"/><path d="M24 36l-10 2-6 8 12 2M40 52l-2 10-8 6-2-12M22 54l-10 10"/></svg>
-        <h3>Our vision</h3>
-        <p>A more independent, inclusive future, where assistive robotics is within reach of every family.</p>
-      </div>
+      <h2 class="big rv">Independence shouldn't<br>depend on budget.</h2>
+      <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life at home.</p>
     </div>
   </section>
 
-  <section class="demo" id="demo">
+  <section class="dark center" id="demo">
     <div class="wrap">
-      <div>
-        <h2>See it in simulation</h2>
-        <p>A 53-second demo of our digital twin. You ask for a drink by voice, the arm finds the right cup, brings it close and puts it back.</p>
-        <ul>
-          <li>Asks which cup when it sees two</li>
-          <li>Slows down near the face</li>
-          <li>Stops at least 5 cm from the mouth</li>
-          <li>Stops at any time when you say so</li>
-        </ul>
-        <span class="tag-sim">Simulation only. Not yet run on the real arm.</span>
-      </div>
-      <div class="video">
+      <h2 class="big rv">Just ask.</h2>
+      <p class="lede rv">Say <b>"Get my cup."</b> The arm finds the right one, brings it close and puts it back when you're done.</p>
+      <div class="video rv">
         <video controls playsinline preload="none" poster="media/demo-poster.jpg" aria-label="Simulation of the Robotonic assistive arm fetching a red cup by voice command">
           <source src="media/assistive-arm-demo-simulation.mp4" type="video/mp4">
         </video>
       </div>
+      <span class="simtag">Simulation of our digital twin. Not yet run on the real arm.</span>
+      <div class="facts rv">
+        <div><b>Voice</b><span>plain spoken commands</span></div>
+        <div><b>Asks</b><span>which cup, when it sees two</span></div>
+        <div><b>5 cm</b><span>minimum gap to the mouth</span></div>
+        <div><b>Stop</b><span>works at any moment</span></div>
+      </div>
     </div>
   </section>
 
-  <section class="sec" id="how">
+  <section class="grey center" id="how">
     <div class="wrap">
-      <h2>How it works</h2>
-      <p class="intro">The arm sits on a table or wheelchair tray. You stay in control of every step.</p>
-      <ol class="flow">
-        <li><b>You ask</b><span>"Get my cup" or "the red one". Simple spoken commands, with more ways to give them planned.</span></li>
-        <li><b>It finds it</b><span>A small camera spots the object by name and checks with you before the first pick.</span></li>
-        <li><b>It brings it close</b><span>The arm holds the cup just in front of you, so you take the last bit of the way yourself. Then it puts it back.</span></li>
+      <h2 class="big rv">Three steps.<br>You stay in control.</h2>
+      <div class="steps">
+        <div class="step rv"><em>1</em><h3>You ask.</h3><p>Simple spoken commands like "get my cup" or "the red one". More ways to give commands are planned.</p></div>
+        <div class="step rv"><em>2</em><h3>It finds it.</h3><p>A small camera spots the object by name and checks with you before the first pick.</p></div>
+        <div class="step rv"><em>3</em><h3>It brings it close.</h3><p>The arm holds the cup just in front of you. You take the last bit of the way yourself.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="center" id="safety">
+    <div class="wrap">
+      <h2 class="big rv">Safety first.<br>Then everything else.</h2>
+      <p class="lede rv">The person using it may not be able to move away or push a button. So the arm is designed around that.</p>
+      <div class="tiles">
+        <div class="tile t-dark rv">
+          <div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><path d="M22 12v10l7 5"/></svg><h3>Slow near the face.</h3></div>
+          <p>Speed drops sharply close to the head.</p>
+        </div>
+        <div class="tile rv">
+          <div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 22h10M26 22h10M14 16l-6 6 6 6M30 16l6 6-6 6"/></svg><h3>Never too close.</h3></div>
+          <p>It keeps a gap to the mouth. No contact, by design.</p>
+        </div>
+        <div class="tile rv">
+          <div><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="12" y="12" width="20" height="20" rx="3"/><circle cx="22" cy="22" r="18"/></svg><h3>Stop. Anytime.</h3></div>
+          <p>A spoken stop word and a separate stop button, each able to halt the arm alone.</p>
+        </div>
+        <div class="tile t-teal rv">
+          <div><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="10" y="20" width="24" height="16" rx="3"/><path d="M15 20v-5a7 7 0 0 1 14 0v5"/></svg><h3>Private by design.</h3></div>
+          <p>Vision and voice run on the device. No images are stored.</p>
+        </div>
+      </div>
+      <p class="small-note">Design principles we are testing now, first in simulation, next on our desktop arm.</p>
+    </div>
+  </section>
+
+  <section class="grey center" id="stage">
+    <div class="wrap">
+      <h2 class="mid rv">Early-stage prototype.</h2>
+      <p class="lede rv">The software already works in simulation. Next, we test it on a small desktop arm, then design our own.</p>
+      <ol class="line rv" aria-label="Development steps">
+        <li class="now"><b>Prototype</b>Simulation done, desktop arm tests next. We are here.</li>
+        <li><b>Own arm</b>Stronger and safer, shaped by those tests.</li>
+        <li><b>Home trials</b>With users and carers in daily life.</li>
+        <li><b>Certification</b>CE marking before any sale.</li>
       </ol>
-      <div class="safe" aria-label="Safety principles">
-        <div><b>Slow near the face</b><span>Speed drops sharply close to the head.</span></div>
-        <div><b>Never too close</b><span>Keeps a gap to the mouth; no contact by design.</span></div>
-        <div><b>Stop any time</b><span>A stop word and a separate stop button.</span></div>
-        <div><b>Private by default</b><span>Vision and voice run on the device. No images stored.</span></div>
-      </div>
-      <p class="note">These are design principles we are testing now, first in simulation and next on our desktop arm.</p>
     </div>
   </section>
 
-  <section class="sec pros" id="pros">
+  <section class="center" id="pros">
     <div class="wrap">
-      <div>
-        <h2>For occupational therapists, physicians and researchers</h2>
-        <p class="intro">We want the arm to fit how people really live. Your experience can shape it early. We would value a short conversation about:</p>
+      <h2 class="mid rv">Built with the people<br>who know daily life best.</h2>
+      <p class="lede rv">Are you an <b>occupational therapist, physician or researcher</b>? Twenty minutes of your experience can shape the arm early.</p>
+      <div class="pros-list">
+        <div class="rv"><b>Tasks</b><span>Which everyday tasks matter most to the people you work with.</span></div>
+        <div class="rv"><b>Inputs</b><span>What they already use: voice, head or chin switch, sip-and-puff, eye gaze.</span></div>
+        <div class="rv"><b>Home</b><span>What would make an arm like this safe and welcome at home.</span></div>
+        <div class="rv"><b>Gaps</b><span>Where today's assistive arms fall short.</span></div>
       </div>
-      <div>
-        <ul>
-          <li>Which everyday tasks matter most to the people you work with</li>
-          <li>Which inputs they already use: voice, head or chin switch, sip-and-puff, eye gaze</li>
-          <li>What would make an arm like this safe and acceptable at home</li>
-          <li>Where today's assistive arms fall short</li>
-        </ul>
-        <a class="btn" href="mailto:ricardo.cipriano@robotonic.eu?subject=Robotonic%20conversation">Offer 20 minutes</a>
-        <div class="about"><i aria-hidden="true">RC</i><span>Robotonic is founded by Ricardo Cipriano, a production engineer based in Eindhoven, the Netherlands. <a href="https://www.linkedin.com/in/ricardo-cipriano-667b6a278/">LinkedIn</a></span></div>
-      </div>
+      <p style="margin-top:36px"><a class="pill" href="mailto:ricardo.cipriano@robotonic.eu?subject=Robotonic%20conversation">Offer 20 minutes</a></p>
+      <div class="founder rv"><i aria-hidden="true">RC</i><span>Robotonic is founded by Ricardo Cipriano, a production engineer based in Eindhoven, the Netherlands. <a href="https://www.linkedin.com/in/ricardo-cipriano-667b6a278/">LinkedIn</a></span></div>
     </div>
   </section>
 
-  <section class="duo">
+  <section class="dark center" id="contact">
     <div class="wrap">
-      <div class="panel stage" id="stage">
-        <h2>Current development stage</h2>
-        <div class="stage-row">
-          <svg viewBox="0 0 92 72" aria-hidden="true"><rect x="12" y="6" width="68" height="46" rx="5"/><path d="M4 62h84M38 22l-8 8 8 8M54 22l8 8-8 8"/></svg>
-          <p>We are an early-stage prototype. A digital twin of the arm already fetches a cup by voice in simulation. Next we test the same software on a small desktop arm, and we are talking to users, carers and therapists to make Robotonic practical, safe and affordable.</p>
-        </div>
-        <ol class="steps" aria-label="Development steps">
-          <li class="now">Prototype</li>
-          <li>Own arm design</li>
-          <li>Home trials</li>
-          <li>Certification</li>
-        </ol>
-      </div>
-
-      <div class="panel contact" id="contact">
-        <svg viewBox="0 0 84 66" aria-hidden="true"><rect x="4" y="4" width="76" height="58" rx="6"/><path d="M4 8l38 30 38-30"/></svg>
-        <div>
-          <h2>Get in touch</h2>
-          <p>We'd love to hear from you, whether you're a user, carer, collaborator or supporter.</p>
-          <a class="mail" href="mailto:ricardo.cipriano@robotonic.eu?subject=Hello%20Robotonic">
-            <svg viewBox="0 0 22 18" aria-hidden="true"><rect x="1" y="1" width="20" height="16" rx="2"/><path d="M1 3l10 8 10-8"/></svg>
-            Ricardo.Cipriano@robotonic.eu
-          </a>
-        </div>
-        <div class="sign">Together, we can build a more independent tomorrow.
-          <svg viewBox="0 0 120 12" aria-hidden="true"><path d="M2 8 C 40 2, 80 2, 118 6"/></svg>
-        </div>
-      </div>
+      <h2 class="big rv">Let's build it<br>together.</h2>
+      <p class="lede rv">Users, carers, collaborators and supporters. We'd love to hear from you.</p>
+      <a class="mail rv" href="mailto:ricardo.cipriano@robotonic.eu?subject=Hello%20Robotonic">Ricardo.Cipriano@robotonic.eu</a>
     </div>
   </section>
 
 </main>
 
 <footer>
-  <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M520 130 C 760 60, 980 20, 1440 0" fill="none" stroke="#0b8a84" stroke-width="16" stroke-opacity=".8"/>
-  </svg>
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Robotonic, back to top">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="21" cy="11" r="6" fill="#ffffff"/>
-        <path d="M10 42c0-11 4-17 10-21 6-4 11-6 16-14" fill="none" stroke="#2bb3aa" stroke-width="7" stroke-linecap="round"/>
-        <path d="M21 27c5 3 8 8 9 15" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
-      </svg>
-      <b>Robotonic</b>
-    </a>
-    <span class="tag">Innovation for independence</span>
-    <span class="fine">© 2026 Robotonic. Early-stage research prototype.<br>Not CE marked and not for sale.</span>
+    <p>Robotonic is an early-stage research prototype. It is not CE marked, not a certified medical device and not for sale. The demo video shows a computer simulation.</p>
+    <div class="row"><span>© 2026 Robotonic. Innovation for independence.</span><span>Eindhoven, the Netherlands</span></div>
   </div>
 </footer>
 
+<script>
+{
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(e => e.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+}
+</script>
 </body>
 </html>
