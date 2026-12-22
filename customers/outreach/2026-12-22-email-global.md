@@ -1,6 +1,6 @@
 # Emails to America and Europe (2026-12-22)
 
-20 emails, all in English, from ricardo.cipriano@robotonic.eu. **None of these has been sent.** They go out only when Ricardo says so.
+20 emails, all in English, from ricardo.cipriano@robotonic.eu. **All 20 were sent on 2026-12-22**, after Ricardo's yes, exactly as written below. Do not send them again.
 
 Every address was found on a public page (linked). Professor Bhattacharjee's page spells his address out in words, so it was put together from that.
 
