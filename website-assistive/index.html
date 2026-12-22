@@ -53,7 +53,7 @@ nav .pill { min-height: 30px; padding: 0 14px; font-size: 13px; color: #fff; }
 .hero { padding: clamp(56px, 9vw, 110px) 0 0; background: linear-gradient(#fff 0%, #fff 55%, var(--soft) 100%); }
 .kick { font-size: clamp(19px, 2vw, 24px); font-weight: 600; color: var(--teal); }
 .hero h1 { margin-top: 8px; font-size: clamp(44px, 8vw, 96px); font-weight: 700; line-height: 1.04; letter-spacing: -.045em; }
-.hero h1 span { color: var(--muted); }
+.hero h1 .dim { color: var(--muted); }
 .hero .sub { margin: 18px auto 0; max-width: 30ch; font-size: clamp(19px, 2.2vw, 28px); font-weight: 500; line-height: 1.25; color: var(--ink); }
 .hero-art { max-width: 860px; margin: clamp(28px, 5vw, 56px) auto 0; }
 .hero-art svg { display: block; width: 100%; height: auto; }
@@ -135,10 +135,34 @@ footer .wrap { padding-top: 20px; padding-bottom: 28px; }
 footer p + p { margin-top: 8px; }
 footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 
+/* motion */
+.armg { transform-box: view-box; transform-origin: 170px 280px; animation: deliver 6s ease-in-out infinite; }
+@keyframes deliver { 0%, 100% { transform: rotate(-3deg); } 45%, 60% { transform: rotate(2.5deg); } }
+.steam { animation: steam 2.4s ease-in-out infinite; }
+.steam.s2 { animation-delay: .8s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.hero h1 .w { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(8px); animation: word .9s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes word { to { opacity: 1; transform: none; filter: none; } }
+.fill { background: linear-gradient(90deg, var(--ink) 0 var(--p, 0%), #c7c7cc var(--p, 0%) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.video { transform: scale(var(--s, .88)); transition: transform .1s linear; }
+.facts b { font-variant-numeric: tabular-nums; }
+.line::after { content: ""; position: absolute; left: 0; top: 9px; height: 2px; width: 0; background: var(--teal); transition: width 1.6s cubic-bezier(.2,.7,.2,1) .3s; }
+.line.in::after { width: 12%; }
+.line li.now::before { animation: pulse 2s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(11,138,132,.45); } 100% { box-shadow: 0 0 0 14px rgba(11,138,132,0); } }
+@media (max-width: 760px) { .line::after { display: none; } }
+.tile, .step, .pros-list div { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.tile:hover, .step:hover, .pros-list div:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 18px 40px rgba(0,0,0,.12); }
+.tile svg { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.tile.in svg { animation: pop .8s cubic-bezier(.2,1.4,.4,1) .3s both; }
+@keyframes pop { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: .9; } }
+.mail { background: linear-gradient(90deg, var(--teal-light), #7be3da, var(--teal-light)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4s linear infinite; }
+@keyframes shine { to { background-position: -200% 0; } }
+
 /* reveal */
 .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
 .rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; transition: none; } .armg, .steam, .mail, .line li.now::before, .tile.in svg, .hero h1 .w { animation: none !important; opacity: 1; filter: none; transform: none; } .video { transform: none !important; } .fill { --p: 100% !important; } .line.in::after { transition: none; } }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
 </style>
 </head>
@@ -166,7 +190,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   <section class="hero center">
     <div class="wrap">
       <p class="kick rv">Robotonic</p>
-      <h1 class="rv">A helping arm.<br><span>When yours can't.</span></h1>
+      <h1 data-words>A helping arm.<br><span class="dim">When yours can't.</span></h1>
       <p class="sub rv">An affordable robotic arm that fetches a drink, brings it close and puts it back. Just ask.</p>
       <div class="links rv">
         <a class="link" href="#demo">Watch the demo</a>
@@ -213,7 +237,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
           <ellipse cx="180" cy="328" rx="84" ry="9" fill="#1f2a36"/>
           <rect x="120" y="290" width="120" height="36" rx="14" fill="#f4f7f9" stroke="#d6dee5" stroke-width="2"/>
           <rect x="121" y="307" width="118" height="6" fill="#0b8a84"/>
-          <path d="M170 280 L 228 150" stroke="#b9c6d1" stroke-width="50" stroke-linecap="round"/>
+          <g class="armg"><path d="M170 280 L 228 150" stroke="#b9c6d1" stroke-width="50" stroke-linecap="round"/>
           <path d="M170 280 L 228 150" stroke="#f7f9fb" stroke-width="44" stroke-linecap="round"/>
           <path d="M184 262 L 224 172" stroke="#0b8a84" stroke-width="6" stroke-linecap="round" opacity=".85"/>
           <circle cx="170" cy="280" r="28" fill="#1f2a36"/><circle cx="170" cy="280" r="19" fill="none" stroke="#0b8a84" stroke-width="5"/>
@@ -232,7 +256,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
           <path d="M422 178 c 22 2, 22 34, -2 36" fill="none" stroke="#ffffff" stroke-width="9"/>
           <path d="M422 178 c 22 2, 22 34, -2 36" fill="none" stroke="#cfd8df" stroke-width="2"/>
           <path d="M386 168 L 384 192" stroke="#1f2a36" stroke-width="9" stroke-linecap="round"/>
-          <path d="M398 150 q 6 -10 0 -20 M 412 150 q 6 -10 0 -20" fill="none" stroke="#b8c7d3" stroke-width="3" stroke-linecap="round"/>
+          <path class="steam" d="M398 150 q 6 -10 0 -20" fill="none" stroke="#b8c7d3" stroke-width="3" stroke-linecap="round"/><path class="steam s2" d="M412 150 q 6 -10 0 -20" fill="none" stroke="#b8c7d3" stroke-width="3" stroke-linecap="round"/></g>
         </svg>
       </div>
     </div>
@@ -240,7 +264,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
   <section class="center" id="mission">
     <div class="wrap">
-      <h2 class="big rv">Independence shouldn't<br>depend on budget.</h2>
+      <h2 class="big fill" data-fill>Independence shouldn't<br>depend on budget.</h2>
       <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life at home.</p>
     </div>
   </section>
@@ -258,7 +282,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       <div class="facts rv">
         <div><b>Voice</b><span>plain spoken commands</span></div>
         <div><b>Asks</b><span>which cup, when it sees two</span></div>
-        <div><b>5 cm</b><span>minimum gap to the mouth</span></div>
+        <div><b data-count="5" data-unit=" cm">5 cm</b><span>minimum gap to the mouth</span></div>
         <div><b>Stop</b><span>works at any moment</span></div>
       </div>
     </div>
@@ -348,13 +372,69 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
 <script>
 {
-  const els = document.querySelectorAll('.rv');
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // split the hero headline into words that blur in one after another
+  const h = document.querySelector('[data-words]');
+  if (h && !reduce) {
+    let i = 0;
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const parts = c.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        parts.forEach(t => {
+          if (!t.trim()) { frag.append(t); return; }
+          const w = document.createElement('span');
+          w.className = 'w'; w.textContent = t; w.style.animationDelay = (0.15 + i++ * 0.12) + 's';
+          frag.append(w);
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+    });
+    walk(h);
+  }
+
+  // stagger siblings in grids
+  document.querySelectorAll('.steps, .tiles, .pros-list, .facts').forEach(g =>
+    [...g.children].forEach((c, k) => { c.classList.add('rv'); c.style.transitionDelay = (k * 0.12) + 's'; }));
+
+  // reveal on scroll, count numbers up
+  const count = el => {
+    const end = +el.dataset.count, unit = el.dataset.unit || '', t0 = performance.now();
+    const tick = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(end * (1 - (1 - k) ** 3)) + unit; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const els = document.querySelectorAll('.rv, .line');
+  if (!('IntersectionObserver' in window) || reduce) {
     els.forEach(e => e.classList.add('in'));
   } else {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.querySelectorAll?.('[data-count]').forEach(count);
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -8% 0px' });
     els.forEach(e => io.observe(e));
   }
+
+  // scroll-linked: headline fills with colour, video grows to full size
+  const fill = document.querySelector('[data-fill]');
+  const vid = document.querySelector('.video');
+  const onScroll = () => {
+    const vh = innerHeight;
+    if (fill) {
+      const r = fill.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+      fill.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+    }
+    if (vid) {
+      const r = vid.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.7)));
+      vid.style.setProperty('--s', (0.88 + 0.12 * p).toFixed(3));
+    }
+  };
+  if (!reduce) { addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll(); }
+  else if (fill) fill.style.setProperty('--p', '100%');
 }
 </script>
 </body>
