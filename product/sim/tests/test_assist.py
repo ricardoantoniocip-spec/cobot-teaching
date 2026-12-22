@@ -1,0 +1,92 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+mujoco = pytest.importorskip("mujoco")
+
+from so101_sim import assist as A  # noqa: E402
+from so101_sim import assist_scene as S  # noqa: E402
+
+
+@pytest.fixture(scope="module", autouse=True)
+def model_files():
+    try:
+        S.ensure_model()
+    except OSError as e:  # no internet
+        pytest.skip(f"SO-101 model not downloaded: {e}")
+
+
+@pytest.mark.parametrize(
+    "text,kind,what",
+    [
+        ("Get my red cup", "fetch", "red cup"),
+        ("could you bring me the blue cup please", "fetch", "blue cup"),
+        ("get my cup", "fetch", "cup"),
+        ("the red one", "choose", "red"),
+        ("STOP!", "stop", ""),
+        ("no wait, stop, get the red cup", "stop", ""),  # the stop word wins
+        ("pare", "stop", ""),
+        ("continue", "resume", ""),
+        ("thanks, put it back", "back", ""),
+        ("what time is it", "unknown", ""),
+    ],
+)
+def test_parse(text, kind, what):
+    c = A.parse(text)
+    assert (c.kind, c.what) == (kind, what)
+
+
+def test_level_ik_keeps_the_cup_upright():
+    ik = A.SO101IK(A.SerialChain.from_urdf())
+    for p in (A.HOME, A.serve_point(), A.tool_for_cup(np.array([0.27, 0.15]), A.GRIP_HEIGHT_M)):
+        _, err, pitch_err = A.solve_level(ik, p)
+        assert err < 1e-3 and pitch_err < np.radians(0.5)
+
+
+def test_tool_for_cup_round_trip():
+    c = np.array([0.27, 0.15])
+    assert np.linalg.norm(A.cup_from_tool(A.tool_for_cup(c, 0.06)) - c) < 1e-6
+
+
+def test_safety_protective_stop_cannot_be_resumed_by_voice():
+    s = A.Safety()
+    s.update(0.0, np.zeros(3), 0.05, mouth_dist=A.KEEP_OUT_M - 0.01, head_dist=0.1)
+    assert s.s.stopped and s.s.reason.startswith("protective")
+    assert not s.resume(0.1)
+
+
+def test_safety_slows_down_before_the_slow_zone():
+    s = A.Safety()
+    s.update(0.0, np.zeros(3), 0.0, mouth_dist=A.SLOW_ZONE_M + 0.01, head_dist=0.1)
+    assert A.V_SLOW < s.s.speed_limit < A.V_FREE
+    s.update(0.0, np.zeros(3), 0.0, mouth_dist=A.SLOW_ZONE_M - 0.01, head_dist=0.1)
+    assert s.s.speed_limit == A.V_SLOW and s.s.zone == "slow"
+
+
+def test_whole_demo_in_twin():
+    """get my cup -> which one? -> the red one -> stop -> continue -> serve -> thanks -> put back."""
+    r = A.run_demo(None, quiet=True)
+    assert not r["protective_stops"], r["log"]
+    assert r["red_cup_upright"] and r["red_cup_back_mm"] < 15
+    assert r["nearest_to_mouth_cm"] >= A.KEEP_OUT_M * 100
+    assert r["fastest_in_slow_zone_cm_s"] <= A.V_SLOW * 100 + 0.5
+    assert any("Here is your drink" in ln for ln in r["log"])
+    stop = next(ln for ln in r["log"] if "standing still" in ln)
+    assert int(stop.split("still ")[1].split(" ms")[0]) < 300  # stop target: under 0.3 s (twin only)
+
+
+def test_table_camera_finds_the_cups():
+    arm = A.TwinArm()
+    arm.place(A.solve_level(A.SO101IK(A.SerialChain.from_urdf()), A.HOME)[0], 1.0)
+    try:
+        view = A.TwinView(arm)
+    except Exception as e:  # no OpenGL on this machine
+        pytest.skip(f"cannot render: {e}")
+    seen = {s.name: s.xy for s in view.look()}
+    for t in S.THINGS:
+        assert t.name in seen, seen
+        assert np.linalg.norm(seen[t.name] - np.array(t.xy)) < 0.005  # within 5 mm
