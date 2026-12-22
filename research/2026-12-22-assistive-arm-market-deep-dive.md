@@ -85,3 +85,19 @@ Year-3 guess: NL 15-30 arms a year (10-20% of today's 150 provisions, through a 
 3. Price is the opening, service is the moat: design for self-fitting (table or bed clamp, no wheelchair integration), remote help, and swap-in spare parts by post, so service cost per arm stays low.
 4. Plan for EU scale from the start (CE class I, a French or German partner) or test a wider group: older people and care homes who need help drinking.
 5. Interview questions to add: who paid for your current aids and how long did it take; would you or your family pay EUR 2,500 yourselves to skip the wait.
+
+## Other markets and uses (added 2026-12-22, Ricardo asked)
+Same platform: cheap arm on a table or bed clamp, find by name, teach by showing, safe stop.
+
+| Use | Size | Who pays | Fit | Ease |
+| --- | --- | --- | --- | --- |
+| Research and teaching kit (universities, OT schools, rehab labs) | Hello Robot sold out first 200-300 Stretch 4 at $30,000 https://techcrunch.com/2026/06/04/is-silicon-valley-ready-to-put-robots-in-peoples-homes-hello-robot-is/ | lab budgets | high | easy, no MDR |
+| "Second hand" for stroke survivors with one useless arm | EU 9.53M stroke survivors (2017) https://pubmed.ncbi.nlm.nih.gov/32646325/ ; 13% severe arm weakness early https://pmc.ncbi.nlm.nih.gov/articles/PMC10878009/ ; ~55% of those never grasp a small object at 6 months https://pmc.ncbi.nlm.nih.gov/articles/PMC4975498 ; so ~680,000 (rough own estimate) | families; insurer unclear | high | medium |
+| Drink and fetch in care homes | NL 127,000 in care institutions 2024 https://nltimes.nl/2026/09/03/seniors-receiving-care-home-20-percent-nursing-homes-fewer-residents ; dehydration 0.8-38.5% of residents https://www.crd.york.ac.uk/PROSPEROFILES/241252_PROTOCOL_20210306.pdf | care organisation | high | medium |
+| Older people at home | NL 78,000 long-term care at home 2024 (34,000 in 2018), same RIVM source | families, Wmo | medium | medium |
+| Home rehab | upper-limb rehab robots ~$200M/yr (GMI, earlier research) | insurers, clinics | medium | hard (IIa) |
+| Software layer for existing arms (JACO, iARM) | few hundred arms | maker licence | high | medium |
+| Inclusive workplaces (sheltered work) | NL 1.9M with a work disability; UWV cobot pilot https://uwv.nl/imagesdxa/ukv-2024-5-de-waarde-van-technologie-voor-arbeidsparticipatie_tcm94-458037.pdf | UWV, municipality, employer (funding barrier) | high (reuses cobot-teaching) | medium |
+| Hospitals (nurse fetch) | crowded (Diligent Moxi) | hospitals | low | hard |
+
+Recommendation: assistive arm stays the core. Research/teaching kit as a side line now (revenue before MDR, puts the arm in OT schools and rehab labs, future prescribers). Test stroke "second hand" and care-home drink helper in interviews before building.
