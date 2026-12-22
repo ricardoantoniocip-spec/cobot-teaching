@@ -80,8 +80,9 @@ class RealArm:
 
     def guard_stop(self) -> str | None:
         """The arm's own safety layer stopped it (distance sensor, contact, ...): its reason, else None."""
-        if getattr(self.robot, "halted", None) and self.robot.halted():
-            return getattr(self.robot, "reason", "") or "arm safety stop"
+        if getattr(self.robot, "halted", False):  # GuardedRobot.halted is a property (bool)
+            guard = getattr(self.robot, "guard", None)
+            return (getattr(guard, "tripped", "") if guard else "") or "arm safety stop"  # the latched cause
         return None
 
     def approach(self):
