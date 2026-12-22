@@ -33,13 +33,13 @@ Osterthun, van der Heide, Brehm, Verploegen, van den Adel, Reviers, Pascher (gen
 ### B. Job-change versions (no note sent)
 
 **Jan Groothuis** (now Radboudumc)
-> Hi Jan, thanks for connecting! I read the OMARM study you co-authored on providing arm supports and robot arms. I'm an engineer in Eindhoven working on a low-cost robot arm (aim: about EUR 2,000) so people with ALS or spinal cord injury can drink and eat on their own. I'm still learning, not selling. Could I have 20 minutes of your view in January, especially on who decides and who pays, and why so few people get an arm?
+> Hi Jan, thanks for connecting! I came across the OMARM study you co-authored on providing arm supports and robot arms. I'm an engineer in Eindhoven working on a low-cost robot arm (aim: about EUR 2,000) so people with ALS or spinal cord injury can drink and eat on their own. I'm still learning, not selling. Could I have 20 minutes of your view in January, especially on who decides and who pays, and why so few people get an arm?
 
 **Annalies Baumeister** (now transfer and innovation, Frankfurt UAS)
-> Hi Annalies, thanks for connecting! I read your work with DFKI and TU Dortmund on testing an assistive robot arm with wheelchair users. I'm an engineer in Eindhoven building a low-cost robot arm for drinking and eating. I'm still learning, not selling. Would you have 20 minutes in January? I'd love to hear what users and carers said, and what you've seen in moving such research into real use.
+> Hi Annalies, thanks for connecting! I came across your work with DFKI and TU Dortmund on testing an assistive robot arm with wheelchair users. I'm an engineer in Eindhoven building a low-cost robot arm for drinking and eating. I'm still learning, not selling. Would you have 20 minutes in January? I'd love to hear what users and carers said, and what you've seen in moving such research into real use.
 
 **Lotte Andreasen Struijk** (now InnovaLinker)
-> Hi Lotte, thanks for connecting! Your work on the tongue-controlled assistive robot arm at Aalborg is one of the reasons I started. I'm an engineer in Eindhoven building a low-cost robot arm (aim: about EUR 2,000) for people with tetraplegia or ALS. I'm still learning, not selling. Would you have 20 minutes in January? I'd value your view on what users really need and what stops these arms reaching people.
+> Hi Lotte, thanks for connecting! I came across your work on the tongue-controlled assistive robot arm at Aalborg. I'm an engineer in Eindhoven building a low-cost robot arm (aim: about EUR 2,000) for people with tetraplegia or ALS. I'm still learning, not selling. Would you have 20 minutes in January? I'd value your view on what users really need and what stops these arms reaching people.
 
 ### C. For the 3 who got a note
 
@@ -47,7 +47,7 @@ Eirlys Pijpers, Uta Roentgen, Esther Kruitwagen.
 
 > Thanks for connecting, [Name]! To follow up on my note: I'd value 20 minutes of your view in January. I'm mainly trying to understand which daily tasks people most want back, what they use today, and how a robot arm or arm support gets chosen and paid for. I have a short simulation video of the idea if it helps, but I'm here to listen, not to pitch. Would a video call in the week of 12 January work?
 
-For **Uta Roentgen**, add: *"Your OMARM study is the best thing I've read on how these devices reach people."*
+For **Uta Roentgen**, add: *"I came across your OMARM study on how these devices reach people, and I'd like to hear what you found."*
 
 ### D. When they reply yes
 
