@@ -86,6 +86,9 @@ Write the numbers in notes/SO-101 tests.md. Every failure is a line in the redes
 ## Not done yet
 
 - Real camera on the real arm inside this command (it takes `--cup-mm` for now; PR #27 has the detector).
-- The wrist distance sensor (PR #29, `tof.ToFReader.state()`) as a second, independent slow/stop input.
+- The arm's own safety layer (PR #38, `retarget.safety.GuardedRobot`: wrist distance sensor, contact check,
+  stop latch) is wired in but only active once #29 and #38 are merged: the stop word trips its StopLatch,
+  "continue" calls `reset()` (refused while a source still says stop), the grasp runs inside `approach()`,
+  and a stop from that layer pauses this loop too. The mouth slow zone and keep-out here stay as the layer above.
 - A real face or mouth tracker. The marker stays until the safety plan says otherwise.
 - An LLM for free speech. The rules above cover the demo; the stop word must never depend on the LLM.

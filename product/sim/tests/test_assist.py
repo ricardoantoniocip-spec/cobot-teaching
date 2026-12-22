@@ -111,3 +111,49 @@ def test_stop_cuts_the_robot_off_mid_sentence():
     clock[0] = 0.5
     tl.interrupt()
     assert tl.lines[0]["cut"] == 0.5 and not tl.speaking()
+
+
+class _GuardedTwin(A.TwinArm):
+    """The twin with the real arm's safety-layer hooks (PR #38's GuardedRobot), to test the wiring."""
+
+    def __init__(self):
+        super().__init__()
+        self.tripped, self.clear_ok, self.calls = None, False, []
+
+    def on_stop(self, reason):
+        self.calls.append("stop")
+
+    def on_resume(self):
+        self.calls.append("resume")
+        if self.clear_ok:
+            self.tripped = None
+        return self.clear_ok
+
+    def guard_stop(self):
+        return self.tripped
+
+    def approach(self):
+        from contextlib import nullcontext
+
+        self.calls.append("approach")
+        return nullcontext()
+
+
+def test_real_arm_safety_layer_wiring():
+    arm = _GuardedTwin()
+    arm.place(A.solve_level(A.SO101IK(A.SerialChain.from_urdf()), A.HOME)[0], 1.0)
+    a = A.Assistant(arm, A._blind_finder(arm), say=lambda s: None)
+    a.hear("get my red cup")
+    while a.state != "carrying":
+        a.tick()
+    assert "approach" in arm.calls
+    arm.tripped = "wrist sensor: 3 cm"  # the arm's own layer stops it
+    a.tick()
+    assert a.safety.s.stopped
+    a.hear("continue")  # still too close: stays stopped
+    assert a.safety.s.stopped and arm.calls[-1] == "resume"
+    arm.clear_ok = True
+    a.hear("continue")
+    assert not a.safety.s.stopped
+    a.hear("stop")
+    assert arm.calls[-1] == "stop"

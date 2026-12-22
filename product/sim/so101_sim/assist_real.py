@@ -24,7 +24,14 @@ class RealArm:
         from retarget import robot as rr
 
         self.rr = rr
-        self.robot = rr.connect(port, robot_id, max_step_deg=STEP_CAP_DEG)
+        self.latch = None
+        try:  # PR #38: connect() wraps the arm in retarget.safety.GuardedRobot; the stop word trips its StopLatch
+            from retarget.safety import StopLatch
+
+            self.latch = StopLatch()
+            self.robot = rr.connect(port, robot_id, max_step_deg=STEP_CAP_DEG, sources=[self.latch])
+        except ImportError:  # before PR #38 is merged: only the checks in assist.Safety
+            self.robot = rr.connect(port, robot_id, max_step_deg=STEP_CAP_DEG)
         self.mapping = rr.JointMapping.load()
         if open_pct is not None:  # a cup needs the jaw opened wider than a block (twin: 1.6 rad instead of 1.2)
             self.mapping.gripper_open_pct = open_pct
@@ -57,6 +64,31 @@ class RealArm:
 
     def tool(self) -> np.ndarray:
         return self.twin.tool()
+
+    # ---- hooks into the arm's own safety layer (GuardedRobot, PR #38); no-ops without it
+
+    def on_stop(self, reason: str) -> None:
+        if self.latch is not None:
+            self.latch.trip(reason)
+
+    def on_resume(self) -> bool:
+        """True if the arm may move again (every safety source says ok)."""
+        if self.latch is not None:
+            self.latch.clear()
+        reset = getattr(self.robot, "reset", None)
+        return bool(reset()) if reset else True
+
+    def guard_stop(self) -> str | None:
+        """The arm's own safety layer stopped it (distance sensor, contact, ...): its reason, else None."""
+        if getattr(self.robot, "halted", None) and self.robot.halted():
+            return getattr(self.robot, "reason", "") or "arm safety stop"
+        return None
+
+    def approach(self):
+        """Going to the cup on purpose: the wrist distance sensor slows the arm instead of stopping it."""
+        from contextlib import nullcontext
+
+        return self.robot.approach() if hasattr(self.robot, "approach") else nullcontext()
 
     def distances(self, held: str | None) -> tuple[float, float]:
         return self.twin.distances(None)  # the real cup is not tracked: the margin (5 cm) has to cover it

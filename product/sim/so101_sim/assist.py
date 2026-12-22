@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import queue
 import re
+from contextlib import nullcontext
 import sys
 import threading
 import time
@@ -398,9 +399,15 @@ class Assistant:
         self.trace_event(f'heard "{text}" -> {c.kind} {c.what}'.strip())
         if c.kind == "stop":
             self.safety.stop(t, f'stop word ("{text}")', self.arm.tool(), self.speed)
+            if hasattr(self.arm, "on_stop"):  # real arm: trip its own safety layer too
+                self.arm.on_stop("stop word")
             self.speaker.interrupt()  # barge-in: stop talking too
             self.reply("Stopped.", spoken="Holding still.")
         elif c.kind == "resume":
+            if hasattr(self.arm, "on_resume") and self.safety.s.stopped and not self.safety.s.reason.startswith("protective"):
+                if not self.arm.on_resume():  # e.g. the wrist sensor still sees something too close
+                    self.reply("I can't carry on yet: a safety check still says stop.", spoken="Not yet, something is still too close.")
+                    return
             if self.safety.resume(t):
                 self.reply("Carrying on.")
                 self.q_cmd = self.arm.joints()[0]
@@ -532,7 +539,9 @@ class Assistant:
         grasp = tool_for_cup(c, GRIP_HEIGHT_M)
         yield from self.grip(GRIP_OPEN, 0.4)
         yield from self.move(grasp + [0, 0, LIFT_M], "to the cup")  # above it, then straight down: the cup enters the open jaws
-        yield from self.line(grasp, "grasping")
+        approach = self.arm.approach() if hasattr(self.arm, "approach") else nullcontext()
+        with approach:  # real arm: the wrist distance sensor slows rather than stops near the cup
+            yield from self.line(grasp, "grasping")
         yield from self.grip(GRIP_CLOSED)
         self.held, self.held_from = target.name, c.copy()
         self.speaker.say("Got it.")
@@ -577,6 +586,11 @@ class Assistant:
             self.speaker.interrupt()
             self.reply("Safety stop: " + s.reason.removeprefix("protective: "), spoken="I have paused for safety. Please ask your carer to check me.")
         self._was_protective = protective
+        guard = self.arm.guard_stop() if hasattr(self.arm, "guard_stop") else None
+        if guard and not s.stopped:  # the real arm's own layer stopped it: follow, so the plan does not run on
+            self.safety.stop(self.arm.t, f"arm safety: {guard}", self.arm.tool(), self.speed)
+            self.speaker.interrupt()
+            self.reply(f"Paused: {guard}. Say continue when it is clear.", spoken="I have paused. Say continue when it is clear.")
         q_send = self.q_cmd
         if self.safety.s.stopped:  # hold: command the pose measured at the stop, never anything new
             if not hasattr(self, "_hold") or self._hold is None:
