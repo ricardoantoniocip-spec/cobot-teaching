@@ -103,6 +103,25 @@ def test_guard():
     assert tof.guard(tof.Frame(0, mm), expect_mm=150) == "ok"
     mm[0, 0] = 60  # something much nearer than the object: a hand or a face
     assert tof.guard(tof.Frame(0, mm), expect_mm=150) == "stop"
+    blind = np.full((8, 8), np.nan)  # nothing valid: maybe something right against the sensor
+    assert tof.guard(tof.Frame(0, blind)) == "slow"
+
+
+def test_reader_state_fails_safe():
+    """A motion loop must get "stop" when the ESP32 goes quiet, not the last good frame."""
+    import time
+
+    rd = tof.ToFReader.__new__(tof.ToFReader)  # no serial port: set the fields the thread would set
+    rd.latest, rd.latest_at, rd.stopped = None, None, False
+    assert rd.state() == "stop"  # nothing received yet
+    rd.latest, rd.latest_at = tof.Frame(0, np.full((8, 8), 300.0)), time.monotonic()
+    assert rd.state() == "ok"
+    rd.latest_at -= 1.0  # last frame 1 s old: ESP32 stuck or unplugged
+    assert rd.state() == "stop"
+    assert rd.wait_frame(0.05, max_age_s=0.5) is None
+    rd.latest_at = time.monotonic()
+    rd.stopped = True  # STOP button or NEAR line
+    assert rd.state() == "stop"
 
 
 def test_final_gap():

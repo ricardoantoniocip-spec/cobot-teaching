@@ -476,9 +476,9 @@ def cmd_look(args) -> int:
                                    None if args.height_mm is None else args.height_mm / 1000, args.min_score,
                                    cross_check=not args.no_cross_check)  # fmt: skip
         if reader is not None and found is not None and base_to_cam is not None:
-            frame = reader.wait_frame(2.0)
+            frame = reader.wait_frame(2.0, max_age_s=0.5)
             if frame is None:
-                found.notes.append("distance sensor: no frame from the ESP32")
+                found.notes.append("distance sensor: no new frame from the ESP32")
             else:
                 refine_with_tof(found, frame, mount, cam, base_to_cam, args.table_z_mm / 1000)
         dt = time.time() - t0

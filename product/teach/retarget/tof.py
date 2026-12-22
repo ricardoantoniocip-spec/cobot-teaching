@@ -198,7 +198,8 @@ def guard(frame: Frame, stop_below_mm: float = 60.0, slow_below_mm: float = 150.
     """
     v = frame.mm[np.isfinite(frame.mm)]
     if not v.size:
-        return "ok"
+        # No zone can see anything: something may be pressed against the sensor (too close to measure). Fail safe.
+        return "slow"
     if expect_mm is not None:
         return "stop" if float(v.min()) < expect_mm - expect_tol_mm else "ok"
     m = float(v.min())
@@ -216,6 +217,7 @@ class ToFReader:
 
         self._ser = serial.Serial(port, baud, timeout=0.2)
         self.latest: Frame | None = None
+        self.latest_at: float | None = None  # time.monotonic() when `latest` arrived
         self.stopped = False
         self.near_mm: float | None = None
         self._run = True
@@ -234,20 +236,36 @@ class ToFReader:
                 continue
             kind, val = msg
             if kind == "tof":
-                self.latest = val
+                self.latest, self.latest_at = val, time.monotonic()
             elif kind == "near":
                 self.near_mm, self.stopped = val, True
             elif kind == "stop":
                 self.stopped = True
 
-    def wait_frame(self, timeout_s: float = 2.0, newer_than_ms: int | None = None) -> Frame | None:
+    def age_s(self) -> float | None:
+        """Seconds since the newest frame arrived (None = none yet)."""
+        return None if self.latest_at is None else time.monotonic() - self.latest_at
+
+    def wait_frame(self, timeout_s: float = 2.0, newer_than_ms: int | None = None, max_age_s: float | None = None) -> Frame | None:
+        """Newest frame, waiting up to timeout_s. max_age_s: ignore a frame older than this (a stuck ESP32 keeps the last one)."""
         t0 = time.time()
         while time.time() - t0 < timeout_s:
-            f = self.latest
-            if f is not None and (newer_than_ms is None or f.t_ms > newer_than_ms):
+            f, age = self.latest, self.age_s()
+            if f is not None and (newer_than_ms is None or f.t_ms > newer_than_ms) and (max_age_s is None or age <= max_age_s):
                 return f
             time.sleep(0.01)
         return None
+
+    def state(self, max_age_s: float = 0.5, **guard_args) -> str:
+        """The safety state for a motion loop: "ok" / "slow" / "stop". Fails safe: a STOP or NEAR line from the
+        ESP32 (latched until `.stopped = False`), no frame yet, or no new frame for max_age_s (unplugged, crashed,
+        cable fault) all give "stop". The sensor sends 15 frames a second, so 0.5 s is about 7 missed frames."""
+        if self.stopped:
+            return "stop"
+        age = self.age_s()
+        if self.latest is None or age is None or age > max_age_s:
+            return "stop"
+        return guard(self.latest, **guard_args)
 
     def close(self):
         self._run = False
@@ -275,9 +293,8 @@ def cmd_watch(args) -> int:
                 print("no frames from the ESP32 (port, baud, sketch uploaded?)", file=sys.stderr)
                 return 1
             last = f.t_ms
-            state = guard(f, args.stop_below, args.slow_below)
-            if rd.stopped:
-                state, rd.stopped = "stop (ESP32)", False
+            state = "stop (ESP32)" if rd.stopped else rd.state(stop_below_mm=args.stop_below, slow_below_mm=args.slow_below)
+            rd.stopped = False
             print("\033[2J\033[H" if args.clear else "", end="")
             print(ascii_map(mount.orient(f.mm)))
             print(f"t={f.t_ms} ms  nearest={f.nearest_mm()} mm  centre={f.centre_mm()} mm  -> {state.upper()}\n")
