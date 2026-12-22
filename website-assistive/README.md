@@ -2,7 +2,7 @@
 
 One static page: `index.html` (fonts Outfit + Caveat from Google Fonts). No build step, no framework. Style: teal and navy, from Ricardo's mock-up (2026-12-21).
 
-- Contact email: Ricardo's Gmail for now (3 places in `index.html`); swap to ricardo@robotonic.eu once Zoho works.
+- Contact email: Ricardo.Cipriano@robotonic.eu (Zoho, since 2026-12-22).
 - Live: https://robotonic.eu (Netlify project "robotonic", deployed by upload, not linked to this repo).
 - Look at it: open `index.html` in a browser.
 - The older 5-page site in `website/` is about the earlier cobot-teaching idea.
