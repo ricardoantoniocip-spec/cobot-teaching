@@ -125,3 +125,15 @@ Add these to the 8-question guide:
 2. What made users stop using a robot arm (control, size, set-up, carers, cost)?
 3. Who decides and who pays (insurer, municipality/WMO, family)? What evidence did they ask for?
 4. At about EUR 2,000 instead of EUR 20,000+, what would change, and what must still be true?
+
+---
+
+## Sent 2026-12-22 (from Ricardo's LinkedIn, at his request)
+
+All 13 named people got a connection request. Free LinkedIn allows 3 notes a month (max 200 characters), so only 3 had a note:
+
+> Hi [Name], I'm an engineer in Eindhoven investigating and working on a low-cost robot arm so people with ALS or spinal cord injury can eat and drink alone. Could we talk about your experience?
+
+- With note: Eirlys Pijpers, Uta Roentgen, Esther Kruitwagen.
+- Without note: Rutger Osterthun, Loek van der Heide, Merel Brehm, Jan Groothuis, Ilse Verploegen, Kim van den Adel, Evy Reviers, Max Pascher, Annalies Baumeister, Lotte Andreasen Struijk.
+- Next: when someone accepts, send the English "After they accept" message above (for the no-note group, start with one line saying who you are).
