@@ -52,8 +52,15 @@ class JointMapping:
         return np.array([np.radians((obs[f"{j}.pos"] - self.offsets_deg[j]) / self.signs[j]) for j in ARM_JOINTS])
 
 
-def connect(port: str, robot_id: str = "follower", max_step_deg: float = 15.0):
-    """Connect to the follower arm. Needs LeRobot installed and the arm calibrated."""
+def connect(port: str, robot_id: str = "follower", max_step_deg: float = 15.0, safety=None, sources=()):
+    """Connect to the follower arm. Needs LeRobot installed and the arm calibrated.
+
+    Returns the robot wrapped in retarget.safety.GuardedRobot: torque limits written, and every send_action
+    checked (distance sensor, stop latch, contact) first. `safety`: a SafetyConfig (default: so101_safety.json
+    or the built-in defaults). `sources`: extra stop sources, e.g. a StopLatch for the stop word.
+    """
+    from .safety import SafetyConfig, guard_robot
+
     try:  # LeRobot 0.6.x
         from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
     except ImportError:  # older LeRobot
@@ -65,7 +72,11 @@ def connect(port: str, robot_id: str = "follower", max_step_deg: float = 15.0):
     # Our moves step well under 1 deg per command, so 15 deg still catches a runaway jump.
     robot = SO101Follower(SO101FollowerConfig(port=port, id=robot_id, use_degrees=True, max_relative_target=max_step_deg))
     robot.connect()
-    return robot
+    try:
+        return guard_robot(robot, safety or SafetyConfig.load(), sources)
+    except Exception:
+        robot.disconnect()
+        raise
 
 
 def current_joints(robot, mapping: JointMapping) -> np.ndarray:
@@ -79,6 +90,18 @@ def move_to(robot, mapping: JointMapping, q_from: np.ndarray, q_to: np.ndarray, 
     for k in range(1, steps + 1):
         q = q_from + (q_to - q_from) * k / steps
         robot.send_action(mapping.to_action(q, gripper_open))
+        if getattr(robot, "halted", False):  # safety stop: the arm holds; do not carry on with the plan
+            return
+        time.sleep(1 / hz)
+    _catch_up(robot, mapping.to_action(q_to, gripper_open), hz)
+
+
+def _catch_up(robot, action: dict[str, float], hz: float, timeout_s: float = 30.0) -> None:
+    """After a slow spell the guard has held the goal back: keep sending the end pose until it gets there."""
+    behind = getattr(robot, "behind", None)
+    t0 = time.monotonic()
+    while behind is not None and behind(action) and not getattr(robot, "halted", False) and time.monotonic() - t0 < timeout_s:
+        robot.send_action(action)
         time.sleep(1 / hz)
 
 
@@ -86,11 +109,16 @@ def play(robot, traj: JointTrajectory, mapping: JointMapping, max_speed_rad_s: f
     """Go slowly to the first pose, then play the trajectory in real time."""
     q0, g0 = traj.sample(0.0)
     move_to(robot, mapping, current_joints(robot, mapping), q0, g0, max_speed_rad_s, hz)
+    if getattr(robot, "halted", False):
+        return
     start = time.monotonic()
     while True:
         t = time.monotonic() - start
         if t > traj.t[-1]:
+            _catch_up(robot, mapping.to_action(*traj.sample(traj.t[-1])), hz)
             break
         q, g = traj.sample(t)
         robot.send_action(mapping.to_action(q, g))
+        if getattr(robot, "halted", False):
+            return
         time.sleep(1 / hz)
