@@ -169,6 +169,10 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 @media (max-width: 860px) { .specs { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .specs { grid-template-columns: 1fr; } }
 
+.render { margin: clamp(36px, 6vw, 64px) auto 0; max-width: 900px; background: #fafafa; border-radius: 22px; overflow: hidden; }
+.render img { display: block; width: 100%; height: auto; }
+.render figcaption { background: #fafafa; color: #6e6e73; font-size: 14px; padding: 0 0 18px; }
+
 /* reveal */
 .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
 .rv.in { opacity: 1; transform: none; }
@@ -340,6 +344,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     <div class="wrap">
       <h2 class="big rv">The arm we're designing.</h2>
       <p class="lede rv">Our own arm, drawn up in CAD from what the simulator taught us. <b>Low-cost parts, smart where it counts.</b></p>
+      <figure class="render rv"><img src="media/arm-design.jpg" width="1280" height="960" alt="CAD render of the Robotonic assistive arm: a white arm on a rounded base, belt-driven joints, a two-finger gripper with teal pads and a camera above the wrist" loading="lazy"><figcaption>CAD design, v4. Not built yet.</figcaption></figure>
       <div class="specs">
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14l8-8 8 8v16"/><path d="M14 30v-8h8v8"/></svg><b>Mostly 3D printed.</b><span>Printed structure and our own printed gearbox at the shoulder keep the cost down.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the base runs vision and voice offline. Nothing goes to the cloud.</span></div>
