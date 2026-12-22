@@ -57,6 +57,7 @@ LOOKS_DOWN_DEG = 35.0  # camera axis within this many degrees of straight down =
 MAX_AREA = 0.3  # a box bigger than this part of the picture is not an object
 MIN_SCORE = 0.25
 CONFIRM_BELOW = 0.5
+MIN_WRIST_VIEWS = 3  # calibrate-wrist: fewer views than this cannot show whether the result is any good
 
 # Colour words and their hue ranges (OpenCV hue 0-180). White, black and grey go by brightness and saturation.
 HUES = {
@@ -543,6 +544,8 @@ def cmd_calibrate_wrist(args) -> int:
     chain = SerialChain.from_urdf()
     robot = connect(args.port)
     mapping = JointMapping.load()
+    # Switching the motors off makes the arm fall under its own weight: hold it first.
+    input("The motors will switch OFF so you can move the arm by hand. HOLD THE ARM, then press ENTER ...")
     try:
         robot.bus.disable_torque()  # so you can move the arm by hand
     except Exception as e:  # noqa: BLE001
@@ -566,6 +569,11 @@ def cmd_calibrate_wrist(args) -> int:
             views.append((chain.fk(current_joints(robot, mapping)), seen[markers.table_id]))
         elif k in (13, 10):
             break
+    cap.release()
+    cv2.destroyAllWindows()
+    print("Motors are still OFF: put the arm down in its rest pose.")
+    if len(views) < MIN_WRIST_VIEWS:
+        sys.exit(f"only {len(views)} views kept; need at least {MIN_WRIST_VIEWS} (6-10 is better). Nothing saved.")
     g2c, spread = hand_eye(views, markers.base_to_table)
     save_wrist(args.out, g2c, spread, str(args.camera))
     print(f"saved {args.out}: {len(views)} views agree within {spread:.0f} mm (under 10 mm is good)")
