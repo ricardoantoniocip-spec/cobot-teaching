@@ -83,7 +83,7 @@ Aim: about EUR 1,500 to 2,500, built from strong low-cost servos and springs, wi
 
 **What I'm asking.** 20 minutes of your experience: which tasks matter most, what people use today, how such devices are chosen and paid for, and what would make an arm near the face feel safe. I'm not selling anything.
 
-**Contact.** Ricardo Cipriano, via LinkedIn.
+**Contact.** Ricardo Cipriano · Ricardo.Cipriano@robotonic.eu · or via LinkedIn. (Send yourself a test mail first to check it arrives.)
 
 Sources: JACO price, https://rehab.jmir.org/2025/1/e65759 and https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html ; NL volume, https://content.iospress.com/articles/technology-and-disability/tad210335 ; German ALS study, https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
 
