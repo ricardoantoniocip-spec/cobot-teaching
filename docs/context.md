@@ -74,6 +74,7 @@ Shared facts for every agent and skill. Last updated 2026-11-29.
 - NL: WBSO 2027 deadline 20 Dec 2026 (needs an eenmanszaak + eHerkenning; the payout probably needs more hours than he has). MIT Zuid feasibility next round expected around April 2027. HighTechXL for co-founder matching.
 - PT: nothing fits until there is a PT Lda. Tech Foundry Portugal expected around June 2027. INESC TEC as R&D partner later.
 - EU: EIC Accelerator aimed at 2028, not the 3 Feb 2027 cut-off.
+- Without funding (22 Dec 2026): an eenmanszaak gives VAT back, costs/losses against salary and KIA (if seen as entrepreneur), free credits (NVIDIA Inception, SOLIDWORKS for Startups, AWS). Starter deductions need 1,225 h. Check employment terms first. See funding/startup-benefits-no-funding-2026-12-22.md.
 
 ## Hard rules (from CLAUDE.md)
 - Nothing from his employer in this repo: no code, data, documents or internal system names.
