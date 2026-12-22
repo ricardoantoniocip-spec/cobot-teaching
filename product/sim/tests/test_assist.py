@@ -90,3 +90,24 @@ def test_table_camera_finds_the_cups():
     for t in S.THINGS:
         assert t.name in seen, seen
         assert np.linalg.norm(seen[t.name] - np.array(t.xy)) < 0.005  # within 5 mm
+
+
+def test_robot_never_says_a_stop_word():
+    """Its own voice in the microphone must never stop or start the arm."""
+    from so101_sim.voice import has_stop_word
+
+    r = A.run_demo(None, quiet=True)
+    robot = [ln["text"] for ln in r["speech"] if ln["who"] == "robot"]
+    assert len(robot) >= 8
+    assert not [t for t in robot if has_stop_word(t, A.STOP_WORDS)], robot
+
+
+def test_stop_cuts_the_robot_off_mid_sentence():
+    from so101_sim.voice import Timeline
+
+    clock = [0.0]
+    tl = Timeline(lambda: clock[0])
+    tl.say("Okay, getting your red cup from the table now.")
+    clock[0] = 0.5
+    tl.interrupt()
+    assert tl.lines[0]["cut"] == 0.5 and not tl.speaking()

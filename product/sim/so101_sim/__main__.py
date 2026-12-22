@@ -111,6 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--cup-mm", action="append", help="real arm: where the cup is, X,Y in mm from the robot base, or colour:X,Y (repeat for more cups)")
     s.add_argument("--open-pct", type=float, help="real arm: gripper opening for a cup, 0-100 (wider than for a block)")
     s.add_argument("--voice", help="folder of a Vosk model: listen to the microphone instead of the keyboard (offline)")
+    s.add_argument("--speak", choices=["none", "system", "piper"], default="none", help="the robot talks back: system = Windows voices, piper = Piper voice")
+    s.add_argument("--tts-voice", help="piper: the .onnx voice file; system: part of a voice name, e.g. Zira or Dutch")
+    s.add_argument("--robot-voice", help="demo video soundtrack: Piper .onnx voice for the robot")
+    s.add_argument("--user-voice", help="demo video soundtrack: Piper .onnx voice for the person")
 
     a = p.parse_args(argv)
 
@@ -120,8 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.demo or a.video:
             import json
 
-            res = assist.run_demo(a.video)
-            print(json.dumps({k: v for k, v in res.items() if k != "log"}, indent=2))
+            res = assist.run_demo(a.video, robot_voice=a.robot_voice, user_voice=a.user_voice)
+            print(json.dumps({k: v for k, v in res.items() if k not in ("log", "speech")}, indent=2))
             if a.report:
                 a.report.write_text(json.dumps(res, indent=2))
             ok = res["red_cup_upright"] and res["red_cup_back_mm"] < 15 and not res["protective_stops"]
@@ -129,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if ok else 1
         if a.port and not a.cup_mm:
             p.error("on the real arm give the cup position: --cup-mm X,Y (mm from the robot base)")
-        return assist.run_interactive(a.port, a.cup_mm, a.voice, a.robot_id, a.open_pct)
+        return assist.run_interactive(a.port, a.cup_mm, a.voice, a.robot_id, a.open_pct, a.speak, a.tts_voice)
 
     if a.cmd == "fetch":
         from .fetch import fetch

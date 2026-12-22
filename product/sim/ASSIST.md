@@ -76,7 +76,8 @@ on a mirror twin that follows the real joints.
 5. **With the cup**, empty, then with water. Then `thanks` to put it back.
 6. **Measure** (phone video at 60 fps is enough): time from saying/typing stop to standstill, closest
    distance to the marker, cup tilt, where the cup ends up after "put it back".
-7. **Voice (optional).** `pip install vosk sounddevice`, download `vosk-model-small-en-us-0.15` (40 MB),
+7. **Voice (optional).** See [VOICE.md](VOICE.md). Talking back: `--speak system` (Windows voices) or
+   `--speak piper --tts-voice en_US-lessac-medium.onnx`. Listening: `pip install vosk sounddevice`, download `vosk-model-small-en-us-0.15` (40 MB),
    then add `--voice path\to\vosk-model-small-en-us-0.15`. "stop" is acted on from the partial result,
    before the sentence ends.
 

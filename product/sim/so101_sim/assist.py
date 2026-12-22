@@ -363,8 +363,13 @@ class TwinArm:
 
 
 class Assistant:
-    def __init__(self, arm, finder=None, say=print):
+    def __init__(self, arm, finder=None, say=print, speaker=None):
+        from .voice import Speaker
+
         self.arm = arm
+        self.speaker = speaker or Speaker()
+        self._said_slow = False
+        self._was_protective = False
         self.chain = SerialChain.from_urdf()
         self.ik = SO101IK(self.chain)
         self.safety = Safety()
@@ -393,7 +398,8 @@ class Assistant:
         self.trace_event(f'heard "{text}" -> {c.kind} {c.what}'.strip())
         if c.kind == "stop":
             self.safety.stop(t, f'stop word ("{text}")', self.arm.tool(), self.speed)
-            self.reply("Stopped.")
+            self.speaker.interrupt()  # barge-in: stop talking too
+            self.reply("Stopped.", spoken="Holding still.")
         elif c.kind == "resume":
             if self.safety.resume(t):
                 self.reply("Carrying on.")
@@ -409,12 +415,15 @@ class Assistant:
         elif c.kind == "home":
             self.task, self.state = self.go_home(), "homing"
         else:
-            self.reply("Sorry, I did not get that. Say for example: get my red cup.")
+            self.reply("Sorry, I did not get that. Say for example: get my red cup.")  # (no stop word in any spoken line)
 
-    def reply(self, text: str) -> None:
+    def reply(self, text: str, spoken: str | None = None) -> None:
+        """Show `text`, say `spoken` (default: the same). Spoken lines never contain a stop word."""
         self.answer = text
         self.trace_event(f"robot: {text}")
         self.say(f"robot: {text}")
+        if spoken != "":
+            self.speaker.say(spoken or text)
 
     def trace_event(self, text: str) -> None:
         self.safety.s.log.append(f"{self.arm.t:6.2f} s  {text}")
@@ -442,7 +451,8 @@ class Assistant:
             self.reply(f"I cannot reach the {target.name} with a level hand. Please slide it a little further away from me.")
             self.trace_event(f"{target.name} at x {target.xy[0] * 1000:.0f} mm, y {target.xy[1] * 1000:.0f} mm is out of reach")
             return
-        self.reply(f"Getting your {target.name}. Say stop at any time.")
+        self.reply(f"Getting your {target.name}. Say stop at any time.", spoken=f"Okay, getting your {target.name}.")
+        self._said_slow = False
         self.trace_event(f"found {target.name} at x {target.xy[0] * 1000:.0f} mm, y {target.xy[1] * 1000:.0f} mm")
         self.task, self.state = self.fetch(target), "to the cup"
 
@@ -525,6 +535,7 @@ class Assistant:
         yield from self.line(grasp, "grasping")
         yield from self.grip(GRIP_CLOSED)
         self.held, self.held_from = target.name, c.copy()
+        self.speaker.say("Got it.")
         yield from self.line(grasp + [0, 0, LIFT_M], "lifting")
         serve = serve_point()
         yield from self.move(via(grasp, serve), "carrying")
@@ -557,6 +568,15 @@ class Assistant:
                 next(self.task)
             except StopIteration:
                 self.task = None
+        s = self.safety.s
+        if s.zone == "slow" and self.held and self.state == "carrying" and not self._said_slow:
+            self._said_slow = True
+            self.speaker.say("Coming to you slowly now.")
+        protective = s.stopped and s.reason.startswith("protective")
+        if protective and not self._was_protective:
+            self.speaker.interrupt()
+            self.reply("Safety stop: " + s.reason.removeprefix("protective: "), spoken="I have paused for safety. Please ask your carer to check me.")
+        self._was_protective = protective
         q_send = self.q_cmd
         if self.safety.s.stopped:  # hold: command the pose measured at the stop, never anything new
             if not hasattr(self, "_hold") or self._hold is None:
@@ -690,13 +710,24 @@ DEMO = [
 ]
 
 
-def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: int = 25, quiet: bool = False) -> dict:
+TITLE_S = 4.0
+GAP_S = 0.5  # the scripted user waits this long after the robot finishes talking
+
+
+def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: int = 25, quiet: bool = False,
+             robot_voice: str | None = None, user_voice: str | None = None) -> dict:  # fmt: skip
+    """The scripted demo. With robot_voice/user_voice (Piper .onnx files) the video gets a soundtrack."""
+    from . import voice as vc
+
     arm = TwinArm()
     q0 = solve_level(SO101IK(SerialChain.from_urdf()), HOME)[0]
     arm.place(q0, GRIP_OPEN)
     view = TwinView(arm) if video else None
     finder = view.look if view else _blind_finder(arm)
-    a = Assistant(arm, finder, say=(lambda s: None) if quiet else print)
+    rv = vc.load_piper(robot_voice) if robot_voice else None
+    uv = vc.load_piper(user_voice) if user_voice else None
+    timeline = vc.Timeline(lambda: arm.t, rv, uv)
+    a = Assistant(arm, finder, say=(lambda s: None) if quiet else print, speaker=timeline)
     writer = None
     if video:
         import cv2
@@ -706,7 +737,7 @@ def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: in
         card = view.title([("Robotonic - assistive arm demo", 1.4), ("Simulation of the SO-101 (digital twin)", 0.8), ("", 0.8),
                            ("Ask for a drink by voice. The arm finds the cup,", 0.8), ("brings it to the mouth marker and puts it back.", 0.8),
                            ("Safety: stop word, slow zone near the face,", 0.8), (f"never closer than {KEEP_OUT_M * 100:.0f} cm to the mouth.", 0.8)])  # fmt: skip
-        for _ in range(int(4 * fps)):
+        for _ in range(int(TITLE_S * fps)):
             writer.write(card)
         view.look()
     every = int(HZ / fps) if video else 0
@@ -717,10 +748,15 @@ def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: in
         since = since + DT if st == last_state else 0.0
         last_state = st
         if cue_i < len(cues) and st == cues[cue_i].state and since >= cues[cue_i].after:
-            if not quiet:
-                print(f"{arm.t:6.2f} s  you: {cues[cue_i].text}")
-            a.hear(cues[cue_i].text)
-            cue_i += 1
+            cue = cues[cue_i]
+            barge_in = parse(cue.text).kind == "stop"  # "stop" may cut the robot off; anything else waits its turn
+            d_user = timeline._dur(cue.text, uv)
+            if barge_in or arm.t >= timeline.busy_until + GAP_S + d_user:
+                if not quiet:
+                    print(f"{arm.t:6.2f} s  you: {cue.text}")
+                timeline.user(cue.text)
+                a.hear(cue.text)
+                cue_i += 1
         a.tick()
         if writer is not None and k % every == 0:
             writer.write(view.frame(a))
@@ -733,7 +769,37 @@ def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: in
             break
     if writer is not None:
         writer.release()
-    return summary(a, arm)
+    res = summary(a, arm)
+    res["speech"] = [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in ln.items()} for ln in timeline.lines]
+    if video and rv is not None and uv is not None:
+        add_soundtrack(video, timeline.lines, k / HZ + TITLE_S + 1, rv, uv)
+    return res
+
+
+def add_soundtrack(video: Path, lines: list[dict], length_s: float, robot_voice, user_voice) -> None:
+    """Mix the spoken lines and put them on the video (needs ffmpeg). Writes VIDEO with H.264 + AAC, for phones."""
+    import shutil
+    import subprocess
+    import wave
+
+    from . import voice as vc
+
+    rate = 22050
+    track = vc.soundtrack(lines, length_s, TITLE_S, robot_voice, user_voice, rate)
+    wav = video.with_suffix(".wav")
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(track.tobytes())
+    if not shutil.which("ffmpeg"):
+        print(f"no ffmpeg: soundtrack saved as {wav}")
+        return
+    tmp = video.with_name(video.stem + "_sound.mp4")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-i", str(wav), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-crf", "23", "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", str(tmp)], check=True)  # fmt: skip
+    tmp.replace(video)
+    wav.unlink()
 
 
 def _blind_finder(arm: TwinArm):
@@ -776,7 +842,7 @@ def listen_keyboard(q: queue.Queue) -> None:
         q.put(line.strip() or "stop")
 
 
-def listen_voice(q: queue.Queue, model_dir: str) -> None:
+def listen_voice(q: queue.Queue, model_dir: str, speaker=None) -> None:
     """Offline speech with Vosk: the full sentence for requests, and "stop" as soon as it is heard (partial result).
 
     Needs: pip install vosk sounddevice, and a small English model (vosk-model-small-en-us-0.15, 40 MB) in model_dir.
@@ -793,7 +859,8 @@ def listen_voice(q: queue.Queue, model_dir: str) -> None:
         while True:
             if rec.AcceptWaveform(audio.get()):
                 text = json.loads(rec.Result()).get("text", "")
-                if text and not (said_stop and parse(text).kind == "stop"):
+                echo = speaker is not None and speaker.speaking() and parse(text).kind != "stop"  # it heard itself
+                if text and not echo and not (said_stop and parse(text).kind == "stop"):
                     q.put(text)
                 said_stop = False
             else:  # 0.1 s blocks: "stop" goes out before the sentence ends
@@ -803,9 +870,13 @@ def listen_voice(q: queue.Queue, model_dir: str) -> None:
                     said_stop = True
 
 
-def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robot_id: str = "follower", open_pct: float | None = None) -> int:
+def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robot_id: str = "follower", open_pct: float | None = None,
+                    speak: str = "none", tts_voice: str | None = None) -> int:  # fmt: skip
+    from .voice import make_speaker
+
+    speaker = make_speaker(speak, tts_voice)
     words: queue.Queue = queue.Queue()
-    threading.Thread(target=listen_voice if voice else listen_keyboard, args=(words, voice) if voice else (words,), daemon=True).start()
+    threading.Thread(target=listen_voice if voice else listen_keyboard, args=(words, voice, speaker) if voice else (words,), daemon=True).start()
     if port:
         from .assist_real import RealArm, fixed_finder
 
@@ -815,7 +886,8 @@ def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robo
         arm = TwinArm()
         arm.place(solve_level(SO101IK(SerialChain.from_urdf()), HOME)[0], GRIP_OPEN)
         finder = TwinView(arm).look
-    a = Assistant(arm, finder)
+    a = Assistant(arm, finder, speaker=speaker)
+    speaker.say("Hello, I'm the Robotonic arm, a robot helper. What can I get you?")  # AI Act Art. 50: say it's a machine
     print('Ready. Type a request, e.g. "get my red cup". ENTER on an empty line = STOP. "continue" goes on. Ctrl+C quits.')
     if port:
         a.task, a.state = a.go_home(), "homing"
