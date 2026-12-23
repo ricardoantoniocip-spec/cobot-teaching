@@ -1,6 +1,6 @@
 # Tessa.Care (Tinybots): request for a call
 
-Status: DRAFT, not sent. Ricardo approves the final text first.
+Status: APPROVED by Ricardo 2026-12-23 14:39 UTC. Scheduled to send 11 Jan 2027 10:30 Amsterdam (09:30 Madeira). Not sent yet.
 To: info@tinybots.nl (published on https://www.tessa.care/about/contact)
 From: Ricardo.Cipriano@robotonic.eu
 Subject: Question for Wang Long Li: how Tessa earned care homes' and insurers' trust
