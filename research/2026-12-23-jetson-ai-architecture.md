@@ -1,0 +1,36 @@
+# Kimmy on the Jetson: AI plan and software schematic (23 Dec 2026)
+
+Full doc with the schematic: https://claude.ai/artifact/Mn3UtPeXVYHNSvCDeJp8hC
+
+Recommendation, not decided yet. Nothing measured on a real Jetson yet.
+
+## Short version
+- Everything the user depends on runs **offline** on the Jetson Orin Nano Super 8 GB: stop word, commands, vision, voice, motion. Internet only adds longer companion chat, updates, the carer app and remote help.
+- AI picks *what* to do from a fixed list of skills. Plain code decides *how* to move and checks reach, speed and the face zone. The ESP32 and a hardware button can cut servo power without the Jetson.
+- Programs: Ears, Eyes, Brain, Safety, Skills, Motion, Voice, Cloud link, Learned moves (later). They talk only over a local MQTT bus, which also bridges to AWS IoT Core.
+
+## Models
+| Job | Pick | Notes |
+|---|---|---|
+| Stop word | Vosk small, grammar | CPU, Apache-2.0, built (ears.py) |
+| Speech to text + language | Whisper small (whisper.cpp / faster-whisper, CUDA) | MIT |
+| Brain | Qwen3 1.7B (llama.cpp CUDA); test Gemma 4 E2B | Gemma 4 E2B: 21 tok/s on Orin Nano, 43 with MTP ([NVIDIA](https://www.jetson-ai-lab.com/models/gemma4-e2b)); E4B only 9.5 tok/s ([NVIDIA](https://www.jetson-ai-lab.com/models/gemma4-e4b)) |
+| Find object by name | OmDet-Turbo tiny FP16 (backup OWLv2) | see docs/decisions/2026-12-23-omdet-on-jetson.md |
+| Voice | Piper | old repo MIT, new piper1 repo GPL-3.0: check before selling |
+| Learned moves (later) | ACT, then SmolVLA | SmolVLA ~825 ms per request FP16 on Orin Nano ([paper](https://arxiv.org/pdf/2611.36267)) |
+| Companion chat (online) | Claude Haiku 4.5, Bedrock Frankfurt | earlier recommendation, not decided |
+
+## Memory (estimates)
+OS 1.2 + speech 1.0 + Qwen3 1.7B 2.0 + OmDet 0.5 + programs 1.0 = ~5.7 of 8 GB. Speed drops sharply above ~6.5 GB ([SpecPicks](https://specpicks.com/reviews/jetson-orin-nano-super-local-llm-tokens-per-second-2026)), so SmolVLA only loads while it is used, or stay with ACT. Step up if needed: Orin NX 16 GB.
+
+## Runtime
+JetPack 7.2.1 supports the Orin family: Ubuntu 24.04, CUDA 13.2 ([NVIDIA](https://developer.nvidia.com/embedded/jetpack/downloads/archive-7.2.1)). Build llama.cpp for the Jetson GPU; stock Ollama runs CPU-only (~6x slower, SpecPicks).
+
+## First Jetson tests
+1. "stop" to torque off < 0.3 s
+2. end of command to arm moving < 2 s
+3. Qwen3 1.7B vs Gemma 4 E2B on the 18 test sentences (EN/NL/PT)
+4. OmDet on GPU + all programs together < 6.5 GB
+5. 1 hour in the closed base: heat and power
+
+Jetson dev kit price went from $249 to $399 in July 2026 ([Notebookcheck](https://www.notebookcheck.net/Nvidia-quietly-increases-Jetson-prices-by-up-to-101.1348323.0.html)).
