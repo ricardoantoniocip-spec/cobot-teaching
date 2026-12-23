@@ -94,8 +94,16 @@ its own speech and LLM service, which costs money and makes the page public: Ric
 | Whisper on a lone "Stop!" | heard "sup". **This is why stop words use Vosk with a stop-word grammar, not Whisper.** |
 | 43 unit tests (wake word, stop words, rules, bad LLM answers, translations, twin demo) | pass |
 
-Small-model chat is polite but shallow ("Olá! Como você está hoje?" to "I feel lonely"). Good companion talk
-needs a bigger model (4B+ on the Jetson, or the cloud option).
+**Company (friendly talk), 4-turn chats in each language** ("I didn't sleep well", "I miss my daughter",
+"tell me something nice", "thank you"):
+- Qwen3 1.7B: polite but often off ("It's so heartwarming to hear that" to "I miss my daughter"; Dutch "good to
+  hear you slept badly"). 3-12 s per answer on this CPU.
+- Qwen3 4B: kinder and on topic in all 3 languages, but repeats itself and sometimes makes things up ("I just put
+  a glass of water on the table"). ~11-16 s here.
+- Verdict: small local models are fine for commands, not yet for real company. Options: a bigger local model
+  (Jetson 8 GB tops out around 4B next to everything else), or the cloud model for companion chat only (thread
+  "Choose Kimmy's cloud AI and languages"), which fits a paid "more conversation" plan. Commands stay local.
+- Fixed: "thank you, you're kind" while holding nothing now gets "You're welcome!" instead of "I'm not holding anything".
 
 ## On the Jetson Orin Nano Super 8 GB (planned, not bought, NOT tested)
 

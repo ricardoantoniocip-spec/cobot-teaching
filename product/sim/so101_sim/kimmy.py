@@ -196,7 +196,9 @@ def time_line(lang: str) -> str:
 
 
 SYSTEM_PROMPT = """You are Kimmy (male: use masculine forms for yourself in Dutch and Portuguese), a friendly robot arm on a table that helps a person who has trouble using their arms.
-You are a machine and you say so if asked. Keep answers short and warm, at most 2 sentences.
+You are a machine and you say so if asked. You also keep the person company: listen, respond to what they
+actually said (feelings, family, their day), be warm, and often end with one gentle question. At most 2 short
+sentences, spoken style. The person is the user; never call them Kimmy.
 You can only do these actions:
 - fetch: bring an object to the person's mouth. "object" must be one of the things you can see.
 - back: put the held object back on the table (also when they say thanks or they are done).
@@ -374,6 +376,7 @@ OWN = {  # Kimmy's own lines
               "pt": "Olá, sou o Kimmy, um robô assistente. Diga: olá Kimmy, quando precisar de mim."},
     "yes": {"en": "Yes?", "nl": "Ja?", "pt": "Sim?"},
     "busy": {"en": "One moment, I'm still busy.", "nl": "Even geduld, ik ben nog bezig.", "pt": "Um momento, ainda estou ocupado."},
+    "welcome": {"en": "You're welcome!", "nl": "Graag gedaan!", "pt": "De nada!"},
     "nothing_held": {"en": "I'm not holding anything.", "nl": "Ik houd niets vast.", "pt": "Não estou a segurar nada."},
 }  # fmt: skip
 
@@ -515,6 +518,9 @@ class Kimmy:
         elif d.action == "back":
             if a.held:
                 a.do(A.Command("back", text=text), text)
+            elif re.search(r"\b(thanks|thank you|dank je|dankjewel|bedankt|obrigad[oa])\b", plain(text)):
+                a.heard = text
+                a.reply("You're welcome!", spoken=OWN["welcome"][self.lang])  # just being polite, nothing to put back
             else:
                 a.reply("I'm not holding anything.", spoken=OWN["nothing_held"][self.lang])
         elif d.action in ("home", "resume"):

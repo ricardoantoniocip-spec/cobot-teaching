@@ -162,3 +162,26 @@ def test_kimmy_demo_in_twin():
     assert "Okay, getting your red cup." in said and "Está bem, vou buscar o copo vermelho." in said
     assert r["red_cup_back_mm"] < 15 and r["red_cup_upright"]
     assert r["nearest_to_mouth_cm"] >= 5.0 and not r["protective_stops"] and r["most_cup_tilt_deg"] < 10
+
+
+def test_thanks_without_holding_anything_is_just_polite():
+    """Company talk: "thank you, you're kind" must not trigger "I'm not holding anything"."""
+    from so101_sim.voice import Speaker
+
+    said = []
+
+    class _Arm:
+        t = 0.0
+
+    class _A:  # just enough of assist.Assistant
+        arm, held, task, state, pending, finder, heard = _Arm(), None, None, "idle", [], None, ""
+
+        def __init__(self):
+            self.speaker = Speaker()
+
+        def reply(self, text, spoken=None):
+            said.append(spoken or text)
+
+    k = K.Kimmy(_A(), K.RuleBrain(), lang="nl")
+    k.hear("Dank je Kimmy, je bent lief.")
+    assert said == ["Graag gedaan!"]
