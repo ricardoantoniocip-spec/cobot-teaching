@@ -33,7 +33,7 @@ Why the layout matters: when the shoulder and elbow swing sideways, their motors
 
 Proposed improvements, most useful to a user first (nothing changed in the CAD):
 1. Fold away behind the chair.
-2. Reach the floor and the mouth from a wheelchair.
+2. Reach the floor and the mouth from a wheelchair. A sliding lift would do this; Ricardo decided on 23 Dec to leave it out of the first prototype and make it a next step.
 3. Hold still if the power fails.
 4. Joystick or 3D mouse as a backup.
 5. Quick move from chair to table to bed.

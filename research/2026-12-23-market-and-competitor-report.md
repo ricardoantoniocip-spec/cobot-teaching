@@ -42,7 +42,7 @@ The best evidence I found is a warning. Two South Australian care homes tried AI
 - **Reach on a wheelchair:** owners use their arms for [drinking and opening doors most](https://doi.org/10.1080/09638288.2025.2466725), and they also pick up dropped things. That means getting to the floor, which 56 cm probably won't.
 - **A longer arm is the expensive answer.** Holding 1 kg at 90 cm takes about 60% more turning force than at 56 cm, before counting the arm's own weight. Letting the base slide is the other way: a simulation study found it [made the floor easier to reach](https://iris.unibs.it/retrieve/ddc633e3-3a5d-4e2e-e053-3705fe0a4c80/PID4196895_2.pdf). Sielo's arm appears to slide too.
 
-**What I'd do:** keep 1 kg and the current table arm. For wheelchairs, sketch a version on a sliding lift.
+**Decided on 23 December:** the first prototype has no sliding lift. The lift is a next step, after the prototype works. Until then, expect that the arm can't reach the floor from a wheelchair, so test it on cups and other things at table height.
 
 ### Two fingers or three?
 You chose three, in the style of the EXXOMOVE gripper. It is being designed now to fit the same mount. Whatever the shape, it needs a gentle grip: one person who tried a Jaco [nearly crushed a foam cup](https://smanewstoday.com/columns/sma-challenges-eased-jaco-robotic-arm/).
@@ -124,7 +124,7 @@ How long until a €5,000 arm has paid for itself in staff time, in the middle c
 | Teaching | AI that records and repeats routine tasks | Carer shows it a task |
 | Price | About $24,000 | Up to €5,000 |
 
-**What I'd improve in ours, most useful first:** fold away behind the chair, reach the floor and the mouth, hold still if the power fails, add a joystick as backup, move quickly between chair, table and bed, add a second camera up high, and cover the motors.
+**What I'd improve in ours over time, most useful first:** fold away behind the chair, reach the floor and the mouth (the sliding lift, after the first prototype), hold still if the power fails, add a joystick as backup, move quickly between chair, table and bed, add a second camera up high, and cover the motors.
 
 **What we already do better on paper:** price, a table version for care homes, and several languages. They are ahead with real users. Look at their patents before we build a similar lift.
 
@@ -326,10 +326,10 @@ One technical file can serve all three markets. NAICS, which came up in the call
 
 1. **Talk to 4 care homes, 3 wheelchair users and 3 stroke survivors**, or their therapists. Care homes win if 2 of 4 can name three residents who can ask for a drink but can't lift it, and would host a trial.
 2. **Ask each care home to count** how many drinks staff help with in a day and how many minutes each takes. That replaces our biggest guess.
-3. **Sketch a wheelchair version on a sliding lift**, next to the table arm, and compare them.
-4. **Ask Sielo and Yuna for a demo or join their lists**, so you see prices and dates first.
-5. **Prove reliability:** 95 of 100 drinks fetched on the real arm before any user trial. This is my proposed bar.
-6. **After the first European interviews,** talk to one Australian dealer.
+3. **Ask Sielo and Yuna for a demo or join their lists**, so you see prices and dates first.
+4. **Prove reliability:** 95 of 100 drinks fetched on the real arm before any user trial. This is my proposed bar.
+5. **After the first European interviews,** talk to one Australian dealer.
+6. **After the first prototype works,** design a wheelchair version on a sliding lift. You decided to leave it out of the first prototype.
 
 **If you only open five links:** [Sielo](https://www.sielorobotics.com/), [Yuna](https://yunarobotics.com/), [Tessa](https://www.tessa.care/), [Navel](https://www.navelrobotics.com/) and [Obi](https://meetobi.com/).
 
