@@ -25,6 +25,7 @@ The arm model is the official one (TheRobotStudio/SO-ARM100, same commit as
 | `python -m so101_sim devices` | Says what this computer uses: graphics card, 3D view, camera |
 | `python -m so101_sim to-lerobot sim_data USER/so101_sim_pick_place --root sim_data/lerobot` | Episodes to a LeRobotDataset (add `--push` to upload it, private, to your Hugging Face account) |
 | `python -m so101_sim evaluate POLICY_DIR --trials 20` | Runs a trained policy in the twin and counts successes |
+| `python -m so101_sim assist --demo --video assist_demo.mp4` | Assistive arm: "get my red cup" -> find, pick, bring to the mouth marker, stop word, slow zone, talks back (see [ASSIST.md](ASSIST.md), [VOICE.md](VOICE.md)) |
 
 ## Laptop setup (Windows, PowerShell), about 20 minutes
 

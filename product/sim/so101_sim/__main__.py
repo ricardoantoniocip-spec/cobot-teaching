@@ -11,6 +11,7 @@
   devices                       what this computer uses: graphics card, 3D view, camera
   to-lerobot DIR REPO_ID        turn saved episodes into a LeRobotDataset (needs lerobot installed)
   evaluate POLICY_DIR           run a trained policy (e.g. ACT) in the twin, N random trials, count successes
+  assist                        assistive arm: "get my red cup" -> find, pick, bring to the mouth marker, stop word, slow zone
   safety-test                   run the real arm's safety path on the twin: sensor lost, hand near, stop, push on the table
   torque-limits                 work out each servo's torque limit from the twin (--write saves so101_safety.json)
 """
@@ -123,8 +124,38 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--device", default="cpu", help="cpu, cuda or mps")
     s.add_argument("--video-dir", type=Path)
 
+    s = sub.add_parser("assist")
+    s.add_argument("--demo", action="store_true", help="run the scripted demo (get my cup / the red one / stop / continue / thanks)")
+    s.add_argument("--video", type=Path, help="save the demo as an mp4, e.g. assist_demo.mp4")
+    s.add_argument("--report", type=Path, help="save the demo's safety numbers and log as json")
+    s.add_argument("--port", help="the real SO-101, e.g. COM4 (without it: the twin)")
+    s.add_argument("--robot-id", default="follower")
+    s.add_argument("--cup-mm", action="append", help="real arm: where the cup is, X,Y in mm from the robot base, or colour:X,Y (repeat for more cups)")
+    s.add_argument("--open-pct", type=float, help="real arm: gripper opening for a cup, 0-100 (wider than for a block)")
+    s.add_argument("--voice", help="folder of a Vosk model: listen to the microphone instead of the keyboard (offline)")
+    s.add_argument("--speak", choices=["none", "system", "piper"], default="none", help="the robot talks back: system = Windows voices, piper = Piper voice")
+    s.add_argument("--tts-voice", help="piper: the .onnx voice file; system: part of a voice name, e.g. Zira or Dutch")
+    s.add_argument("--robot-voice", help="demo video soundtrack: Piper .onnx voice for the robot")
+    s.add_argument("--user-voice", help="demo video soundtrack: Piper .onnx voice for the person")
+
     a = p.parse_args(argv)
 
+    if a.cmd == "assist":
+        from . import assist
+
+        if a.demo or a.video:
+            import json
+
+            res = assist.run_demo(a.video, robot_voice=a.robot_voice, user_voice=a.user_voice)
+            print(json.dumps({k: v for k, v in res.items() if k not in ("log", "speech")}, indent=2))
+            if a.report:
+                a.report.write_text(json.dumps(res, indent=2))
+            ok = res["red_cup_upright"] and res["red_cup_back_mm"] < 15 and not res["protective_stops"]
+            print("demo: OK" if ok else "demo: FAILED")
+            return 0 if ok else 1
+        if a.port and not a.cup_mm:
+            p.error("on the real arm give the cup position: --cup-mm X,Y (mm from the robot base)")
+        return assist.run_interactive(a.port, a.cup_mm, a.voice, a.robot_id, a.open_pct, a.speak, a.tts_voice)
     if a.cmd == "safety-test":
         from .safety_sim import main_safety_test
 

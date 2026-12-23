@@ -69,7 +69,7 @@ File: `robotonic-one-pager.pdf` (project files assist-demo/), made from the text
 
 *Ricardo Cipriano, Eindhoven. Early-stage project. December 2026.*
 
-**The problem.** People with ALS, high spinal cord injury or other conditions that take away arm use need someone for every sip of water. Robot arms that help exist (Kinova JACO, iARM), but cost about USD 35,000, and about EUR 55,000 with fitting and service. Few people get one: in the Netherlands, about 150 arm devices a year are supplied, most of them arm supports. In a German study of 85 ALS patients, only 32 got an arm, after 197 days on average, and 21% died before it arrived.
+**The problem.** People with ALS, high spinal cord injury or other conditions that take away arm use need someone for every sip of water. Robot arms that help exist (Kinova JACO, iARM), but cost about USD 35,000, and about EUR 55,000 with fitting and service. Few people get one: in the Netherlands, about 150 arm devices a year are supplied, most of them arm supports. In a German study of 85 ALS patients, only 32 got an arm, after 197 days on average, and 11 of the 85 (13%) died before it arrived.
 
 **The idea.** A small arm that clamps to a table, bed or wheelchair, sees with a camera and listens:
 - *"Get my cup."* It finds the cup by name and asks if unsure ("the red one or the blue one?").
@@ -77,7 +77,7 @@ File: `robotonic-one-pager.pdf` (project files assist-demo/), made from the text
 - It slows right down near the face and never goes closer than 5 cm to the mouth.
 - A carer can teach it a new task by showing it, with no programming.
 
-Aim: about EUR 1,500 to 2,500, built from strong low-cost servos and springs, with the AI running on the device (no cloud).
+Aim: a price below EUR 5,000, built from strong low-cost servos and springs, with the AI running on the device (no cloud).
 
 **Where it is now (honest).** A simulation of the arm (digital twin of the open SO-101 arm) does the full drink task by voice: fetch, bring to the mouth, stop on command, put back. A real SO-101 arm is built and moves; the voice and drink task have **not** run on it yet. No patient has used it.
 
