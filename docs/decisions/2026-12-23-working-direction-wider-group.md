@@ -3,7 +3,7 @@
 **What:**
 - Keep the assistive arm as the product, and aim it at more people than ALS and spinal injury alone.
 - Kimmy's conversation is a feature of the arm, not a product of its own.
-- First income: the EUR 1,490 starter kit for universities and therapy schools (prices: 2026-12-23-research-kit-prices.md, PR #44).
+- First income: the EUR 1,490 starter kit for universities and therapy schools (prices: 2026-12-23-research-kit-prices.md).
 - About ten interviews decide the first market: stroke survivors, care homes or wheelchair users. **The first market is still open.**
 
 **Why:** the strict wheelchair group is small (about 780 people in PT and NL, own estimate). Ricardo's edge is mechanical design, robotics and building cheaply; a companion that only talks is mostly software, easy to copy, and already sold by Ato and ElliQ.
