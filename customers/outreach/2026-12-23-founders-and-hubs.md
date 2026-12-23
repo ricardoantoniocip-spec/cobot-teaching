@@ -2,18 +2,20 @@
 
 Made 2026-12-23. Ricardo asked for startup hubs and founders in Australia and Europe in a similar field, to hear their experience and make connections as a new founder.
 
-**Status: DRAFTS. Nothing sent.** Ricardo approves names and messages first. All in English. No employer name anywhere.
+**Status: APPROVED 2026-12-23 21:14 (Ricardo, voice): "do all the LinkedIn requests now" and "send all the emails in January towards the beginning".** No employer name anywhere.
 
 Goal of these messages: advice and a connection, not selling. One ask only: a 20-minute call, or "one thing you wish you knew".
 
 Checked for duplicates against every file in `customers/` on 2026-12-23. Tinybots (Tessa) is already in `2026-12-23-tessa-care.md`, so it is left out here. Rivals (Sielo, Yuna, Kinova, Assistive Innovations, Obi) are left out on purpose.
 
-## How and when to send
+## How and when to send (updated 2026-12-23 21:20)
 
-- **LinkedIn first for founders.** Free LinkedIn allows only a few notes a month, so send requests without a note, then the follow-up below once they accept. Use a note only for the 5 marked ★.
-- **Timing:** the approved requests from rounds 3 and 4 run 2-3 a day until 15 Jan. These start **Mon 18 Jan 2027**, 2-3 a day on weekdays, about 2 weeks. Order is in the table.
-- **Hubs** by their contact form or email. Email to a new business contact is fine in PT, UK and AU; for NL, DE, DK, CH and ES use the website form or LinkedIn (same rule as the other outreach files; not legal advice).
-- Look up each LinkedIn profile at send time (search only, slow pace). URLs are not filled in yet.
+- **Founders (LinkedIn):** the thread "Draft assistive arm interview outreach" sends ALL LinkedIn requests, including these, from now. Not from this thread. Follow-up message B when someone accepts.
+- **Hubs by email** (shared Robotonic mailbox, max 2 a day from this thread, 10:40 Amsterdam, after the interview batch at 10:20):
+  - Mon 4 Jan: Startup Madeira (info@startupmadeira.eu), UPTEC (geral@uptec.up.pt)
+  - Tue 5 Jan: Cicada Innovations (info@cicadainnovations.com)
+- **Hubs by website form** (his laptop Chrome, 2 a day): 6 Jan Remarkable, MedTech Actuator; 7 Jan HighTechXL, YES!Delft; 8 Jan NLrobotics, Odense Robotics; 11 Jan HealthQ UP, ANDHealth; 12 Jan Australian Cobotics Centre, EIT Health.
+- The "Send on" column in the table below is the old plan; the dates above win.
 
 ## The list (24)
 
