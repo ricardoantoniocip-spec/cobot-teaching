@@ -2,16 +2,16 @@
 
 Full version with tables: https://claude.ai/artifact/E7S3wxH6XSznKPvVqeKV2E
 
-Status: proposal only. Nobody contacted. Prices are first guesses to test in talks.
+Status: Starter price EUR 1,490 AGREED 2026-12-23 (docs/decisions/2026-12-23-starter-kit-price.md). Rest is a proposal. Nobody contacted.
 
 ## Offer
 - Sell an "Assistive Robotics Lab Kit" to universities, OT (occupational therapy) schools and rehab research groups.
 - Sold for research and education, not for patients, so no MDR approval. Every text says "not a medical device, not for use with patients".
 - Two kits, one software stack:
   - Starter: SO-101 follower (built, calibrated), wrist + table camera, ESP32 safety box (stop button, ultrasonic slow zone, torque cap), MuJoCo twin, teach mode, find-by-name, voice with stop word, LeRobot/ACT, 6 lessons, 12 months support. EUR 1,490 ex VAT. Parts ~EUR 340, ~8 h work.
-  - Research: Robotonic 0.5 m / 1 kg arm with Jetson. EUR 4,500 ex VAT (EUR 3,900 floor). Parts ~EUR 1,200 (guess until arm costing lands), ~25 h work. Only after design check + 3 units x 50 h running.
+  - Research: Robotonic 0.5 m / 1 kg arm with Jetson. EUR 4,900 ex VAT (EUR 4,500 university floor), close to the assistive arm target of up to EUR 5,000. Parts ~EUR 1,200 (guess until arm costing lands), ~25 h work. Only after design check + 3 units x 50 h running.
   - Teaching pack only (lab owns SO-101s): EUR 590.
-- Rough year 1 guess: 8 Starters + 2 Research + 5 packs = ~EUR 24k. No talks behind it.
+- Rough year 1 guess: 8 Starters + 2 Research + 5 packs = ~EUR 24.7k. No talks behind it.
 
 ## Rivals (list prices, checked 2026-12-22)
 | Product | USD | Reach | Payload | Source |
