@@ -45,13 +45,13 @@ The best evidence I found is a warning. Two South Australian care homes tried AI
 **Decided on 23 December:** the first prototype has no sliding lift. The lift is a next step, after the prototype works. Until then, expect that the arm can't reach the floor from a wheelchair, so test it on cups and other things at table height.
 
 ### Two fingers or three?
-You chose three, in the style of the EXXOMOVE gripper. It is being designed now to fit the same mount. Whatever the shape, it needs a gentle grip: one person who tried a Jaco [nearly crushed a foam cup](https://smanewstoday.com/columns/sma-challenges-eased-jaco-robotic-arm/).
+You chose three, in the style of the EXXOMOVE gripper. It is designed to fit the same mount, but not printed or tested yet. Whatever the shape, it needs a gentle grip: one person who tried a Jaco [nearly crushed a foam cup](https://smanewstoday.com/columns/sma-challenges-eased-jaco-robotic-arm/).
 
 ### What do iARM and Jaco users say?
 - **They love** drinking, eating, opening doors and picking things up without asking. Several call it life-changing.
 - **They dislike** slow control with constant mode switching, about 10 kg on the chair, months or years of waiting for funding, and repair costs.
 - **What that means for us:** voice goes straight at the biggest complaint. A light arm, a loan arm during repairs and ready-made paperwork for the insurer would answer the rest.
-- The sources and the five interview emails waiting for your yes are in [PR 51](https://github.com/ricardoantoniocip-spec/cobot-teaching/pull/51).
+- The sources and the five approved interview emails (one goes out on 4 January, four on 11 January) are in [PR 51](https://github.com/ricardoantoniocip-spec/cobot-teaching/pull/51).
 
 ## 3. The business case: care time saved
 
@@ -219,7 +219,7 @@ How long until a €5,000 arm has paid for itself in staff time, in the middle c
 - **Founders:** Wang Long Li started it in 2015 and still runs it. Co-founder Robert Paauwe [left in 2019](http://www.robertpaauwe.com/about/).
 - **The insurers:** none has a contract with Tessa. They tested it, called it good practice, and care organisations bill it under home-care codes that already exist.
 - **What to copy:** sell to the care home, rent as well as sell, let staff measure the minutes saved, and pass the insurers' tool test early.
-- **How we differ:** Tessa reminds you to drink. Kimmy should hand you the drink. The email to Wang Long Li is waiting for your yes in [PR 52](https://github.com/ricardoantoniocip-spec/cobot-teaching/pull/52).
+- **How we differ:** Tessa reminds you to drink. Kimmy should hand you the drink. The email to Wang Long Li is approved for 11 January, in [PR 52](https://github.com/ricardoantoniocip-spec/cobot-teaching/pull/52).
 
 ## 8. Big home robots
 
