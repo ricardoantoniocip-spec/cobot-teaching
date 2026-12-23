@@ -171,6 +171,8 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
 .render { margin: clamp(36px, 6vw, 64px) auto 0; max-width: 900px; background: #fafafa; border-radius: 22px; overflow: hidden; }
 .render img { display: block; width: 100%; height: auto; }
+.video.sim video { aspect-ratio: 4 / 3; }
+.subh { font-size: clamp(24px, 3.2vw, 34px); font-weight: 600; letter-spacing: -.02em; margin: clamp(56px, 8vw, 96px) 0 12px; }
 .render figcaption { background: #fafafa; color: #6e6e73; font-size: 14px; padding: 0 0 18px; }
 
 /* who + kimmy */
@@ -296,7 +298,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   <section class="center" id="mission">
     <div class="wrap">
       <h2 class="big fill" data-fill>Independence shouldn't<br>depend on budget.</h2>
-      <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life. Our aim: <b>a price below €5,000.</b></p>
+      <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life: a helping hand, and good company too. Our aim: <b>a price below €5,000.</b></p>
     </div>
   </section>
 
@@ -322,9 +324,9 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       <div class="kfeat">
         <div class="rv"><b>Talks back.</b><span>Kimmy says what he's about to do and tells you when he's done.</span></div>
         <div class="rv"><b>Speaks your language.</b><span>English, Dutch and Portuguese to start, with more to come.</span></div>
-        <div class="rv"><b>Good company.</b><span>Happy to chat, not only to fetch. Because a quiet day is long.</span></div>
+        <div class="rv"><b>Good company.</b><span>Kimmy asks how your day is going, chats back and keeps you company. Because a quiet day is long.</span></div>
       </div>
-      <p class="small-note">Kimmy works in our simulator today, tested with synthetic voices. Everyday commands are designed to run on the arm itself, without the internet.</p>
+      <p class="small-note">Kimmy works in our simulator today, tested with synthetic voices. Everyday commands and the stop word are designed to run on the arm itself, without the internet. Longer chats may use a secure online service.</p>
     </div>
   </section>
 
@@ -387,27 +389,34 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   <section class="dark center design" id="design">
     <div class="wrap">
       <h2 class="big rv">The arm we're designing.</h2>
-      <p class="lede rv">Our own arm, drawn up in CAD from what the simulator taught us. <b>Low-cost parts, smart where it counts.</b></p>
-      <figure class="render rv"><img src="media/arm-design.jpg" width="1280" height="960" alt="CAD render of the Robotonic assistive arm: a white arm on a rounded base, belt-driven joints, a two-finger gripper with teal pads and a camera above the wrist" loading="lazy"><figcaption>CAD design, v4. Not built yet.</figcaption></figure>
+      <p class="lede rv">Our own arm, drawn up in CAD from what the simulator taught us. <b>Light, low-cost and smart where it counts.</b> It sits on a table, with a wheelchair mount in the design.</p>
+      <figure class="render rv"><img src="media/arm-design.jpg" width="1280" height="960" alt="CAD render of the Robotonic assistive arm in two views: a white arm with belt-driven joints on a rounded base with a speaker grille and a yellow stop button, a three-finger hand with teal pads, a camera above the wrist, and a mounting plate for a wheelchair" loading="lazy"><figcaption>CAD design, version 6. Not built yet.</figcaption></figure>
       <div class="specs">
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14l8-8 8 8v16"/><path d="M14 30v-8h8v8"/></svg><b>Mostly 3D printed.</b><span>Printed structure and our own printed gearbox at the shoulder keep the cost down.</span></div>
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the base runs vision and voice offline. Nothing goes to the cloud.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14l8-8 8 8v16"/><path d="M14 30v-8h8v8"/></svg><b>Mostly 3D printed.</b><span>Printed parts and simple belt drives keep the arm light and the cost down.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the base runs vision, voice commands and safety offline.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="11" width="20" height="14" rx="3"/><path d="M25 16l6-3v10l-6-3"/><circle cx="15" cy="18" r="3"/></svg><b>Eyes at the wrist.</b><span>A camera above the gripper sees what the hand is reaching for.</span></div>
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 18a12 12 0 0 1 24 0"/><path d="M12 18a6 6 0 0 1 12 0"/><circle cx="18" cy="18" r="2"/><path d="M18 20v10"/></svg><b>Kimmy built in.</b><span>A voice that listens and answers in several languages, plus a stop word. Already working in our simulator.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 18a12 12 0 0 1 24 0"/><path d="M12 18a6 6 0 0 1 12 0"/><circle cx="18" cy="18" r="2"/><path d="M18 20v10"/></svg><b>Kimmy built in.</b><span>A microphone and speaker in the base, facing you, and a red mute switch. A stop word always works.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><circle cx="18" cy="18" r="6"/></svg><b>Big stop button.</b><span>A physical emergency stop on the base, separate from the software.</span></div>
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="18" cy="22" rx="13" ry="5"/><path d="M5 22v4c0 3 6 5 13 5s13-2 13-5v-4"/><path d="M18 6v8M12 9l2 4M24 9l-2 4"/></svg><b>Shows what it's doing.</b><span>A light ring on the base tells everyone in the room when it moves, waits or stops.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 30V20"/><path d="M18 20l-8-6v-8M18 20l8-6v-8M18 20V8"/></svg><b>Three-finger hand.</b><span>Two fingers and a thumb with soft pads, to hold a cup, a fork or a phone.</span></div>
       </div>
-      <span class="simtag">Design in progress. This arm has not been built yet.</span>
+      <h3 class="subh rv">Already moving, in simulation.</h3>
+      <p class="lede rv">We load the CAD parts into our simulator to test reach, speed and loads before we print anything. Here it brings a cup close to a face marker and back.</p>
+      <div class="video sim rv">
+        <video controls playsinline muted preload="none" poster="media/arm-v6-poster.jpg" aria-label="Simulation of the Robotonic CAD arm design picking up a red cup and bringing it towards a face marker">
+          <source src="media/arm-v6-simulation.mp4" type="video/mp4">
+        </video>
+      </div>
+      <span class="simtag">Design in progress. Simulation of the CAD model only. This arm has not been built yet.</span>
     </div>
   </section>
 
   <section class="grey center" id="stage">
     <div class="wrap">
       <h2 class="mid rv">Early-stage prototype.</h2>
-      <p class="lede rv">The software works in simulation, and our own arm is designed in CAD. Next, we test the software on a small desktop arm and build the first version of our arm.</p>
+      <p class="lede rv">Voice, vision and safety work in simulation, and our own arm is designed in CAD and tested in the simulator. Next, we test the software on a small desktop arm and print the first version of our arm.</p>
       <ol class="line rv" aria-label="Development steps">
-        <li class="now"><b>Prototype</b>Simulation with voice and camera done. We are here.</li>
-        <li><b>Own arm</b>Designed in CAD. Building and testing next.</li>
+        <li class="now"><b>Prototype</b>Voice, vision and the new arm tested in simulation. We are here.</li>
+        <li><b>Own arm</b>Designed in CAD. Printing and testing next.</li>
         <li><b>Home trials</b>With users and carers in daily life.</li>
         <li><b>Certification</b>CE marking before any sale.</li>
       </ol>
@@ -441,7 +450,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
 <footer>
   <div class="wrap">
-    <p>Robotonic is an early-stage research prototype. It is not CE marked, not a certified medical device and not for sale. The demo video shows a computer simulation.</p>
+    <p>Robotonic is an early-stage research prototype. It is not CE marked, not a certified medical device and not for sale. The demo videos show computer simulations.</p>
     <div class="row"><span>© 2026 Robotonic. Innovation for independence.</span><span>Eindhoven, the Netherlands</span></div>
   </div>
 </footer>
