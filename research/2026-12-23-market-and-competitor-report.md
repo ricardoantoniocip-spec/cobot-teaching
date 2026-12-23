@@ -38,7 +38,7 @@ The best evidence I found is a warning. Two South Australian care homes tried AI
 **1 kg is enough. A 90 cm arm is too much for a table, but a wheelchair user does need to reach further than we do now.**
 
 - **Lift:** one design team, citing earlier studies, says [81% to 90% of the objects people handle daily weigh under 300 g](https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html). A full one-litre carton is about 1 kg. So 1 kg already has room to spare.
-- **Reach at a table:** our 56 cm from the shoulder covers a cup, a plate and the mouth, if the base stands close. The simulation shows this, but nobody has tried it.
+- **Reach at a table:** our arm reaches 56 cm from the shoulder. In simulation that is enough to fetch a cup and bring it to the mouth, if the base stands close. Nobody has tried it for real.
 - **Reach on a wheelchair:** owners use their arms for [drinking and opening doors most](https://doi.org/10.1080/09638288.2025.2466725), and they also pick up dropped things. That means getting to the floor, which 56 cm probably won't.
 - **A longer arm is the expensive answer.** Holding 1 kg at 90 cm takes about 60% more turning force than at 56 cm, before counting the arm's own weight. Letting the base slide is the other way: a simulation study found it [made the floor easier to reach](https://iris.unibs.it/retrieve/ddc633e3-3a5d-4e2e-e053-3705fe0a4c80/PID4196895_2.pdf). Sielo's arm appears to slide too.
 
