@@ -2,7 +2,7 @@
 
 Full version with tables: https://claude.ai/artifact/E7S3wxH6XSznKPvVqeKV2E
 
-Status: Starter price EUR 1,490 AGREED 2026-12-23 (docs/decisions/2026-12-23-starter-kit-price.md). Rest is a proposal. Nobody contacted.
+Status: prices AGREED 2026-12-23 (docs/decisions/2026-12-23-research-kit-prices.md): Starter EUR 1,490, arm kit EUR 4,900, teaching pack EUR 590. Nobody contacted.
 
 ## Offer
 - Sell an "Assistive Robotics Lab Kit" to universities, OT (occupational therapy) schools and rehab research groups.
