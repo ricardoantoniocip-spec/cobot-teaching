@@ -54,9 +54,13 @@ pitch and roll of the hand given (level fingers, jaws sideways), that has a clos
 It picks the answer inside the joint limits closest to the current pose, so it never flips elbow-up/down mid-move.
 Out of reach is reported, not guessed. Code: `product/teach/retarget/fastik.py`; tests `tests/test_fastik.py`.
 
-New arm dimensions: everything is read from a URDF. Export one from the CAD, or put the lengths in
-`planar_arm_urdf(base_height, upper_arm, forearm, wrist_to_tool, limits_deg)`. Its defaults are placeholders for
-the redesign (~0.5 m reach, v4 joint limits); the same tests pass on them.
+New arm dimensions: everything is read from a URDF. `robotonic_v4_urdf()` is the redesigned arm with the CAD
+numbers (23 Dec: yaw at z 110 mm, shoulder at 215, upper arm 200, forearm 170, wrist pitch to tool 190, v4 limits):
+exact to the micrometre, ~12 us per solve. For other dimensions use `planar_arm_urdf(...)` or export a URDF.
+
+Redesigned arm speed: in the CAD model the shoulder (STS3250 through 1:14) is capped at 15 deg/s, which is only
+~15 cm/s at the tip at full reach. 20 cm/s needs ~20 deg/s at the shoulder: check on the bench. The caps per joint
+are in `fastik.ROBOTONIC_V4_MAX_SPEED_DEG_S` and the move code accepts one cap per joint.
 
 ## 4. What else decides how long it feels (owned by other threads, numbers from them)
 

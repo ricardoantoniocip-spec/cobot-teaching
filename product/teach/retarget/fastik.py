@@ -19,7 +19,7 @@ Measured on a 4-core cloud CPU (python -m retarget.fastik bench): about 7 us per
 also on a Jetson Orin Nano's slower ARM cores.
 
 Everything is read from a URDF, so a new arm is a new URDF: export one from the CAD, or write the few numbers into
-planar_arm_urdf() below. Nothing in the solver is SO-101 specific.
+planar_arm_urdf() below. robotonic_v4_urdf() is the redesigned arm from the CAD. Nothing in the solver is SO-101 specific.
 """
 
 from __future__ import annotations
@@ -205,6 +205,44 @@ def planar_arm_urdf(
     return "\n".join(out)
 
 
+def robotonic_v4_urdf() -> str:
+    """URDF of the redesigned Robotonic arm from the CAD (3D Builds version 1798019394-49a9, 23 Dec 2026).
+
+    Home pose (all joints 0): upper arm vertical, forearm horizontal, +x forward, +z up. Yaw axis at z 110 mm,
+    shoulder at z 215, elbow 200 mm above it, wrist pitch 170 mm forward of the elbow, roll axis from 80 mm past
+    the wrist pitch, tool point 190 mm from the wrist pitch axis. Reach from the shoulder axis ~560 mm.
+    """
+    lim = {"shoulder_pan": (-170, 170), "shoulder_lift": (-35, 100), "elbow_flex": (-140, 38),
+           "wrist_flex": (-100, 100), "wrist_roll": (-170, 170)}  # fmt: skip
+    joints = [
+        ("shoulder_pan", "base_link", "turret", (0, 0, 0.110), (0, 0, 1)),
+        ("shoulder_lift", "turret", "upper_arm", (0, 0, 0.105), (0, 1, 0)),
+        ("elbow_flex", "upper_arm", "forearm", (0, 0, 0.200), (0, 1, 0)),
+        ("wrist_flex", "forearm", "wrist", (0.170, 0, 0), (0, 1, 0)),
+        ("wrist_roll", "wrist", "hand", (0.080, 0, 0), (1, 0, 0)),
+    ]
+    return _urdf(joints, lim, 0.110, "robotonic_arm_v4")
+
+
+# joint speed caps of the redesigned arm in the CAD model, deg/s (shoulder STS3250 through 1:14: bench-check before
+# relying on more): pan, shoulder, elbow (not given in the CAD note: assumed same as wrist), wrist, roll
+ROBOTONIC_V4_MAX_SPEED_DEG_S = (45.0, 15.0, 60.0, 60.0, 180.0)
+
+
+def _urdf(joints, lim, tool_x, name) -> str:
+    out = [f'<robot name="{name}">', '  <link name="base_link"/>']
+    for jn, parent, child, xyz, axis in joints:
+        lo, hi = (math.radians(v) for v in lim[jn])
+        out += [f'  <link name="{child}"/>',
+                f'  <joint name="{jn}" type="revolute"><parent link="{parent}"/><child link="{child}"/>'
+                f'<origin xyz="{xyz[0]} {xyz[1]} {xyz[2]}" rpy="0 0 0"/><axis xyz="{axis[0]} {axis[1]} {axis[2]}"/>'
+                f'<limit lower="{lo:.6f}" upper="{hi:.6f}" effort="10" velocity="3"/></joint>']  # fmt: skip
+    out += ['  <link name="gripper_frame_link"/>',
+            '  <joint name="tool" type="fixed"><parent link="hand"/><child link="gripper_frame_link"/>'
+            f'<origin xyz="{tool_x} 0 0" rpy="0 1.5707963267948966 0"/></joint>', "</robot>"]  # fmt: skip
+    return "\n".join(out)
+
+
 def chain_from_urdf_text(text: str) -> SerialChain:
     import tempfile
 
@@ -269,12 +307,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Benchmark the fast closed-form IK")
     ap.add_argument("cmd", choices=["bench"])
     ap.add_argument("--urdf", type=Path, help="another arm (default: SO-101)")
-    ap.add_argument("--redesign", action="store_true", help="use planar_arm_urdf() placeholder numbers")
+    ap.add_argument("--redesign", action="store_true", help="the redesigned arm (CAD numbers, robotonic_v4_urdf)")
     a = ap.parse_args()
     if a.redesign:
         import tempfile
 
         p = Path(tempfile.mkdtemp()) / "arm.urdf"
-        p.write_text(planar_arm_urdf())
+        p.write_text(robotonic_v4_urdf())
         a.urdf = p
     print(json.dumps(bench(urdf=a.urdf), indent=2))

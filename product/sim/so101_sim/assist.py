@@ -48,7 +48,7 @@ SLOW_ZONE_M = sc.SLOW_ZONE_M  # 0.14 m around the mouth
 KEEP_OUT_M = 0.05  # nothing of the arm closer than this to the mouth (safety-plan thread: stop 5-8 cm short)
 HEAD_CLEAR_M = 0.01  # nothing of the arm or the cup closer than this to the head
 SERVE_GAP_M = 0.06  # straw tip this far from the mouth when serving
-MAX_JOINT_SPEED = np.radians(90.0)  # rad/s, cap per joint
+MAX_JOINT_SPEED = np.radians(90.0)  # rad/s, cap per joint (or an array, one per joint: see fastik.ROBOTONIC_V4_MAX_SPEED_DEG_S)
 MAX_IK_ERR_M = 0.003  # a step the arm cannot reach to within 3 mm is refused (protective stop)
 STOP_STILL_M_S = 0.005  # "standing still" = hand slower than 5 mm/s
 ACCEL = 0.5  # m/s^2: speed up and slow down gently, so a full cup does not swing (was 0.3; check with water on the real arm)
@@ -551,7 +551,7 @@ class Assistant:
                 return
             step = min(remaining, self._speed(remaining) * DT)
             q = curve.at(s_at + step)
-            over = np.abs(q - self.q_cmd).max() / (MAX_JOINT_SPEED * DT)
+            over = float((np.abs(q - self.q_cmd) / (MAX_JOINT_SPEED * DT)).max())  # cap may be one number or one per joint
             if over > 1.0:  # a joint would go faster than its cap: take a shorter step this tick
                 step /= over
                 self.v_cmd = step / DT

@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pytest
 
-from retarget.fastik import FastIK, chain_from_urdf_text, planar_arm_urdf
+from retarget.fastik import FastIK, chain_from_urdf_text, planar_arm_urdf, robotonic_v4_urdf
 from retarget.kinematics import SerialChain
 
 
@@ -22,10 +22,13 @@ def _level_poses(chain, fast, roll, n, seed=0):
     return out
 
 
-@pytest.mark.parametrize("arm", ["so101", "redesign"])
+ARMS = {"so101": None, "placeholder": planar_arm_urdf, "robotonic_v4": robotonic_v4_urdf}
+
+
+@pytest.mark.parametrize("arm", list(ARMS))
 @pytest.mark.parametrize("roll", [0.0, math.pi / 2, -1.0])
 def test_exact_against_urdf(arm, roll):
-    chain = SerialChain.from_urdf() if arm == "so101" else chain_from_urdf_text(planar_arm_urdf())
+    chain = SerialChain.from_urdf() if ARMS[arm] is None else chain_from_urdf_text(ARMS[arm]())
     fast = FastIK(chain)
     for q in _level_poses(chain, fast, roll, 200):
         p = chain.fk(q)[:3, 3]
@@ -56,3 +59,11 @@ def test_fast_enough_for_a_50_hz_loop_on_a_jetson():
         fast.solve(0.25 + 0.0001 * (i % 100), 0.05, 0.1, 0.0, math.pi / 2)
     per = (time.perf_counter() - t0) / 2000
     assert per < 2e-4  # 0.2 ms even on a slow CI box (measured ~7 us); one 50 Hz tick is 20 ms
+
+
+def test_robotonic_v4_matches_the_cad_numbers():
+    chain = chain_from_urdf_text(robotonic_v4_urdf())
+    tcp = chain.fk(np.zeros(5))[:3, 3]
+    assert np.allclose(tcp, [0.170 + 0.190, 0.0, 0.415], atol=1e-9)  # wrist pitch (170, 0, 415) + 190 mm to the TCP
+    fast = FastIK(chain)
+    assert abs(fast.A - 0.200) < 1e-9 and abs(fast.B - 0.170) < 1e-9
