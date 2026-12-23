@@ -1,0 +1,20 @@
+{
+    "torque_limit_pct": {
+        "shoulder_pan": 30,
+        "shoulder_lift": 100,
+        "elbow_flex": 95,
+        "wrist_flex": 45,
+        "wrist_roll": 30,
+        "gripper": 50
+    },
+    "load_stop_pct": 60,
+    "contact_s": 0.2,
+    "slow_deg_s": 15,
+    "max_deg_s": 90,
+    "ramp_s": 1.0,
+    "tof_port": null,
+    "tof_mount": null,
+    "stop_below_mm": 60,
+    "slow_below_mm": 150,
+    "max_sensor_age_s": 0.5
+}
