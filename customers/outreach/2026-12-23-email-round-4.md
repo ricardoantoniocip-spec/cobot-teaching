@@ -1,6 +1,6 @@
 # Round 4: 36 more emails (2026-12-23)
 
-**NOT approved and NOT sent.** Ricardo must see these texts and say yes first. They would follow round 3, from 18 to 22 January 2027, 7 or 8 a day, each sent separately.
+**APPROVED by Ricardo on 23 December 2026, 20:38 Dutch time, as written.** Scheduled, not sent yet.
 
 Sender: ricardo.cipriano@robotonic.eu. 22 sent + 22 scheduled + 58 in round 3 + these 36 = 138. Same country rules and opt-out line as round 3.
 

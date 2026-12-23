@@ -1,6 +1,6 @@
 # Round 3: 58 emails to reach 100 (2026-12-23)
 
-**NOT approved and NOT sent.** Ricardo must see these texts and say yes first. He agreed on 23 December that the new emails start on 4 January, a few each day.
+**APPROVED by Ricardo on 23 December 2026, 20:38 Dutch time, as written.** Scheduled, not sent yet.
 
 Sender: ricardo.cipriano@robotonic.eu. 22 sent + 22 scheduled + these 58 = 102. Two of the 22 sent bounced, so this gives 100 delivered only if nothing else bounces.
 
