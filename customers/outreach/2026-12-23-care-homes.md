@@ -17,14 +17,17 @@ Dear Santa Casa da Misericórdia do Funchal team,
 
 My name is Ricardo Cipriano. I'm a production engineer in Eindhoven, the Netherlands, and I'm developing a low-cost robotic arm that stands on a table and brings a drink to people who can't lift a cup themselves. The aim is a price below EUR 5,000.
 
-It's at an early stage: the drinking task works in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
+I'd also like it to be good company. Residents could chat with it in their own language, and it could read messages from their family aloud. It should add to the time that staff and family spend with them, not replace it.
+
+It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
 I'm Portuguese and South African, and I'm in Madeira until 7 January. I read about your new Santa Clara complex.
 
-I'd like to ask three things:
+I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
 2. How much staff time goes into helping people drink?
 3. What would worry you about a robot doing this, for example choking or residents with dementia?
+4. Would your residents enjoy talking with it, or would that feel wrong to them or their families?
 
 Could I come by for 20 minutes before 7 January to speak with a team leader, an occupational therapist or a carer? If that's too soon, a video call later in January or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
 
@@ -43,14 +46,17 @@ Dear ZGEM innovation team,
 
 My name is Ricardo Cipriano. I'm a production engineer in Eindhoven, the Netherlands, and I'm developing a low-cost robotic arm that stands on a table and brings a drink to people who can't lift a cup themselves. The aim is a price below EUR 5,000.
 
-It's at an early stage: the drinking task works in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
+I'd also like it to be good company. Residents could chat with it in their own language, and it could read messages from their family aloud. It should add to the time that staff and family spend with them, not replace it.
+
+It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
 I came across your work on the care robot SARA, which you developed together with residents and staff. I'd also like to hear what you learned from introducing a robot.
 
-I'd like to ask three things:
+I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
 2. How much staff time goes into helping people drink?
 3. What would worry you about a robot doing this, for example choking or residents with dementia?
+4. Would your residents enjoy talking with it, or would that feel wrong to them or their families?
 
 Could I speak for 20 minutes with a team leader, an occupational therapist or a carer in January? A video call or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
 
@@ -69,14 +75,17 @@ Dear Archipel team,
 
 My name is Ricardo Cipriano. I'm a production engineer in Eindhoven, the Netherlands, and I'm developing a low-cost robotic arm that stands on a table and brings a drink to people who can't lift a cup themselves. The aim is a price below EUR 5,000.
 
-It's at an early stage: the drinking task works in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
+I'd also like it to be good company. Residents could chat with it in their own language, and it could read messages from their family aloud. It should add to the time that staff and family spend with them, not replace it.
+
+It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
 I live in Eindhoven, and I came across the work of your Kenniscentrum, including your care programme for people with Huntington's disease. If this isn't the right address, I'd be grateful if you could pass my message on to them.
 
-I'd like to ask three things:
+I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
 2. How much staff time goes into helping people drink?
 3. What would worry you about a robot doing this, for example choking or residents with dementia?
+4. Would your residents enjoy talking with it, or would that feel wrong to them or their families?
 
 Could I speak for 20 minutes with a team leader, an occupational therapist or a carer in January? A video call or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
 
@@ -95,14 +104,17 @@ Dear Domus Vida team,
 
 My name is Ricardo Cipriano. I'm a production engineer in Eindhoven, the Netherlands, and I'm developing a low-cost robotic arm that stands on a table and brings a drink to people who can't lift a cup themselves. The aim is a price below EUR 5,000.
 
-It's at an early stage: the drinking task works in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
+I'd also like it to be good company. Residents could chat with it in their own language, and it could read messages from their family aloud. It should add to the time that staff and family spend with them, not replace it.
+
+It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
 I'm Portuguese and South African, and I'd like the arm to be useful in Portugal too. I'm writing to you because you have occupational and speech therapists in the house.
 
-I'd like to ask three things:
+I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
 2. How much staff time goes into helping people drink?
 3. What would worry you about a robot doing this, for example choking or residents with dementia?
+4. Would your residents enjoy talking with it, or would that feel wrong to them or their families?
 
 Could I speak for 20 minutes with a team leader, an occupational therapist or a carer in January? A video call or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
 
