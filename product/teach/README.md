@@ -64,6 +64,38 @@ python -m retarget replay traj.csv --port COM5 --max-speed-deg 20
 4. Keep `--max-speed-deg` at 20-30. LeRobot also clips every step to 5 degrees.
 5. Ctrl+C stops the replay. The arm goes limp when the script exits, so support it.
 
+## Look before pick: find an object by name, get its position in mm (5 Dec 2026)
+
+For the assistive arm: "get me the red cup" -> the camera looks -> position in robot-base mm (x forward, y left) -> a task file the arm can run. Offline, on the laptop. Background and test numbers: research/2026-12-05-vision-and-voice-local.md. What to buy: hardware/vision-voice-shopping-list.md.
+
+```powershell
+cd C:\dev\cobot-teaching\product\teach
+pip install -r requirements-vision.txt
+
+# 1. Try it on take 1 (a video: --at = which second). Prints the box; no mm without a table marker.
+python -m retarget.find look path\to\take1.mp4 --at 6 --object "juice carton" --debug look.jpg
+
+# 2. Fixed webcam + table marker 0 (6 cm) at the place written in markers.json: live window with mm
+python -m retarget.find look --webcam 0 --object "red cup" --markers retarget\markers.example.json --live
+
+# 3. Wrist camera, once it is mounted (one-time calibration first)
+python -m retarget.find calibrate-camera --webcam 1 --out camera_wrist.json        # printed chessboard 9x6, 25 mm squares
+python -m retarget.find calibrate-wrist --webcam 1 --camera camera_wrist.json --markers retarget\markers.example.json --port COM4
+python -m retarget.find look --webcam 1 --object "red cup" --camera camera_wrist.json --wrist wrist_camera.json --port COM4
+
+# 4. Turn what it found into a task file and check it like any other
+python -m retarget.find look --webcam 0 --object "red cup" --markers retarget\markers.example.json --task fetch.json --place-mm 200,-100
+python -m taskprog check fetch.json --cell taskprog\cells\so101_twin.json
+
+# Time it on the graphics card (prints "seconds")
+python -m retarget.find look path\to\take1.mp4 --at 6 --object "juice carton" --device cuda
+```
+
+What it prints: `found` (box, `xyz_mm`, `size_mm`, `method` = from above / from the side, `confirm`), `notes`, `seconds`.
+`confirm: true` means "not sure enough, ask the user". The colour in the name is checked ("white carton" will not match a red one). Boxes covering most of the picture are dropped. A second run asks the detector whether the box looks more like something else. Use `--no-cross-check` to skip that and save about 0.6 s.
+
+Limits: one camera, so the height is a guess unless you give `--height-mm` or look again from right above the object (the wrist camera does this). Tested in the twin and on take 1 only, not yet on your cameras, Windows or the GPU.
+
 ### Status (31 Oct 2026)
 - Tested here: 10 unit tests (FK/IK against the URDF, retarget on a synthetic demo, speed cap,
   a synthetic two-marker video giving about 5 mm error with one camera).
