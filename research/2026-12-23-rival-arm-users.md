@@ -79,3 +79,28 @@ Checked against everyone in customers/pipeline-*.csv and the 16 emails scheduled
 
 ### Ask people we already wrote to, when they reply
 Routhier (21 JACO users), Styler and Ding (11 owners) and Gitlow (12 users) already recruited arm users for their studies. When they answer, ask them to forward the invitation to past participants who agreed to be contacted again. No new email to them before then.
+
+## Closer look: iARM (asked on the call, 23 Dec)
+
+**What it is.** Made by Assistive Innovations in Didam, NL (formerly Exact Dynamics). Wheelchair-mounted, 6 joints, 90 cm reach (110 cm option), lifts 1.5 kg, weighs 9 kg, hand opens 9 cm, folds away, 2-year warranty, a Cartesian mode for eating and drinking. Works only with some wheelchair electronics (DX2, Penny & Giles, HMC). Source: AFM-Téléthon sheet (2017), https://www.afm-telethon.fr/sites/default/files/media/documents/%5BPATI_FT%5D_MBSUP_FT_BR02_iARM_2017.09.pdf
+
+**Price.** Not published anywhere I found. Arms in general are quoted at about USD 35,000 to EUR 55,000 before service (market deep dive).
+
+**Who pays.**
+- NL: mostly basic health insurance. The maker says it has contracts with all Dutch insurers and does the paperwork. People in a Wlz care home must ask; UWV pays for work or study use. https://www.assistive-innovations.com/informatie-over-vergoedingen (contact assistive@assistive.nl)
+- France: not reimbursed by social security, and no French supplier (2017 sheet above).
+
+**What users say.**
+- The maker's own reviews page has stories from Dutch users, for example a woman of 34 with a rare form of SMA ("asking for help is fine, but doing it yourself is nicer") and one who says it lets her stay independent at home. These are marketing pages, not a route to contact anyone. https://www.assistive-innovations.com/klantenreviews
+- A Dutch man with Duchenne lost his arm for months when his new wheelchair couldn't take it and the insurer stored it (the blog doesn't name the brand). https://www.maxvandaag.nl/blogs/oog-voor-de-mensen-achter-de-robotarm/
+- Reddit SMA users list iARM and JACO together: costly, slow to switch modes, needs a dealer, not every chair fits (see above).
+- No published interview study of iARM users alone was found. The Dutch OMARM study (Zuyd, ZonMw funded, 96 people planned) followed people getting arm supports and robot arms in NL, so it is the closest. https://www.onderzoekmetmensen.nl/nl/node/25706
+- A German study of 9 people with muscle diseases who used JACO arms found the same pattern: more independence and relief for carers, but hard 3D control, mode switching, tiredness and slow funding. https://doi.org/10.1007/s12369-025-01242-5
+
+### Dutch routes to iARM users
+1. **Uta Roentgen, OMARM lead (Zuyd).** Already has his LinkedIn request with a note. When she accepts, ask her to pass the invitation to OMARM participants who agreed to be contacted. No new message before then.
+2. **Libra Revalidatie, ALS team occupational therapist (Blixembosch, Eindhoven).** Local, chooses arm aids and knows reimbursement. A Dutch draft from 4 Dec is in customers/followups/2026-12-04.md (3.1), not sent. Send it in English with one added question: "Do any of your clients use an iARM or JACO, and would you pass on a short invitation?" Phone 088 313 20 00. https://www.libranet.nl/media/cqqm1ois/com-rev-bb-083-als-psma.pdf
+3. **Duchenne Parent Project NL.** Men with Duchenne are a large share of Dutch arm users. Also works with Twente's Flextension arm research. Contact form on its site.
+4. **University of Twente, NEUBOTICS / Flextension (Duchenne arm devices).** The researchers work with Duchenne users and the Duchenne Parent Project. https://www.utwente.nl/en/et/be/research/nr/neubotics/research/intention-augmentation/
+5. **Spierziekten Nederland and Dwarslaesie Organisatie** already get an email on 11 January. When they reply, ask if they can pass the invitation to iARM users. No second email.
+6. **Not recommended: Assistive Innovations itself.** It is the rival and also the contracted supplier we may need later. Read its pages, but don't ask it for users.
