@@ -70,4 +70,4 @@ Twin things are plain cylinders, so the twin tests the geometry, not how well th
 - Twin: `python -m so101_sim vision-test` (the real test), and `python -m so101_sim assist --detector` (Kimmy's "get my red cup" demo with the detector on the twin's top camera instead of colour blobs; only a smoke test).
 - Seen in the smoke test: the yellow SO-101 itself was called "yellow bottle", and the arm hid the blue cup. On the real arm: look before the arm is in the picture, and drop boxes on the arm (to do once the real camera is on).
 - Real SO-101 with wrist camera: `python -m so101_sim assist --port COM4 --webcam 1 --camera camera.json --wrist wrist_camera.json`.
-- Kimmy: pass `vision.real_finder(...)` as `finder=`. It returns the same `Seen` list as before.
+- Kimmy: `python -m so101_sim kimmy --port COM4 --webcam 1 --camera camera.json --wrist wrist_camera.json` (or `kimmy --detector` in the twin). In code, `vision.real_finder(...)` is the `finder=`; it returns the same `Seen` list as before.
