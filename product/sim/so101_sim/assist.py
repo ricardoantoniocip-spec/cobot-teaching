@@ -51,6 +51,8 @@ SERVE_GAP_M = 0.06  # straw tip this far from the mouth when serving
 MAX_JOINT_SPEED = np.radians(90.0)  # rad/s, cap per joint (or an array, one per joint: see fastik.ROBOTONIC_V4_MAX_SPEED_DEG_S)
 MAX_IK_ERR_M = 0.003  # a step the arm cannot reach to within 3 mm is refused (protective stop)
 STOP_STILL_M_S = 0.005  # "standing still" = hand slower than 5 mm/s
+V_HELD, ACCEL_HELD = 0.12, 0.3  # m/s, m/s^2 while holding a cup: at 20 cm/s the cup slid ~2 mm more in the jaws per trip (twin)
+V_PLACE = 0.10  # m/s, going down onto the cup and setting it down: faster pushes the cup and it lands off its spot
 ACCEL = 0.5  # m/s^2: speed up and slow down gently, so a full cup does not swing (was 0.3; check with water on the real arm)
 RAMP_M = 0.075  # outside the slow zone the speed limit rises from V_SLOW to V_FREE over this distance
 
@@ -496,7 +498,7 @@ class Assistant:
         self.task, self.state = self.fetch(target), "to the cup"
 
     # -- motion primitives (generators: one yield per tick)
-    def line(self, goal: np.ndarray, state: str | None = None):
+    def line(self, goal: np.ndarray, state: str | None = None, v_max: float | None = None):
         if state:
             self.state = state
         goal = np.asarray(goal, float)
@@ -506,7 +508,7 @@ class Assistant:
             if n < 5e-4:
                 self.v_cmd = 0.0
                 return
-            step = min(n, self._speed(n) * DT)
+            step = min(n, self._speed(n, v_max) * DT)
             p = self.p_cmd + d / n * step
             q_ik, err, _ = solve_level(self.ik, p, self.q_cmd)
             if err > MAX_IK_ERR_M:
@@ -564,9 +566,15 @@ class Assistant:
             self.p_cmd = np.array(self.ik._fast.fk(q))
             yield
 
-    def _speed(self, remaining_m: float) -> float:
-        """Hand speed for this tick: under the safety limit, speeding up and slowing down at ACCEL."""
-        v = min(self.safety.s.speed_limit, self.v_cmd + ACCEL * DT, np.sqrt(2 * ACCEL * max(remaining_m, 0.0)) + ACCEL * DT)
+    def _speed(self, remaining_m: float, v_max: float | None = None) -> float:
+        """Hand speed for this tick: under the safety limit (and v_max), speeding up and slowing down at ACCEL."""
+        lim = self.safety.s.speed_limit
+        acc = ACCEL
+        if self.held:  # a full cup in the hand: slower, or it slides in the jaws and is put back off its spot
+            lim, acc = min(lim, V_HELD), ACCEL_HELD
+        if v_max is not None:
+            lim = min(lim, v_max)
+        v = min(lim, self.v_cmd + acc * DT, np.sqrt(2 * acc * max(remaining_m, 0.0)) + acc * DT)
         self.v_cmd = v
         return v
 
@@ -587,7 +595,7 @@ class Assistant:
         yield from self.move(grasp + [0, 0, LIFT_M], "to the cup", grip=GRIP_OPEN)  # opens the jaws on the way  # above it, then straight down: the cup enters the open jaws
         approach = self.arm.approach() if hasattr(self.arm, "approach") else nullcontext()
         with approach:  # real arm: the wrist distance sensor slows rather than stops near the cup
-            yield from self.line(grasp, "grasping")
+            yield from self.line(grasp, "grasping", V_PLACE)
         yield from self.grip(GRIP_CLOSED, GRIP_CLOSE_S)
         self.held, self.held_from = target.name, c.copy()
         self.speaker.say("Got it.")
@@ -603,7 +611,7 @@ class Assistant:
         c = self.held_from
         grasp = tool_for_cup(c, GRIP_HEIGHT_M + 0.002)
         yield from self.move(grasp + [0, 0, LIFT_M], "returning", through=via(self.p_cmd, grasp))
-        yield from self.line(grasp, "putting down")
+        yield from self.line(grasp, "putting down", V_PLACE)
         yield from self.grip(GRIP_OPEN)
         self.held = None
         yield from self.line(grasp + [0, 0, LIFT_M], "letting go")

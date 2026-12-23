@@ -12,15 +12,15 @@ the face are safety features and were not touched.
 | All IK in one fetch-and-return | 130 ms | 5 ms | 197 solves |
 | Plan one move (3 key poses + curve) | n/a | 3.3 ms | done once per move, not per tick |
 | Per 20 ms tick: look up the next pose | n/a | 2 us | |
-| **The motion itself, "get my red cup" -> drink at the mouth** | **16.8 s** | **12.2 s** | twin, cup 30 cm away |
-| Put back and go home | 16.3 s | 12.2 s | |
+| **The motion itself, "get my red cup" -> drink at the mouth** | **16.8 s** | **13.6 s** | twin, cup 30 cm away |
+| Put back and go home | 16.3 s | 13.4 s | |
 
 Measured on a 4-core cloud CPU (x86). The Jetson Orin Nano Super has 6 Arm Cortex-A78AE cores at 1.7 GHz
 ([NVIDIA](https://www.nvidia.com/en-gb/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit.md)).
 Guess, not measured: Python runs 2-4x slower there, so ~15-30 us per IK solve and ~10 ms per planned move.
 That is still far under one 20 ms tick, on the CPU, with no GPU and no C++.
 
-## 2. Where the 12.2 s goes now (twin, SO-101)
+## 2. Where the time went (twin, SO-101, first version at 12.2 s)
 
 | Phase | Before | After | What changed |
 |---|---|---|---|
@@ -35,6 +35,11 @@ also 20 cm/s, [Kinova spec sheet](https://brussels.autonomia.org/pdf/docs/605/KI
 acceleration 0.3 -> 0.5 m/s², one planned curve through the via point instead of stop-and-go.
 Twin checks still pass: fastest in the slow zone 2.6 cm/s, closest to the mouth 5.1 cm, cup leans at most 4.9 deg,
 stop word: still after 60 ms from 17 cm/s.
+
+Correction (23 Dec, later): carrying a cup at 20 cm/s let it slide ~2 mm further in the jaws per trip, so after two
+trips (Kimmy demo) it was put back 16.7 mm off its spot (limit 15 mm). With a cup in the hand the arm now moves at
+12 cm/s and 0.3 m/s² (empty: still 20 cm/s and 0.5 m/s²), and goes down onto the cup and sets it down at 10 cm/s
+at most. That gives 13.6 s to the drink and 14.0 mm after two trips (main was 13.4 mm).
 
 Tried and dropped: closing the jaws in 0.5 s instead of 0.8 s (the cup sits ~1 mm closer to the mouth and trips
 the 5 cm keep-out stop), and a straight last approach to the mouth (the SO-101 can't reach it with a level hand).

@@ -160,11 +160,11 @@ def test_real_arm_safety_layer_wiring():
 
 
 def test_fetch_is_quick_and_the_slow_zone_is_not():
-    """'get my red cup' -> drink at the mouth in under 13 s (was 16.8 s before 2026-12-23), safety unchanged."""
+    """'get my red cup' -> drink at the mouth in under 14 s (was 16.8 s before 2026-12-23), safety unchanged."""
     cues = [A.Cue("idle", 0.5, "Get my red cup"), A.Cue("serving", 0.5, "Thanks, put it back")]
     r = A.run_demo(cues=cues, quiet=True)
     t = {k: next(float(ln.split(" s ")[0]) for ln in r["log"] if k in ln) for k in ('heard "Get', "Here is your drink")}
-    assert t["Here is your drink"] - t['heard "Get'] < 13.0
+    assert t["Here is your drink"] - t['heard "Get'] < 14.0
     assert not r["protective_stops"], r["log"]
     assert r["fastest_in_slow_zone_cm_s"] <= A.V_SLOW * 100 + 0.5
     assert A.V_SLOW == 0.025 and A.SLOW_ZONE_M == 0.14  # the slow zone is a safety feature: not part of the speed-up
