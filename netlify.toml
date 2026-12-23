@@ -1,0 +1,4 @@
+# Netlify: serve only the one-page Robotonic site
+[build]
+  publish = "website-assistive"
+  command = ""

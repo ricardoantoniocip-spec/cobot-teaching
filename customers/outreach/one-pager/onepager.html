@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page{size:A4;margin:14mm 16mm}
+body{font-family:"DejaVu Sans",Arial,sans-serif;font-size:10.3pt;line-height:1.42;color:#1d232b;margin:0}
+h1{font-size:19pt;margin:0 0 2px;color:#0f3d5e;letter-spacing:-.3px}
+.sub{color:#5a6570;font-size:9.5pt;margin-bottom:10px}
+h2{font-size:11pt;color:#0f3d5e;margin:11px 0 3px;text-transform:uppercase;letter-spacing:.6px}
+p{margin:0 0 5px} ul{margin:2px 0 5px 18px;padding:0} li{margin:1px 0}
+.row{display:flex;gap:14px;align-items:flex-start}
+.row img{width:58mm;border-radius:4px;border:1px solid #ccd}
+.cap{font-size:8pt;color:#5a6570;margin-top:2px}
+.honest{background:#f3f6f8;border-left:3px solid #0f3d5e;padding:6px 9px;margin-top:4px}
+.src{font-size:7.3pt;color:#6b7580;margin-top:10px;word-break:break-all}
+b{color:#0f2a40}
+</style></head><body>
+<h1>A low-cost robot arm you can talk to</h1>
+<div class="sub">Ricardo Cipriano, Eindhoven · early-stage project · December 2026</div>
+
+<h2>The problem</h2>
+<p>People with ALS, high spinal cord injury or other conditions that take away arm use need someone for every sip of water. Robot arms that help exist (Kinova JACO, iARM) but cost about <b>USD 35,000</b>, and about <b>EUR 55,000</b> with fitting and service. Few people get one: the Netherlands supplies about <b>150 arm devices a year</b>, most of them arm supports. In a German study of 85 ALS patients, only 32 got an arm, after <b>197 days</b> on average, and 21% died before it arrived.</p>
+
+<h2>The idea</h2>
+<div class="row"><div>
+<p>A small arm that clamps to a table, bed or wheelchair, sees with a camera and listens:</p>
+<ul>
+<li><b>"Get my cup."</b> It finds the cup by name and asks if unsure ("the red one or the blue one?").</li>
+<li><b>"Stop."</b> It stops at once, whatever it is doing.</li>
+<li>It slows right down near the face and keeps at least 5 cm from the mouth.</li>
+<li>A carer can teach it a new task by showing it. No programming.</li>
+</ul>
+<p>Aim: about <b>EUR 1,500 to 2,500</b>, built from strong low-cost servos and springs, with the AI running on the device, not in the cloud.</p>
+</div><div><img src="still.jpg"><div class="cap">Simulation: the arm brings a cup to a "mouth" marker in the slow zone.</div></div></div>
+
+<h2>Where it is now</h2>
+<div class="honest">A <b>simulation</b> (a digital twin of the open SO-101 arm) does the full drink task by voice: fetch the cup, bring it to the mouth, stop on command, put it back. A real SO-101 arm is built and moves, but the voice and drink task have <b>not</b> run on it yet. No patient has used it.</div>
+
+<h2>What I'm asking</h2>
+<p>20 minutes of your experience: which tasks matter most, what people use today, how these devices are chosen and paid for, and what would make an arm near the face feel safe. I'm not selling anything.</p>
+<p><b>Contact:</b> Ricardo Cipriano · Ricardo.Cipriano@robotonic.eu · or via LinkedIn</p>
+
+<div class="src">Sources: JACO price https://rehab.jmir.org/2025/1/e65759 · https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html · NL volume https://content.iospress.com/articles/technology-and-disability/tad210335 · German ALS study https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3</div>
+</body></html>

@@ -11,6 +11,8 @@
   devices                       what this computer uses: graphics card, 3D view, camera
   to-lerobot DIR REPO_ID        turn saved episodes into a LeRobotDataset (needs lerobot installed)
   evaluate POLICY_DIR           run a trained policy (e.g. ACT) in the twin, N random trials, count successes
+  safety-test                   run the real arm's safety path on the twin: sensor lost, hand near, stop, push on the table
+  torque-limits                 work out each servo's torque limit from the twin (--write saves so101_safety.json)
 """
 
 from __future__ import annotations
@@ -88,6 +90,26 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--roll-gain", type=float, default=1.0, help="gripper roll per degree of palm turn (-1 if it turns the wrong way)")
     s.add_argument("--flex-gain", type=float, default=1.0, help="gripper tilt per degree of hand tilt (-1 if it tilts the wrong way)")
 
+    s = sub.add_parser("safety-test", help="the real arm's safety path (GuardedRobot) on the twin")
+    s.add_argument("--limits", type=Path, help="so101_safety.json to test (default: the limits worked out now)")
+    s.add_argument("--json", action="store_true")
+    s = sub.add_parser("torque-limits", help="servo torque limits from the twin")
+    s.add_argument("--payload-g", type=float, default=250.0, help="heaviest thing the arm carries (a cup with water ~250 g)")
+    s.add_argument("--margin", type=float, default=1.5)
+    s.add_argument("--full-nm", type=float, default=1.9, help="servo stall torque at your voltage (STS3215 at 7.4 V: 1.9)")
+    s.add_argument("--write", action="store_true", help="save to product/teach/so101_safety.json (keeps its other settings)")
+
+    s = sub.add_parser("look", help="test look-before-pick: find the part by name in a twin camera, compare with the truth")
+    s.add_argument("--object", default="blue block", help="what to look for (the twin's part is a blue block)")
+    s.add_argument("--view", default="wrist", choices=["top", "front", "wrist", "all"])
+    s.add_argument("--trials", type=int, default=1, help="random part positions")
+    s.add_argument("--part", help="part position x,y in mm for the first trial")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--model", default="fast", help="fast (OmDet-Turbo) / accurate (LLMDet tiny) / a Hugging Face id")
+    s.add_argument("--device", choices=["cuda", "cpu"])
+    s.add_argument("--save", type=Path, help="save the camera pictures with the box, e.g. look.jpg")
+    s.add_argument("--json", action="store_true", help="print every look")
+
     s = sub.add_parser("to-lerobot")
     s.add_argument("dir", type=Path, help="folder with episode_*.npz from `demos` or `from-video`")
     s.add_argument("repo_id", help="e.g. ricardocipriano/so101_sim_pick_place")
@@ -102,6 +124,32 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--video-dir", type=Path)
 
     a = p.parse_args(argv)
+
+    if a.cmd == "safety-test":
+        from .safety_sim import main_safety_test
+
+        return main_safety_test(a.limits, a.json)
+
+    if a.cmd == "torque-limits":
+        from .safety_sim import torque_limits
+        from retarget.safety import SafetyConfig
+
+        lim, need = torque_limits(a.payload_g / 1000, a.margin, a.full_nm)
+        for j, n in need.items():
+            print(f"{j:14s} needs {n:4.2f} Nm  -> limit {lim[j]:3.0f} %{'   (servo too weak for this load)' if n * a.margin > a.full_nm else ''}")
+        print(f"gripper        -> limit {lim['gripper']:3.0f} %")
+        if a.write:
+            cfg = SafetyConfig.load()
+            cfg.torque_limit_pct = lim
+            print(f"saved {cfg.save()}")
+        return 0
+
+    if a.cmd == "look":
+        from .look import print_results, run
+
+        part = [float(v) / 1000 for v in a.part.split(",")] if a.part else None
+        print_results(run(a.object, a.view, a.trials, a.seed, part, a.save, a.model, a.device), a.json)
+        return 0
 
     if a.cmd == "fetch":
         from .fetch import fetch
