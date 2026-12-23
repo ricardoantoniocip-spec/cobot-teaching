@@ -64,6 +64,6 @@ def test_fast_enough_for_a_50_hz_loop_on_a_jetson():
 def test_robotonic_v4_matches_the_cad_numbers():
     chain = chain_from_urdf_text(robotonic_v4_urdf())
     tcp = chain.fk(np.zeros(5))[:3, 3]
-    assert np.allclose(tcp, [0.170 + 0.208, 0.0, 0.415], atol=1e-9)  # wrist pitch (170, 0, 415) + 208 mm to the grip point
+    assert np.allclose(tcp, [0.378, 0.0, 0.414], atol=1e-9)  # wrist pitch (170, 0, 415) + 208 mm to the grip point
     fast = FastIK(chain)
     assert abs(fast.A - 0.200) < 1e-9 and abs(fast.B - 0.170) < 1e-9

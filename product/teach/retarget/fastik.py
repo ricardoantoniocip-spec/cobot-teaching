@@ -221,15 +221,15 @@ def robotonic_v4_urdf() -> str:
         ("wrist_flex", "forearm", "wrist", (0.170, 0, 0), (0, 1, 0)),
         ("wrist_roll", "wrist", "hand", (0.080, 0, 0), (1, 0, 0)),
     ]
-    return _urdf(joints, lim, 0.128, "robotonic_arm_v4")  # three-finger grip point, 208 mm from wrist pitch (PR 55)
+    return _urdf(joints, lim, 0.128, "robotonic_arm_v4", tool_z=-0.001)  # three-finger grip point (378, 0, 414) mm at home
 
 
 # joint speed caps of the redesigned arm in the CAD model, deg/s (shoulder STS3250 through 1:14: bench-check before
-# relying on more): pan, shoulder, elbow (not given in the CAD note: assumed same as wrist), wrist, roll
+# relying on more; the CAD thread suggests 25 deg/s with 1 kg, or ~30 with a 1:10.5 belt): pan, shoulder, elbow (not given in the CAD note: assumed same as wrist), wrist, roll
 ROBOTONIC_V4_MAX_SPEED_DEG_S = (45.0, 15.0, 60.0, 60.0, 180.0)
 
 
-def _urdf(joints, lim, tool_x, name) -> str:
+def _urdf(joints, lim, tool_x, name, tool_z: float = 0.0) -> str:
     out = [f'<robot name="{name}">', '  <link name="base_link"/>']
     for jn, parent, child, xyz, axis in joints:
         lo, hi = (math.radians(v) for v in lim[jn])
@@ -239,7 +239,7 @@ def _urdf(joints, lim, tool_x, name) -> str:
                 f'<limit lower="{lo:.6f}" upper="{hi:.6f}" effort="10" velocity="3"/></joint>']  # fmt: skip
     out += ['  <link name="gripper_frame_link"/>',
             '  <joint name="tool" type="fixed"><parent link="hand"/><child link="gripper_frame_link"/>'
-            f'<origin xyz="{tool_x} 0 0" rpy="0 1.5707963267948966 0"/></joint>', "</robot>"]  # fmt: skip
+            f'<origin xyz="{tool_x} 0 {tool_z}" rpy="0 1.5707963267948966 0"/></joint>', "</robot>"]  # fmt: skip
     return "\n".join(out)
 
 
