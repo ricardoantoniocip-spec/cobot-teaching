@@ -2,7 +2,7 @@
 
 DRAFTS ONLY. Nothing has been sent. Ricardo sends them himself. Adds to the Portugal list in [2026-12-15-assistive.md](2026-12-15-assistive.md). Use the same 8-question interview guide in that file.
 
-How the LinkedIn links were found: public web search results only. No LinkedIn connections used, nothing scraped. Claude can't open LinkedIn pages, so:
+How the LinkedIn links were found: public web search results only. No LinkedIn connections used, nothing scraped. Update 2026-12-22: all profiles below were then checked one by one in LinkedIn search on Ricardo's laptop. Older labels:
 - **Profile (seen in search)** = the profile URL showed up in a public search result next to the name. Still check the job title before you write.
 - **Search link** = no profile found. The link opens a LinkedIn people search for the name. Pick the right person yourself.
 
@@ -16,22 +16,24 @@ Why the Netherlands first: Dutch health insurers already pay for robot arms (iAR
 
 | # | Who | Why them | LinkedIn / contact | Source |
 |---|-----|----------|--------------------|--------|
-| NL-1 | **Uta Roentgen**, researcher, Zuyd University of Applied Sciences (Heerlen) | Lead author of OMARM, the Dutch study on how arm supports and **robot arms** are provided and paid for | Search link: https://www.linkedin.com/search/results/people/?keywords=Uta%20Roentgen | https://content.iospress.com/articles/technology-and-disability/tad210335 |
-| NL-2 | **Loek van der Heide**, Zuyd / Maastricht University | Co-author of OMARM; papers on dynamic arm supports and matching aids to user needs | Search link: https://www.linkedin.com/search/results/people/?keywords=Loek%20van%20der%20Heide | https://cris.maastrichtuniversity.nl/en/publications/dynamic-arm-supports-matching-user-needs-and-preferences-with-tec/ |
-| NL-3 | **Merel Brehm**, Amsterdam UMC (rehabilitation) | OMARM co-author; neuromuscular rehab research | Search link: https://www.linkedin.com/search/results/people/?keywords=Merel%20Brehm | https://content.iospress.com/articles/technology-and-disability/tad210335 |
-| NL-4 | **Jan Groothuis**, rehabilitation physician, Sint Maartenskliniek (Nijmegen) | OMARM co-author; sees people with neuromuscular disease who get arm aids | Search link: https://www.linkedin.com/search/results/people/?keywords=Jan%20Groothuis%20revalidatiearts | https://content.iospress.com/articles/technology-and-disability/tad210335 |
-| NL-5 | **Esther Kruitwagen**, rehabilitation physician, UMC Utrecht / ALS Centrum Nederland | Leads the Utrecht ALS treatment team | Search link: https://www.linkedin.com/search/results/people/?keywords=Esther%20Kruitwagen | https://research.umcutrecht.nl/stories/als-rehabilitation-innovations/ |
-| NL-6 | **Rutger Osterthun**, rehabilitation physician, Rijndam (Rotterdam); medical adviser, Dwarslaesie Organisatie Nederland | Spinal cord injury doctor and patient-organisation adviser in one | Search link: https://www.linkedin.com/search/results/people/?keywords=Rutger%20Osterthun | https://www.dwarslaesie.nl/uploads/over-ons/don-jaarverslag-2025.pdf |
-| NL-7 | **Rijndam ALS team OTs** (ergotherapeuten): Gera Hakkesteegt-Boer, Marjolijn Keuning, Frederieke van der Blom, Ilse Verploegen | They advise on aids and write the funding applications | Search by name on LinkedIn; reception 010 704 0143 | https://www.rijndam.nl/assets/uploads/downloads/ALS-behandelteam_1.pdf |
+| NL-1 | **Uta Roentgen**, researcher, Zuyd University of Applied Sciences (Heerlen) | Lead author of OMARM, the Dutch study on how arm supports and **robot arms** are provided and paid for | **Checked:** https://www.linkedin.com/in/uta-roentgen-487a29333/ (Senior onderzoeker, Zuyd) | https://content.iospress.com/articles/technology-and-disability/tad210335 |
+| NL-2 | **Loek van der Heide**, Zuyd / Maastricht University | Co-author of OMARM; papers on dynamic arm supports and matching aids to user needs | **Checked:** https://www.linkedin.com/in/loek-van-der-heide-8a23786a/ (postdoc, assistive tech in care, Zuyd) | https://cris.maastrichtuniversity.nl/en/publications/dynamic-arm-supports-matching-user-needs-and-preferences-with-tec/ |
+| NL-3 | **Merel Brehm**, Amsterdam UMC (rehabilitation) | OMARM co-author; neuromuscular rehab research | **Checked:** https://www.linkedin.com/in/merelbrehm/ (senior research investigator, Amsterdam UMC) | https://content.iospress.com/articles/technology-and-disability/tad210335 |
+| NL-4 | **Jan Groothuis**, rehabilitation physician, Sint Maartenskliniek (Nijmegen) | OMARM co-author; sees people with neuromuscular disease who get arm aids | **Checked:** https://www.linkedin.com/in/jan-groothuis-7a365817/ (**now** professor and head of rehabilitation, Radboudumc) | https://content.iospress.com/articles/technology-and-disability/tad210335 |
+| NL-5 | **Esther Kruitwagen**, rehabilitation physician, UMC Utrecht / ALS Centrum Nederland | Leads the Utrecht ALS treatment team | **Checked:** https://www.linkedin.com/in/esther-kruitwagen-van-reenen-b0833819/ (rehab physician, UMC Utrecht; listed as Kruitwagen - van Reenen) | https://research.umcutrecht.nl/stories/als-rehabilitation-innovations/ |
+| NL-6 | **Rutger Osterthun**, rehabilitation physician, Rijndam (Rotterdam); medical adviser, Dwarslaesie Organisatie Nederland | Spinal cord injury doctor and patient-organisation adviser in one | **Checked:** https://www.linkedin.com/in/rutger-osterthun-b654a6306/ (rehab physician, Rijndam; SCI researcher) | https://www.dwarslaesie.nl/uploads/over-ons/don-jaarverslag-2025.pdf |
+| NL-7 | **Rijndam ALS team OTs** (ergotherapeuten): Gera Hakkesteegt-Boer, Marjolijn Keuning, Frederieke van der Blom, Ilse Verploegen | They advise on aids and write the funding applications | **Checked:** Ilse Verploegen https://www.linkedin.com/in/ilse-verploegen-555bb4104/ (ergotherapeut Rijndam). The other 3 names not found on LinkedIn. Reception 010 704 0143 | https://www.rijndam.nl/assets/uploads/downloads/ALS-behandelteam_1.pdf |
+| NL-8 | **Eirlys Pijpers**, occupational therapist and researcher, UMC Utrecht | Project leader of the ALS-informatiepunt; OT who sees ALS patients every week | **Checked:** https://www.linkedin.com/in/eirlys-pijpers/ | LinkedIn search 2026-12-22 |
+| NL-9 | **Kim van den Adel**, ergotherapeut, spinal cord injury team, Hoogstraat Revalidatie (Utrecht) | OT for people with spinal cord injury | **Checked:** https://www.linkedin.com/in/kim-van-den-adel/ (Follow mode: you may need to Follow or send InMail) | LinkedIn search 2026-12-22 |
 
 ### Belgium, Germany, Denmark
 
 | # | Who | Why them | LinkedIn / contact | Source |
 |---|-----|----------|--------------------|--------|
-| BE-1 | **Evy Reviers**, ALS Liga België (long-time leader) | Runs the Belgian ALS league, which lends assistive products; carer herself | **Profile (seen in search):** https://be.linkedin.com/in/evyreviers · info@als.be | https://ern-euro-nmd.eu/organisation/als-liga-belgium/ · https://als.org/blog/als-leader-and-caregivers-unique-perspective-assistive-technology |
-| DE-1 | **Dr. Max Pascher**, postdoc, Inclusive Human-Robot Interaction, TU Dortmund | Researches shared control of assistive robot arms with wheelchair users; tested with users at REHACARE | **Profile (seen in search):** https://de.linkedin.com/in/max-pascher · max.pascher@tu-dortmund.de | https://ihri.reha.tu-dortmund.de/research-unit/team/max-pascher/ |
-| DE-2 | **Annalies Baumeister**, Frankfurt University of Applied Sciences | Nursing/care side of the same assistive arm studies | Search link: https://www.linkedin.com/search/results/people/?keywords=Annalies%20Baumeister | https://arxiv.org/html/2408.10933v1 |
-| DK-1 | **Center for Rehabilitation Robotics, Aalborg University** (Lotte N. S. Andreasen Struijk's group) | Built a tongue-controlled assistive robot arm for people with tetraplegia | Search link: https://www.linkedin.com/search/results/people/?keywords=Lotte%20Andreasen%20Struijk | https://vbn.aau.dk/en/organisations/center-for-rehabilitation-robotics/ |
+| BE-1 | **Evy Reviers**, ALS Liga België (long-time leader) | Runs the Belgian ALS league, which lends assistive products; carer herself | **Checked:** https://www.linkedin.com/in/evyreviers/ (CEO & Chairwoman, ALS Liga; Follow mode) · info@als.be | https://ern-euro-nmd.eu/organisation/als-liga-belgium/ · https://als.org/blog/als-leader-and-caregivers-unique-perspective-assistive-technology |
+| DE-1 | **Dr. Max Pascher**, postdoc, Inclusive Human-Robot Interaction, TU Dortmund | Researches shared control of assistive robot arms with wheelchair users; tested with users at REHACARE | **Checked:** https://www.linkedin.com/in/max-pascher/ (postdoc, TU Dortmund & Uni Duisburg-Essen) · max.pascher@tu-dortmund.de | https://ihri.reha.tu-dortmund.de/research-unit/team/max-pascher/ |
+| DE-2 | **Annalies Baumeister**, Frankfurt University of Applied Sciences | Nursing/care side of the same assistive arm studies | **Checked:** https://www.linkedin.com/in/annalies-baumeister-54124616a/ (**now** consultant for transfer and innovation, Frankfurt UAS) | https://arxiv.org/html/2408.10933v1 |
+| DK-1 | **Center for Rehabilitation Robotics, Aalborg University** (Lotte N. S. Andreasen Struijk's group) | Built a tongue-controlled assistive robot arm for people with tetraplegia | **Checked:** https://www.linkedin.com/in/lotte-n-s-andreasen-struijk-22b57116/ (**now** runs InnovaLinker, independent consultant; may have left the AAU centre) | https://vbn.aau.dk/en/organisations/center-for-rehabilitation-robotics/ |
 
 ### Spain, UK
 
@@ -42,7 +44,7 @@ Why the Netherlands first: Dutch health insurers already pay for robot arms (iAR
 | UK-2 | **Aspire Assistive Technologies** | Specialists in assistive tech for people with spinal cord injury | Contact via NHS directory page | https://www.nhs.uk/services/service-directory/aspire-assistive-technologies-sheffield/N10957622 |
 | UK-3 | **MND Association**, occupational therapy team | Publishes the UK OT guidance for MND, including eating and drinking aids | Contact via mndassociation.org | https://www.mndassociation.org/sites/default/files/2022-11/Occupational%20therapy%20for%20MND.pdf |
 
-Profiles not verified: all "Search link" rows (NL-1 to NL-7, DE-2, DK-1). Check name, employer and that they're still in the role before you send.
+**Checked 2026-12-22 in Ricardo's own LinkedIn (one search per name, no connections used, nothing sent):** all named people above have a confirmed profile and current job title. Three changed jobs since the papers: Jan Groothuis (now Radboudumc), Annalies Baumeister (now transfer and innovation), Lotte Andreasen Struijk (now own consultancy). Adjust the note for them. All are 3rd+ connections, so a connection note is the way in. Spain and UK rows stay email or contact form: no clear person found.
 
 ---
 
@@ -123,3 +125,15 @@ Add these to the 8-question guide:
 2. What made users stop using a robot arm (control, size, set-up, carers, cost)?
 3. Who decides and who pays (insurer, municipality/WMO, family)? What evidence did they ask for?
 4. At about EUR 2,000 instead of EUR 20,000+, what would change, and what must still be true?
+
+---
+
+## Sent 2026-12-22 (from Ricardo's LinkedIn, at his request)
+
+All 13 named people got a connection request. Free LinkedIn allows 3 notes a month (max 200 characters), so only 3 had a note:
+
+> Hi [Name], I'm an engineer in Eindhoven investigating and working on a low-cost robot arm so people with ALS or spinal cord injury can eat and drink alone. Could we talk about your experience?
+
+- With note: Eirlys Pijpers, Uta Roentgen, Esther Kruitwagen.
+- Without note: Rutger Osterthun, Loek van der Heide, Merel Brehm, Jan Groothuis, Ilse Verploegen, Kim van den Adel, Evy Reviers, Max Pascher, Annalies Baumeister, Lotte Andreasen Struijk.
+- Next: when someone accepts, send the English "After they accept" message above (for the no-note group, start with one line saying who you are).
