@@ -85,6 +85,7 @@ Shared facts for every agent and skill. Last updated 2026-12-23.
 - No one found that sells a fixed price per task in PT or NL.
 
 ## Funding
+- Assistive arm check (2026-12-23, funding/2026-12-23-assistive-arm-grants.md): most schemes need a KvK company. Best first: ALS Nederland Care grant via a UMC partner (15 Mar / 15 Sep 2027), MIT Zuid (~Apr 2027, max EUR 20k), EIC short proposal (any time, no company needed; grant needs TRL 6). UK grants need a UK company.
 - See funding/grants-2026-10-27.md for amounts, deadlines and source links.
 - NL: WBSO 2027 deadline 20 Dec 2026 (needs an eenmanszaak + eHerkenning; the payout probably needs more hours than he has). MIT Zuid feasibility next round expected around April 2027. HighTechXL for co-founder matching.
 - PT: nothing fits until there is a PT Lda. Tech Foundry Portugal expected around June 2027. INESC TEC as R&D partner later.

@@ -5,8 +5,10 @@ tags: [hub, funding]
 
 Up: [[Robotonic]]
 
+- [[funding/2026-12-23-assistive-arm-grants|Grants and accelerators for the assistive arm (2026-12-23)]] (latest)
+- [[funding/2026-12-24-eic-short-proposal-draft|EIC Accelerator short proposal, first draft (2026-12-24)]]
 - [[funding/startup-benefits-no-funding-2026-12-22|Startup benefits without funding (2026-12-22)]]
-- [[funding/grants-2026-11-01|Grants check 2026-11-01]] (latest)
+- [[funding/grants-2026-11-01|Grants check 2026-11-01]]
 - [[funding/grants-2026-10-27|Grants check 2026-10-27]]
 - Funding map page: [Funding map](https://claude.ai/artifact/3ZiqBX49jChPb4wPnpo2zo)
 - WBSO 2027 draft: [WBSO draft](https://claude.ai/artifact/7FUh4Bzw7RMJwVFz12Wiuj) (deadline 20 Dec 2026, written for cobot teaching, needs updating)
