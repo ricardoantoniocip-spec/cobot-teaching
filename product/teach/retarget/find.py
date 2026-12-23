@@ -14,6 +14,7 @@ Two kinds of camera, one answer:
   where the gripper is; a one-time "wrist calibration" says where the camera sits on the gripper. With
   the camera looking down, the first look is "within a few cm"; then the arm moves the camera right
   above the object and looks again, which takes out most of the error (see `look_above_pose`).
+  With the wrist distance sensor (`--tof COM5`, retarget/tof.py) the object's height is measured, not guessed.
 
 How a box becomes a position:
   - From above (camera looks within 35 degrees of straight down): the middle of the box is the top of the
@@ -32,6 +33,7 @@ Commands (from product/teach):
   python -m retarget.find look PICTURE --object "red cup" --markers retarget/markers.example.json --debug out.jpg
   python -m retarget.find look --webcam 0 --object "red cup" --markers markers.json --live
   python -m retarget.find look --webcam 1 --object "red cup" --wrist wrist_camera.json --port COM4
+  python -m retarget.find look --webcam 1 --object "red cup" --wrist wrist_camera.json --port COM4 --tof COM5
   python -m retarget.find calibrate-camera --webcam 1 --out camera_wrist.json
   python -m retarget.find calibrate-wrist --webcam 1 --camera camera_wrist.json --markers markers.json --port COM4
 """
@@ -266,6 +268,30 @@ def find_object(image_bgr: np.ndarray, name: str, detector, cam=None, base_to_ca
     return None, notes
 
 
+def refine_with_tof(found: Found, frame, mount, cam, base_to_cam: np.ndarray, table_z_m: float = 0.0) -> bool:
+    """Wrist distance sensor (retarget.tof): measure the object's height instead of guessing it, then place it again.
+
+    Only from above: the sensor's zones inside the box give the depth of the object's top. Returns True if used.
+    """
+    from . import tof
+
+    if found.xyz_mm is None or found.method != "from above":
+        return False
+    bd = tof.depth_in_box(frame, mount, cam, found.box_px)
+    if bd is None:
+        found.notes.append("distance sensor: no zone on the object (too far to the side of the picture?)")
+        return False
+    h = tof.height_from_depth(bd.depth_m, found.box_px, cam, base_to_cam, table_z_m)
+    if h < -0.01:
+        found.notes.append(f"distance sensor says {h * 1000:.0f} mm below the table: check tof.json and the wrist calibration")
+        return False
+    c, size, method, _ = locate(found.box_px, cam, base_to_cam, table_z_m, max(h, 0.0))
+    found.xyz_mm, found.size_mm = [float(v) * 1000 for v in c], size
+    found.notes = [n for n in found.notes if not n.startswith("height not known")]
+    found.notes.append(f"height {h * 1000:.0f} mm from the distance sensor ({bd.zones} zones on the object)")
+    return True
+
+
 # Example wrist mount (used by the twin until the real one is calibrated): under the wrist, 3 cm off the finger
 # axis and 7 cm back from the finger tips, looking 35 degrees further down than the fingers. The SO-101 cannot
 # point its fingers straight down from high up, so a camera that looks along the fingers sees the far end of
@@ -432,6 +458,11 @@ def cmd_look(args) -> int:
     t0 = time.time()
     det = Detector(args.model, device=args.device)
     print(f"detector {det.model_id} on {det.device}, loaded in {time.time() - t0:.1f} s", file=sys.stderr)
+    reader, mount = None, None
+    if args.tof:
+        from . import tof
+
+        reader, mount = tof.ToFReader(args.tof), tof.Mount.load(args.tof_mount)
     base_to_cam = None
     while True:
         if wrist is not None:
@@ -444,6 +475,12 @@ def cmd_look(args) -> int:
         found, notes = find_object(img, args.object, det, cam, base_to_cam, args.table_z_mm / 1000,
                                    None if args.height_mm is None else args.height_mm / 1000, args.min_score,
                                    cross_check=not args.no_cross_check)  # fmt: skip
+        if reader is not None and found is not None and base_to_cam is not None:
+            frame = reader.wait_frame(2.0, max_age_s=0.5)
+            if frame is None:
+                found.notes.append("distance sensor: no new frame from the ESP32")
+            else:
+                refine_with_tof(found, frame, mount, cam, base_to_cam, args.table_z_mm / 1000)
         dt = time.time() - t0
         if base_to_cam is None and found is not None:
             found.notes.append("no camera pose (no table marker seen, no wrist calibration): pixels only")
@@ -561,6 +598,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--joints-deg", help="joint angles instead of --port: pan,lift,elbow,wrist_flex,wrist_roll")
     s.add_argument("--table-z-mm", type=float, default=0.0, help="table top height in the robot base frame")
     s.add_argument("--height-mm", type=float, help="object height if known (better position from above)")
+    s.add_argument("--tof", help="wrist distance sensor on the ESP32, e.g. COM5: measures the object's height (from above)")
+    s.add_argument("--tof-mount", type=Path, help="tof.json: where the distance sensor sits next to the camera")
     s.add_argument("--model", default="fast", help="fast (OmDet-Turbo) / accurate (LLMDet tiny) / a Hugging Face model id")
     s.add_argument("--device", help="cuda or cpu (default: the graphics card when torch can use it)")
     s.add_argument("--min-score", type=float, default=MIN_SCORE)

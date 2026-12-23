@@ -13,6 +13,8 @@ Up: [[Robotonic]] · Tests: [[SO-101 tests]]
 - Status 2026-11-22: assembled, calibrated, bring-up passed. Fixes in PR #21.
 
 ## Next arm
+- [[hardware/servo-upgrade|Servo upgrade]]: STS3250 on shoulder, elbow, wrist pitch (13 Dec).
+- [[hardware/wrist-sensors|Wrist sensors]]: Seeed 720p camera + VL53L5CX distance sensor on the ESP32. What to buy: [[hardware/vision-voice-shopping-list|shopping list]].
 Ricardo redesigns it himself (mechanical design). Inputs: failures from [[SO-101 tests]], back-drivable joints and force sensing from [[Home rehab (later)]], price target from [[Assistive arm]].
 
 ## Parked
