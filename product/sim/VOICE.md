@@ -97,4 +97,4 @@ Demo video with sound: `python -m so101_sim assist --demo --video demo.mp4 --rob
 ## Not done yet
 
 - Not run with a real microphone or speaker (the cloud has neither). The twin demo uses recorded voice lines.
-- No LLM yet (rules only). No wake word.
+- LLM, wake word and languages: now in Kimmy, see [KIMMY.md](KIMMY.md).
