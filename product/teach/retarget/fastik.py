@@ -210,7 +210,7 @@ def robotonic_v4_urdf() -> str:
 
     Home pose (all joints 0): upper arm vertical, forearm horizontal, +x forward, +z up. Yaw axis at z 110 mm,
     shoulder at z 215, elbow 200 mm above it, wrist pitch 170 mm forward of the elbow, roll axis from 80 mm past
-    the wrist pitch, tool point 190 mm from the wrist pitch axis. Reach from the shoulder axis ~560 mm.
+    the wrist pitch, grip point 208 mm from the wrist pitch axis (three-finger gripper). Reach from the shoulder axis ~560 mm.
     """
     lim = {"shoulder_pan": (-170, 170), "shoulder_lift": (-35, 100), "elbow_flex": (-140, 38),
            "wrist_flex": (-100, 100), "wrist_roll": (-170, 170)}  # fmt: skip
@@ -221,7 +221,7 @@ def robotonic_v4_urdf() -> str:
         ("wrist_flex", "forearm", "wrist", (0.170, 0, 0), (0, 1, 0)),
         ("wrist_roll", "wrist", "hand", (0.080, 0, 0), (1, 0, 0)),
     ]
-    return _urdf(joints, lim, 0.110, "robotonic_arm_v4")
+    return _urdf(joints, lim, 0.128, "robotonic_arm_v4")  # three-finger grip point, 208 mm from wrist pitch (PR 55)
 
 
 # joint speed caps of the redesigned arm in the CAD model, deg/s (shoulder STS3250 through 1:14: bench-check before

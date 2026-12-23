@@ -55,7 +55,7 @@ It picks the answer inside the joint limits closest to the current pose, so it n
 Out of reach is reported, not guessed. Code: `product/teach/retarget/fastik.py`; tests `tests/test_fastik.py`.
 
 New arm dimensions: everything is read from a URDF. `robotonic_v4_urdf()` is the redesigned arm with the CAD
-numbers (23 Dec: yaw at z 110 mm, shoulder at 215, upper arm 200, forearm 170, wrist pitch to tool 190, v4 limits):
+numbers (23 Dec: yaw at z 110 mm, shoulder at 215, upper arm 200, forearm 170, wrist pitch to grip point 208, v4 limits):
 exact to the micrometre, ~12 us per solve. For other dimensions use `planar_arm_urdf(...)` or export a URDF.
 
 Redesigned arm speed: in the CAD model the shoulder (STS3250 through 1:14) is capped at 15 deg/s, which is only
@@ -79,3 +79,7 @@ are in `fastik.ROBOTONIC_V4_MAX_SPEED_DEG_S` and the move code accepts one cap p
   perhaps ~2 s saved. Check when the CAD numbers are final.
 - On the real arm, measure in January: servo bus time per tick, stop distance at 20 cm/s, a full cup of water
   at 0.5 m/s² (the twin's cup is solid, so sloshing is not simulated).
+
+Update 23 Dec (redesigned arm in its own MuJoCo stand-in, PR 55): with the CAD's 15 deg/s shoulder, cup to mouth
+takes 27.5 s; 30 deg/s gives 16.5 s, 45 deg/s 14.9 s (then hand 20 cm/s and pan 45 deg/s limit). No joint hits its
+torque limit with 1 kg. **On the new arm the shoulder drive's speed is the real speed lever, not the IK.**
