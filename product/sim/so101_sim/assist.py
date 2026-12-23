@@ -885,7 +885,8 @@ def listen_voice(q: queue.Queue, model_dir: str, speaker=None) -> None:
 
 
 def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robot_id: str = "follower", open_pct: float | None = None,
-                    speak: str = "none", tts_voice: str | None = None) -> int:  # fmt: skip
+                    speak: str = "none", tts_voice: str | None = None, detector: bool = False, webcam: int | None = None,
+                    camera_json=None, wrist_json=None) -> int:  # fmt: skip
     from .voice import make_speaker
 
     speaker = make_speaker(speak, tts_voice)
@@ -895,11 +896,21 @@ def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robo
         from .assist_real import RealArm, fixed_finder
 
         arm = RealArm(port, robot_id, open_pct)
-        finder = fixed_finder(cup_mm)
+        if webcam is not None:  # the wrist camera and the object detector find the cup
+            from .vision import real_finder
+
+            finder = real_finder(arm, webcam, camera_json, wrist_json)
+        else:
+            finder = fixed_finder(cup_mm)
     else:
         arm = TwinArm()
         arm.place(solve_level(SO101IK(SerialChain.from_urdf()), HOME)[0], GRIP_OPEN)
-        finder = TwinView(arm).look
+        if detector:  # the real object detector on the twin's table camera, instead of the colour stand-in
+            from .vision import twin_finder
+
+            finder = twin_finder(arm)
+        else:
+            finder = TwinView(arm).look
     a = Assistant(arm, finder, speaker=speaker)
     speaker.say("Hello, I'm the Robotonic arm, a robot helper. What can I get you?")  # AI Act Art. 50: say it's a machine
     print('Ready. Type a request, e.g. "get my red cup". ENTER on an empty line = STOP. "continue" goes on. Ctrl+C quits.')

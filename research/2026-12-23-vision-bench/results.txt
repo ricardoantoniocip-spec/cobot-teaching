@@ -1,0 +1,5 @@
+llmdet       anyhit 0.93 recall@10%FA 0.81 thr 0.53 median_s 3.35 {'bottle': np.float64(0.9), 'bowl': np.float64(0.6), 'cup': np.float64(0.93), 'remote control': np.float64(0.8)}
+mmgdino      anyhit 0.89 recall@10%FA 0.43 thr 0.64 median_s 3.32 {'bottle': np.float64(0.4), 'bowl': np.float64(0.37), 'cup': np.float64(0.53), 'remote control': np.float64(0.4)}
+omdet        anyhit 0.85 recall@10%FA 0.75 thr 0.53 median_s 0.46 {'bottle': np.float64(0.87), 'bowl': np.float64(0.57), 'cup': np.float64(1.0), 'remote control': np.float64(0.4)}
+owlv2        anyhit 0.95 recall@10%FA 0.91 thr 0.14 median_s 2.21 {'bottle': np.float64(0.87), 'bowl': np.float64(0.9), 'cup': np.float64(0.97), 'remote control': np.float64(0.93)}
+owlvit32     anyhit 0.84 recall@10%FA 0.78 thr 0.07 median_s 0.25 {'bottle': np.float64(0.87), 'bowl': np.float64(0.7), 'cup': np.float64(0.83), 'remote control': np.float64(0.67)}

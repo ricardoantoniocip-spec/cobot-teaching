@@ -74,6 +74,7 @@ SCENE_XML = """<mujoco model="so101_assist">
     <site name="slow_zone" type="sphere" pos="{mx} {my} {mz}" size="{slow}" rgba="1 0.3 0.5 0.12"/>
     <camera name="room" pos="{cam_pos}" xyaxes="{cam_xy}" fovy="50"/>
     <camera name="top" pos="0.22 0 0.75" xyaxes="0 -1 0 1 0 0"/>
+    <camera name="wrist" pos="0 0 1" fovy="60.6"/>  <!-- moved to the v4 wrist camera pose by so101_sim.vision -->
   </worldbody>
 </mujoco>
 """

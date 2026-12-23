@@ -1,0 +1,362 @@
+[
+ {
+  "layout": 0,
+  "thing": "red cup",
+  "true_mm": [
+   270,
+   150
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 18.5
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 1.5
+  },
+  "looks": 3,
+  "seconds_per_look": 9.96
+ },
+ {
+  "layout": 0,
+  "thing": "blue cup",
+  "true_mm": [
+   310,
+   -30
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue cup",
+   "error_mm": 0.4
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 1.8
+  },
+  "looks": 2,
+  "seconds_per_look": 12.24
+ },
+ {
+  "layout": 0,
+  "thing": "yellow bottle",
+  "true_mm": [
+   220,
+   270
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 76.3
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 4.7
+  },
+  "looks": 4,
+  "seconds_per_look": 7.5
+ },
+ {
+  "layout": 1,
+  "thing": "red cup",
+  "true_mm": [
+   324,
+   -108
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red bottle",
+   "error_mm": 18.8
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 2.2
+  },
+  "looks": 3,
+  "seconds_per_look": 12.75
+ },
+ {
+  "layout": 1,
+  "thing": "blue cup",
+  "true_mm": [
+   192,
+   -154
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 37.1
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue cup",
+   "error_mm": 4.3
+  },
+  "looks": 4,
+  "seconds_per_look": 12.04
+ },
+ {
+  "layout": 1,
+  "thing": "yellow bottle",
+  "true_mm": [
+   310,
+   202
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 38.2
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 3.5
+  },
+  "looks": 4,
+  "seconds_per_look": 9.72
+ },
+ {
+  "layout": 2,
+  "thing": "red cup",
+  "true_mm": [
+   320,
+   106
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red bottle",
+   "error_mm": 25.2
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 0.9
+  },
+  "looks": 4,
+  "seconds_per_look": 9.39
+ },
+ {
+  "layout": 2,
+  "thing": "blue cup",
+  "true_mm": [
+   268,
+   187
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 37.6
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue cup",
+   "error_mm": 2.2
+  },
+  "looks": 4,
+  "seconds_per_look": 7.35
+ },
+ {
+  "layout": 2,
+  "thing": "yellow bottle",
+  "true_mm": [
+   284,
+   -238
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 37.0
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 0.1
+  },
+  "looks": 4,
+  "seconds_per_look": 7.59
+ },
+ {
+  "layout": 3,
+  "thing": "red cup",
+  "true_mm": [
+   300,
+   -229
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red bottle",
+   "error_mm": 34.8
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 1.2
+  },
+  "looks": 3,
+  "seconds_per_look": 5.42
+ },
+ {
+  "layout": 3,
+  "thing": "blue cup",
+  "true_mm": [
+   377,
+   22
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 6.7
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue cup",
+   "error_mm": 1.8
+  },
+  "looks": 3,
+  "seconds_per_look": 10.17
+ },
+ {
+  "layout": 3,
+  "thing": "yellow bottle",
+  "true_mm": [
+   286,
+   -31
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow cup",
+   "error_mm": 1.9
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow cup",
+   "error_mm": 0.4
+  },
+  "looks": 2,
+  "seconds_per_look": 8.0
+ },
+ {
+  "layout": 4,
+  "thing": "red cup",
+  "true_mm": [
+   211,
+   -123
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red bottle",
+   "error_mm": 30.3
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 2.9
+  },
+  "looks": 3,
+  "seconds_per_look": 3.27
+ },
+ {
+  "layout": 4,
+  "thing": "blue cup",
+  "true_mm": [
+   340,
+   71
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 19.6
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 2.4
+  },
+  "looks": 3,
+  "seconds_per_look": 3.79
+ },
+ {
+  "layout": 4,
+  "thing": "yellow bottle",
+  "true_mm": [
+   334,
+   -55
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow cup",
+   "error_mm": 2.6
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow cup",
+   "error_mm": 1.8
+  },
+  "looks": 3,
+  "seconds_per_look": 3.1
+ },
+ {
+  "layout": 5,
+  "thing": "red cup",
+  "true_mm": [
+   312,
+   249
+  ],
+  "first_look": {
+   "found": true,
+   "name": "red bottle",
+   "error_mm": 59.8
+  },
+  "second_look": {
+   "found": true,
+   "name": "red cup",
+   "error_mm": 2.5
+  },
+  "looks": 4,
+  "seconds_per_look": 4.62
+ },
+ {
+  "layout": 5,
+  "thing": "blue cup",
+  "true_mm": [
+   342,
+   73
+  ],
+  "first_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 20.5
+  },
+  "second_look": {
+   "found": true,
+   "name": "blue bottle",
+   "error_mm": 2.4
+  },
+  "looks": 3,
+  "seconds_per_look": 6.22
+ },
+ {
+  "layout": 5,
+  "thing": "yellow bottle",
+  "true_mm": [
+   346,
+   -54
+  ],
+  "first_look": {
+   "found": true,
+   "name": "yellow bottle",
+   "error_mm": 7.5
+  },
+  "second_look": {
+   "found": true,
+   "name": "yellow cup",
+   "error_mm": 3.3
+  },
+  "looks": 3,
+  "seconds_per_look": 3.7
+ }
+]

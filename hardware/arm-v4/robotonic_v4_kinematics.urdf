@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!-- Robotonic assistive arm v4: joint chain and wrist camera only (no meshes), for kinematics and the vision code.
+     From the 3D Builds model version 1798017056-874a (23 Dec 2026), CAD frames at home (all joints 0):
+     +x forward, +z up, base plate top at z 0. Joints 2-4 turn about +y (positive tilts forward/down).
+     camera_optical is an OpenCV camera frame (x right, y down, z = viewing direction), lens centre of the
+     Seeed OV9732 on the roll flange: 30 deg below the forearm line. Planning numbers: the arm may be slimmed,
+     and the real camera pose comes from `python -m retarget.find calibrate-wrist`. -->
+<robot name="robotonic_v4">
+  <link name="base_link"/>
+  <link name="turret"/>
+  <link name="upper_arm"/>
+  <link name="forearm"/>
+  <link name="wrist"/>
+  <link name="flange"/>
+  <link name="tcp"/>
+  <link name="camera_optical"/>
+
+  <joint name="yaw" type="revolute">
+    <parent link="base_link"/><child link="turret"/>
+    <origin xyz="0 0 0.110" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.967" upper="2.967" effort="10" velocity="1.5"/>
+  </joint>
+  <joint name="shoulder" type="revolute">
+    <parent link="turret"/><child link="upper_arm"/>
+    <origin xyz="0 0 0.105" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.611" upper="1.745" effort="10" velocity="1.5"/>
+  </joint>
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm"/><child link="forearm"/>
+    <origin xyz="0 0 0.200" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-2.443" upper="0.663" effort="10" velocity="1.5"/>
+  </joint>
+  <joint name="wrist_pitch" type="revolute">
+    <parent link="forearm"/><child link="wrist"/>
+    <origin xyz="0.170 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.745" upper="1.745" effort="5" velocity="2.0"/>
+  </joint>
+  <joint name="wrist_roll" type="revolute">
+    <parent link="wrist"/><child link="flange"/>
+    <origin xyz="0.080 0 0" rpy="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-2.967" upper="2.967" effort="5" velocity="2.0"/>
+  </joint>
+  <!-- tool point 190 mm from the wrist pitch axis along the tool line; z of this frame points along the fingers -->
+  <joint name="tcp_fixed" type="fixed">
+    <parent link="flange"/><child link="tcp"/>
+    <origin xyz="0.110 0 0" rpy="0 1.5708 0"/>
+  </joint>
+  <joint name="camera_fixed" type="fixed">
+    <parent link="flange"/><child link="camera_optical"/>
+    <origin xyz="0.06125 -0.006 0.0991" rpy="-2.0944 0 -1.5708"/>
+  </joint>
+</robot>

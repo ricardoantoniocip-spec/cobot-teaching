@@ -11,6 +11,7 @@
   devices                       what this computer uses: graphics card, 3D view, camera
   to-lerobot DIR REPO_ID        turn saved episodes into a LeRobotDataset (needs lerobot installed)
   evaluate POLICY_DIR           run a trained policy (e.g. ACT) in the twin, N random trials, count successes
+  vision-test                   v4 wrist camera in the twin: finds things by name, position error in mm
   assist                        assistive arm: "get my red cup" -> find, pick, bring to the mouth marker, stop word, slow zone
   safety-test                   run the real arm's safety path on the twin: sensor lost, hand near, stop, push on the table
   torque-limits                 work out each servo's torque limit from the twin (--write saves so101_safety.json)
@@ -137,8 +138,31 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--tts-voice", help="piper: the .onnx voice file; system: part of a voice name, e.g. Zira or Dutch")
     s.add_argument("--robot-voice", help="demo video soundtrack: Piper .onnx voice for the robot")
     s.add_argument("--user-voice", help="demo video soundtrack: Piper .onnx voice for the person")
+    s.add_argument("--detector", action="store_true", help="twin: find things with the object detector instead of colours")
+    s.add_argument("--webcam", type=int, help="real arm: the wrist camera number; the detector finds the cup (needs --camera, --wrist)")
+    s.add_argument("--camera", type=Path, help="real arm: camera.json from `retarget.find calibrate-camera`")
+    s.add_argument("--wrist", type=Path, help="real arm: wrist_camera.json from `retarget.find calibrate-wrist`")
+
+    s = sub.add_parser("vision-test", help="v4 wrist camera in the twin: find the cups and bottle by name, error in mm")
+    s.add_argument("--layouts", type=int, default=6, help="table layouts (the first is the demo layout)")
+    s.add_argument("--model", default="fast", help="fast (OmDet-Turbo) / accurate (LLMDet tiny) / a Hugging Face id")
+    s.add_argument("--save", type=Path, help="save the camera pictures, e.g. vision\\v4.jpg")
+    s.add_argument("--json", type=Path, help="save every look")
 
     a = p.parse_args(argv)
+
+    if a.cmd == "vision-test":
+        import json
+
+        from retarget.objects import Detector
+
+        from .vision import summary, vision_test
+
+        rows = vision_test(Detector(a.model), a.save, a.layouts)
+        if a.json:
+            a.json.write_text(json.dumps(rows, indent=2))
+        print(summary(rows))
+        return 0
 
     if a.cmd == "assist":
         from . import assist
@@ -153,9 +177,12 @@ def main(argv: list[str] | None = None) -> int:
             ok = res["red_cup_upright"] and res["red_cup_back_mm"] < 15 and not res["protective_stops"]
             print("demo: OK" if ok else "demo: FAILED")
             return 0 if ok else 1
-        if a.port and not a.cup_mm:
-            p.error("on the real arm give the cup position: --cup-mm X,Y (mm from the robot base)")
-        return assist.run_interactive(a.port, a.cup_mm, a.voice, a.robot_id, a.open_pct, a.speak, a.tts_voice)
+        if a.port and not a.cup_mm and a.webcam is None:
+            p.error("on the real arm give the cup position (--cup-mm X,Y in mm from the robot base) or the wrist camera (--webcam N --camera --wrist)")
+        if a.webcam is not None and not (a.camera and a.wrist):
+            p.error("--webcam needs --camera camera.json and --wrist wrist_camera.json (see product/teach/README.md)")
+        return assist.run_interactive(a.port, a.cup_mm, a.voice, a.robot_id, a.open_pct, a.speak, a.tts_voice,
+                                      a.detector, a.webcam, a.camera, a.wrist)
     if a.cmd == "safety-test":
         from .safety_sim import main_safety_test
 
