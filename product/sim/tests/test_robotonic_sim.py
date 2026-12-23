@@ -29,3 +29,23 @@ def test_speed_run_inside_torque_limits():
     for name, peak in r["peak_torque_nm"].items():
         assert peak < r["rated_torque_nm"][name], name
     assert r["moves"][0]["limited_by"] == "shoulder_lift speed"  # the 15 deg/s shoulder sets the pace today
+
+
+def test_cad_export_if_present():
+    from robotonic_sim import cad
+
+    path = cad.default_export()
+    if path is None:
+        pytest.skip("CAD export not on this machine")
+    import importlib
+
+    importlib.reload(model)
+    cad.load(path)
+    try:
+        assert model.MODEL_NAME == "robotonic_arm_cad"
+        assert check(n=50) < 1e-4
+        r = speedtest.run(payload_kg=1.0)
+        for name, peak in r["peak_torque_nm"].items():
+            assert peak < r["rated_torque_nm"][name], name
+    finally:
+        importlib.reload(model)

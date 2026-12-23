@@ -33,6 +33,9 @@ class Link:
     mass: float  # kg, ESTIMATE until the CAD export
     com: tuple  # in the link frame
     geoms: list = field(default_factory=list)
+    mesh: str | None = None  # CAD mesh (STL, metres) drawn instead of the boxes
+    mesh_offset: tuple = (0.0, 0.0, 0.0)  # where the mesh's origin sits in the link frame
+    inertia: tuple | None = None  # full 3x3 about the COM from the CAD; None = rough box estimate
 
 
 @dataclass
@@ -80,13 +83,34 @@ LINKS = [
     ]),
 ]
 
+# Shoulder cap 25 deg/s (23 Dec 2026): CAD thread's estimate for the STS3250 through 1:14 with margin
+# (no-load ~32 deg/s). Must be proven on the bench before a real arm uses it. Was 15 deg/s.
 JOINTS = [  # torques: shoulder/elbow/wrist from the CAD load check; pan and roll are rough
     Joint("shoulder_pan", "base_link", "turret", (0, 0, 0.110), (0, 0, 1), (-170, 170), 5.0, 45.0, 0.02),
-    Joint("shoulder_lift", "turret", "upper_arm", (0, 0, 0.105), (0, 1, 0), (-35, 100), 16.7, 15.0, 0.10),
+    Joint("shoulder_lift", "turret", "upper_arm", (0, 0, 0.105), (0, 1, 0), (-35, 100), 16.7, 25.0, 0.10),
     Joint("elbow_flex", "upper_arm", "forearm", (0, 0, 0.200), (0, 1, 0), (-140, 38), 8.8, 60.0, 0.03),
     Joint("wrist_flex", "forearm", "wrist", (0.170, 0, 0), (0, 1, 0), (-100, 100), 4.5, 60.0, 0.01),
     Joint("wrist_roll", "wrist", "hand", (0.080, 0, 0), (1, 0, 0), (-170, 170), 1.9, 180.0, 0.002),
 ]
+
+@dataclass
+class FingerJoint:
+    name: str
+    parent: str
+    child: str
+    origin: tuple
+    axis: tuple
+    limit_deg: tuple
+    torque_nm: float
+    speed_deg_s: float
+    mimic: str | None = None
+    armature: float = 0.0005
+
+
+FINGER_LINKS: list[Link] = []  # moving fingers: only with the CAD export (stand-in has fixed box fingers)
+FINGER_JOINTS: list[FingerJoint] = []
+MODEL_NAME = "robotonic_arm_standin"
+SHOULDER_SPRING_NM = 0.0  # balance springs as a shoulder torque assist: -K sin(shoulder); set by the CAD loader
 
 TOOL_X = 0.128  # grip point past the roll frame (three-finger gripper; two-finger was 0.110)
 PAYLOAD_POS = (TOOL_X, 0.0, 0.0)  # where a held object's mass sits, in the hand frame
@@ -94,8 +118,18 @@ PAYLOAD_POS = (TOOL_X, 0.0, 0.0)  # where a held object's mass sits, in the hand
 # ---------------------------------------------------------------------- helpers
 
 
+def _full_inertia(link: Link) -> tuple:
+    """(ixx, iyy, izz, ixy, ixz, iyz) about the COM, axes parallel to the link frame."""
+    if link.inertia is not None:
+        i = link.inertia
+        return i[0][0], i[1][1], i[2][2], i[0][1], i[0][2], i[1][2]
+    return (*_inertia(link), 0.0, 0.0, 0.0)
+
+
 def _inertia(link: Link) -> tuple[float, float, float]:
     """Diagonal inertia about the COM: the link's mass spread over the bounding box of its shapes (rough)."""
+    if not link.geoms:
+        return (1e-5, 1e-5, 1e-5)
     lo, hi = [1e9] * 3, [-1e9] * 3
     for g in link.geoms:
         if g.kind == "box":
@@ -122,15 +156,21 @@ _AXIS_QUAT = {"x": (0.7071068, 0, 0.7071068, 0), "y": (0.7071068, 0.7071068, 0, 
 # ---------------------------------------------------------------------- URDF
 
 
-def to_urdf(payload_kg: float = 0.0, name: str = "robotonic_arm_v5_standin") -> str:
+def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
     """URDF with shapes, masses and limits. Isaac Sim's URDF importer and retarget.fastik both read it."""
-    out = [f'<?xml version="1.0"?>\n<robot name="{name}">']
-    for link in LINKS:
-        ixx, iyy, izz = _inertia(link)
+    out = [f'<?xml version="1.0"?>\n<robot name="{name or MODEL_NAME}">']
+    for link in LINKS + FINGER_LINKS:
+        ixx, iyy, izz, ixy, ixz, iyz = _full_inertia(link)
         out.append(f'  <link name="{link.name}">')
         out.append(f'    <inertial><origin xyz="{_f(link.com)}" rpy="0 0 0"/><mass value="{link.mass}"/>'
-                   f'<inertia ixx="{ixx:.6g}" ixy="0" ixz="0" iyy="{iyy:.6g}" iyz="0" izz="{izz:.6g}"/></inertial>')
-        for g in link.geoms:
+                   f'<inertia ixx="{ixx:.6g}" ixy="{ixy:.6g}" ixz="{ixz:.6g}" iyy="{iyy:.6g}" iyz="{iyz:.6g}" '
+                   f'izz="{izz:.6g}"/></inertial>')
+        if link.mesh:
+            o = f'<origin xyz="{_f(link.mesh_offset)}" rpy="0 0 0"/>'
+            shape = f'<mesh filename="{link.mesh}"/>'
+            out.append(f'    <visual>{o}<geometry>{shape}</geometry></visual>')
+            out.append(f'    <collision>{o}<geometry>{shape}</geometry></collision>')
+        for g in ([] if link.mesh else link.geoms):
             rpy = _AXIS_RPY[g.axis] if g.kind == "cyl" else (0, 0, 0)
             shape = (f'<box size="{_f(g.size)}"/>' if g.kind == "box"
                      else f'<cylinder radius="{g.size[0]:.6g}" length="{g.size[1]:.6g}"/>')
@@ -144,6 +184,13 @@ def to_urdf(payload_kg: float = 0.0, name: str = "robotonic_arm_v5_standin") -> 
                    f'<origin xyz="{_f(j.origin)}" rpy="0 0 0"/><axis xyz="{_f(j.axis)}"/>'
                    f'<limit lower="{lo:.6f}" upper="{hi:.6f}" effort="{j.torque_nm}" '
                    f'velocity="{math.radians(j.speed_deg_s):.4f}"/><dynamics damping="0.5" friction="0.05"/></joint>')
+    for j in FINGER_JOINTS:
+        lo, hi = (math.radians(v) for v in j.limit_deg)
+        mim = f'<mimic joint="{j.mimic}" multiplier="1" offset="0"/>' if j.mimic else ""
+        out.append(f'  <joint name="{j.name}" type="revolute"><parent link="{j.parent}"/><child link="{j.child}"/>'
+                   f'<origin xyz="{_f(j.origin)}" rpy="0 0 0"/><axis xyz="{_f(j.axis)}"/>'
+                   f'<limit lower="{lo:.6f}" upper="{hi:.6f}" effort="{j.torque_nm}" '
+                   f'velocity="{math.radians(j.speed_deg_s):.4f}"/>{mim}</joint>')
     if payload_kg > 0:  # a held object, as a point-ish mass at the grip point
         out.append(f'  <link name="payload"><inertial><origin xyz="0 0 0"/><mass value="{payload_kg}"/>'
                    '<inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial></link>')
@@ -152,7 +199,7 @@ def to_urdf(payload_kg: float = 0.0, name: str = "robotonic_arm_v5_standin") -> 
     # tool frame: z along the fingers, as in the SO-101 URDF (fastik expects this)
     out.append('  <link name="gripper_frame_link"/>')
     out.append('  <joint name="tool" type="fixed"><parent link="hand"/><child link="gripper_frame_link"/>'
-               f'<origin xyz="{TOOL_X} 0 0" rpy="0 1.5707963267948966 0"/></joint>')
+               f'<origin xyz="{_f(PAYLOAD_POS)}" rpy="0 1.5707963267948966 0"/></joint>')
     out.append("</robot>")
     return "\n".join(out)
 
@@ -167,17 +214,21 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) 
     kids: dict[str, list[Joint]] = {}
     for j in JOINTS:
         kids.setdefault(j.parent, []).append(j)
-    links = {lk.name: lk for lk in LINKS}
+    links = {lk.name: lk for lk in LINKS + FINGER_LINKS}
 
     def body(link: Link, joint: Joint | None, pos, indent: str) -> list[str]:
-        ixx, iyy, izz = _inertia(link)
+        ixx, iyy, izz, ixy, ixz, iyz = _full_inertia(link)
         lines = [f'{indent}<body name="{link.name}" pos="{_f(pos)}">',
-                 f'{indent}  <inertial pos="{_f(link.com)}" mass="{link.mass}" diaginertia="{ixx:.6g} {iyy:.6g} {izz:.6g}"/>']
+                 f'{indent}  <inertial pos="{_f(link.com)}" mass="{link.mass}" '
+                 f'fullinertia="{ixx:.6g} {iyy:.6g} {izz:.6g} {ixy:.6g} {ixz:.6g} {iyz:.6g}"/>']
+        if link.mesh:
+            lines.append(f'{indent}  <geom type="mesh" mesh="{link.name}" pos="{_f(link.mesh_offset)}" '
+                         f'rgba="{_f(link.geoms[0].rgba if link.geoms else GREY)}" contype="0" conaffinity="0"/>')
         if joint:
             lo, hi = joint.limit_deg
             lines.append(f'{indent}  <joint name="{joint.name}" axis="{_f(joint.axis)}" range="{lo} {hi}" '
                          f'armature="{joint.armature}" damping="0.5" frictionloss="0.05"/>')
-        for g in link.geoms:
+        for g in ([] if link.mesh else link.geoms):
             if g.kind == "box":
                 shape = f'type="box" size="{_f([s / 2 for s in g.size])}"'
             else:
@@ -189,7 +240,7 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) 
                 lines.append(f'{indent}  <body name="payload" pos="{_f(PAYLOAD_POS)}">'
                              f'<inertial pos="0 0 0" mass="{payload_kg}" diaginertia="1e-4 1e-4 1e-4"/>'
                              f'<geom type="cylinder" size="0.035 0.045" quat="{_f(_AXIS_QUAT["y"])}" rgba="0.85 0.15 0.15 1" contype="0" conaffinity="0"/></body>')
-        for j in kids.get(link.name, []):
+        for j in kids.get(link.name, []) + [f for f in FINGER_JOINTS if f.parent == link.name]:
             lines += body(links[j.child], j, j.origin, indent + "  ")
         lines.append(f"{indent}</body>")
         return lines
@@ -207,14 +258,23 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) 
         kv = 2.0 * math.sqrt(kp * max(j.armature, 0.01)) * 2
         acts.append(f'    <position name="{j.name}" joint="{j.name}" kp="{kp:.4g}" kv="{kv:.4g}" '
                     f'forcerange="{-j.torque_nm} {j.torque_nm}" forcelimited="true"/>')
+    for j in FINGER_JOINTS:
+        if j.mimic:
+            continue
+        acts.append(f'    <position name="{j.name}" joint="{j.name}" kp="{j.torque_nm / math.radians(5.0):.4g}" '
+                    f'forcerange="{-j.torque_nm} {j.torque_nm}" forcelimited="true"/>')
+    eq = [f'    <joint joint1="{j.name}" joint2="{j.mimic}" polycoef="0 1 0 0 0"/>' for j in FINGER_JOINTS if j.mimic]
+    meshes = [f'    <mesh name="{lk.name}" file="{lk.mesh}"/>' for lk in LINKS + FINGER_LINKS if lk.mesh]
     return "\n".join([
-        '<mujoco model="robotonic_arm_v5_standin">',
+        f'<mujoco model="{MODEL_NAME}">',
         '  <compiler angle="degree" autolimits="true"/>',
         '  <option timestep="0.002" integrator="implicitfast"/>',
         '  <visual><global offwidth="1280" offheight="720"/><headlight ambient="0.4 0.4 0.4"/></visual>',
-        '  <asset><texture type="skybox" builtin="gradient" rgb1="0.97 0.98 1" rgb2="0.80 0.84 0.90" width="64" height="64"/></asset>',
+        '  <asset><texture type="skybox" builtin="gradient" rgb1="0.97 0.98 1" rgb2="0.80 0.84 0.90" width="64" height="64"/>',
+        *meshes, "  </asset>",
         "  <worldbody>", *world, "  </worldbody>",
         "  <actuator>", *acts, "  </actuator>",
+        *(["  <equality>", *eq, "  </equality>"] if eq else []),
         "</mujoco>",
     ])
 

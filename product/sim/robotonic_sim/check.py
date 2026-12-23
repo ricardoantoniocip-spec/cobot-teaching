@@ -21,7 +21,7 @@ def check(n: int = 200, seed: int = 0) -> float:
     worst = 0.0
     for _ in range(n):
         q = rng.uniform(lo, hi)
-        d.qpos[:] = q
+        d.qpos[:5] = q
         mujoco.mj_kinematics(m, d)
         worst = max(worst, float(np.linalg.norm(d.site_xpos[tool] - np.array(ik.fk(list(q))))))
         # and IK back to the same point

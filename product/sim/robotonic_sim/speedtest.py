@@ -33,6 +33,18 @@ MOUTH = np.array([0.25, -0.40, 0.42])  # seated person beside the arm (wheelchai
 CUP = np.array([0.40, 0.20, 0.06])
 
 
+def use_cad(path: Path | None = None, standin: bool = False) -> bool:
+    """Load the CAD export into the model (once). Returns True if the CAD model is in use."""
+    from . import cad
+
+    if standin:
+        return False
+    path = path or cad.default_export()
+    if path and model.MODEL_NAME != "robotonic_arm_cad":
+        cad.load(path)
+    return model.MODEL_NAME == "robotonic_arm_cad"
+
+
 def _ik():
     return FastIK(chain_from_urdf_text(model.to_urdf()))
 
@@ -130,6 +142,7 @@ def _run(payload_kg: float, video: Path | None) -> dict:
     m = mujoco.MjModel.from_xml_string(model.to_mjcf(payload_kg=payload_kg))
     d = mujoco.MjData(m)
     tool = m.site("tool").id
+    sh = m.joint("shoulder_lift").dofadr[0]
     substeps = int(round(1.0 / CTRL_HZ / m.opt.timestep))
     names = [j.name for j in model.JOINTS]
     peak = np.zeros(5)
@@ -145,10 +158,12 @@ def _run(payload_kg: float, video: Path | None) -> dict:
     for label, ticks, why in segs:
         t0 = d.time
         for qt in ticks:
-            d.ctrl[:] = qt
+            d.ctrl[:5] = qt
             for _ in range(substeps):
+                # balance springs on the shoulder (CAD): pull the arm back towards upright
+                d.qfrc_applied[sh] = -model.SHOULDER_SPRING_NM * math.sin(d.qpos[sh])
                 mujoco.mj_step(m, d)
-            f = np.abs(d.actuator_force)
+            f = np.abs(d.actuator_force[:5])
             peak = np.maximum(peak, f)
             sat += f >= np.array([j.torque_nm for j in model.JOINTS]) * 0.999
             lag = np.linalg.norm(d.site_xpos[tool] - np.array(ik.fk(list(qt))))
@@ -168,7 +183,8 @@ def _run(payload_kg: float, video: Path | None) -> dict:
         "rated_torque_nm": {j.name: j.torque_nm for j in model.JOINTS},
         "ticks_at_torque_cap": {n: int(s) for n, s in zip(names, sat)},
         "worst_hand_lag_mm": round(worst_lag * 1000, 1),
-        "note": "stand-in model: box shapes, estimated masses, no shoulder balance springs",
+        "model": model.MODEL_NAME,
+        "shoulder_spring_nm": model.SHOULDER_SPRING_NM,
     }
     if video and frames:
         import cv2
@@ -188,7 +204,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m robotonic_sim speed", description=__doc__)
     ap.add_argument("--payload", type=float, default=0.35, help="kg in the hand (cup of water ~0.35, design max 1.0)")
     ap.add_argument("--video", type=Path)
-    ap.add_argument("--shoulder-speed", type=float, help="deg/s cap for the shoulder (CAD note: 15)")
+    ap.add_argument("--shoulder-speed", type=float, help="deg/s cap for the shoulder (default 25, bench-check first)")
+    ap.add_argument("--cad", type=Path, help="CAD export folder (arm-sim.json + meshes/); default: the shared one if found")
+    ap.add_argument("--standin", action="store_true", help="use the box stand-in even if the CAD export is there")
     a = ap.parse_args(argv)
+    use_cad(a.cad, a.standin)
     print(json.dumps(run(a.payload, a.video, a.shoulder_speed), indent=2))
     return 0

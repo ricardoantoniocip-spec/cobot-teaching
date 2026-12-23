@@ -13,17 +13,19 @@ python -m robotonic_sim check           # MuJoCo vs fast IK hand position (0.000
 python -m robotonic_sim speed --payload 1.0 --shoulder-speed 30 --video cup.mp4
 ```
 
-**This is a stand-in.** Joint positions, axes and limits come from the CAD (v4/v5), and the grip point is the three-finger gripper's (208 mm from the wrist pitch). But the shapes are boxes, and the masses are estimates that add up to about 6.3 kg (the CAD says about 6.6 kg). There are no balance springs and the fingers don't move yet. The CAD thread will export one mesh per moving part, with mass properties, into project files `arm-full-cad/sim-export/`. Then `model.py` will load those instead of the boxes.
+**Model.** All commands use the CAD export (project files `arm-full-cad/sim-export/`: one STL per moving part plus `arm-sim.json` with masses, centres of mass, inertias and joints) when it is there, and `export` copies the meshes next to the URDF. `--cad DIR` points to another copy (on the laptop: download that folder). `--standin` uses the old boxes. The masses are CAD estimates, about 4.8 kg from the turret up. The balance springs act as a shoulder torque assist of 6.5 N·m × sin(shoulder angle). The fingers move: grip is driven, and fingers_turn copies it.
 
-## First result (stand-in, cup of water or 1 kg in the hand)
+**Shoulder cap: 25 deg/s** (set 23 Dec 2026). That's the CAD thread's estimate for the STS3250 through 1:14, with margin (no-load is about 32 deg/s). It has to be proven on the bench before a real arm uses it. It was 15.
+
+## Result with the CAD parts (23 Dec 2026)
 
 | Shoulder cap | Whole cycle | Cup to mouth | Shoulder peak (1 kg) | Elbow peak (1 kg) |
 |---|---|---|---|---|
-| 15 deg/s (CAD note) | 54.6 s | 27.5 s | 9.8 N·m of 16.7 | 7.2 of 8.8 |
-| 30 deg/s | 31.2 s | 16.5 s | 11.0 | 7.2 |
-| 45 deg/s | 27.3 s | 14.9 s | 11.7 | 7.2 |
+| 15 deg/s (old) | 54.6 s | 27.5 s | 7.6 N·m of 16.7 | 7.3 of 8.8 |
+| **25 deg/s (now)** | **34.7 s** | **18.1 s** | 7.6 | 7.3 |
+| 30 deg/s (40T/60T belt) | 31.2 s | 16.5 s | 7.8 | 7.3 |
 
-The shoulder's speed sets the pace for almost every move. At the 15 deg/s in the CAD note, the new arm takes over twice as long as the 12.2 s the SO-101 twin needs. Above about 45 deg/s, the 20 cm/s hand limit and the base turn take over. So the RA-1 1:14 shoulder needs to reach about 30–45 deg/s, and that's the first thing to check on the bench. No joint hits its torque limit, even with 1 kg and no springs. With the stiff stand-in servos, the hand lags the plan by up to 13 mm.
+The shoulder still limits every move except the slow approach to the mouth, which is 3.2 s at 2.5 cm/s. No joint reaches its torque limit with 1 kg. The elbow, at 7.3 of 8.8 N·m, has the least margin. With the stiff stand-in servos, the hand lags the plan by up to 14 mm. The 12.2 s on the SO-101 twin was a different scene (a shorter arm, the cup closer to the mouth), so compare the rows with each other, not with that number.
 
 ## Isaac Sim
 
