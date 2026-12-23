@@ -200,3 +200,33 @@ def test_reset_does_not_clear_the_stop_word():
     latch.trip("stop word")
     assert g.check()[0] == "stop"
     assert not g.reset()  # only the owner of the latch ("continue") clears it
+
+
+def test_after_a_stop_disconnect_holds_until_a_person_answers():
+    s = Src("ok")
+    r, g, clk = make(s)
+    r.disconnected = False
+    r.disconnect = lambda: setattr(r, "disconnected", True)
+    g.send_action(goal(2.0, grip=5.0))
+    s.st, clk.t = "stop", 0.1
+    g.send_action(goal(10.0, grip=5.0))
+    answers = iter(["o", ""])  # open the gripper, then go limp
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        assert not r.disconnected  # still holding while asking
+        return next(answers)
+
+    g.disconnect(ask=ask, sleep=lambda t: None)
+    assert len(asked) == 2 and r.disconnected
+    assert r.sent[-1]["gripper.pos"] == 100.0 and r.sent[-1]["elbow_flex.pos"] == 0.0  # only the gripper moved
+
+
+def test_normal_end_disconnects_without_asking():
+    r, g, clk = make(Src("ok"))
+    r.disconnected = False
+    r.disconnect = lambda: setattr(r, "disconnected", True)
+    g.send_action(goal(2.0))
+    g.disconnect(ask=lambda p: (_ for _ in ()).throw(AssertionError("asked")))
+    assert r.disconnected

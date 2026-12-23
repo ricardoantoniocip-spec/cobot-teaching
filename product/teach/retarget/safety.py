@@ -289,6 +289,43 @@ class GuardedRobot:
         self.state, self.reason = "ok", ""
         return True
 
+    def disconnect(self, ask=input, sleep=time.sleep) -> None:
+        """End of a program. Normal end: as before, the servos go limp. After a safety stop the arm keeps HOLDING
+        where it stopped (it does not drop, and a cup in the gripper is not let go) until a person answers:
+
+          ENTER  go limp now (support the arm first: the STS3215 can't be pushed by hand while powered)
+          o      open the gripper slowly (a finger or an object caught in it), then ask again
+
+        The hold uses the same capped torque as the run (Torque_Limit from so101_safety.json: just enough for the
+        arm and a cup, with margin), so it pushes no harder than it already could. If something is trapped against
+        a link, ENTER (or the red emergency stop, which cuts servo power) frees it. Ctrl+C or no keyboard = limp."""
+        if self._hold is not None:
+            self.say(f"SAFETY STOP ({self.reason or self.guard.tripped}). The arm is HOLDING where it stopped and will not move by itself.")
+            self.say("Check nothing is caught. Support the arm, then press ENTER to let it go limp. Type o + ENTER to open the gripper.")
+            while True:
+                try:
+                    a = ask("ENTER = limp, o = open gripper > ").strip().lower()
+                except (EOFError, KeyboardInterrupt):
+                    a = ""
+                if a == "o":
+                    self._open_gripper(sleep)
+                    continue
+                break
+            self._hold = None
+        self.robot.disconnect()
+
+    def _open_gripper(self, sleep=time.sleep, to_pct: float = 100.0, seconds: float = 1.5) -> None:
+        """Open only the gripper, slowly; every arm joint keeps its hold goal."""
+        hold = dict(self._hold)
+        g0 = float(hold.get("gripper.pos", to_pct))
+        steps = max(int(seconds * 20), 1)
+        for k in range(1, steps + 1):
+            hold["gripper.pos"] = g0 + (to_pct - g0) * k / steps
+            self.robot.send_action(dict(hold))
+            sleep(1 / 20)
+        self._hold = hold
+        self.say("gripper open")
+
     @contextmanager
     def approach(self):
         """Going to the object on purpose: the distance sensor's near readings slow the arm instead of stopping it."""

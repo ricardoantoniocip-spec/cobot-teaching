@@ -15,8 +15,9 @@ Day numbers, not dates: start on the first evening you are at the laptop.
 - Fingers out of the gripper and joints while powered. Push the arm with a foam block, not your hand.
 - One change at a time. Write the number before you change a setting.
 - Film every test with your phone at 60 fps (slow-motion). The videos give the stop times.
-- When a program ends after a stop, it disconnects and the arm goes limp and drops. Support the arm with a hand
-  or keep it low. (Known gap; I can make it hold instead.)
+- **After a safety stop the arm now holds where it stopped** (it no longer drops). It holds with the same capped
+  torque as the run. The program asks: support the arm and press ENTER to let it go limp, or type `o` to open the
+  gripper. Something caught against the arm: ENTER, or the red emergency stop. A normal end still goes limp as before.
 
 ## Before day 1 (from your phone)
 
@@ -54,6 +55,8 @@ Day numbers, not dates: start on the first evening you are at the laptop.
    **Pass:** `SAFETY STOP: contact ...` and the arm holds, within about half a second (count video frames: 30 frames).
    **Fail, no stop:** lower `load_stop_pct` by 10. **Fail, stops for nothing:** raise it by 10.
    Do 5 runs at the setting that works.
+6. Hold after the stop: when the program ends after the contact stop, it says `The arm is HOLDING`.
+   **Pass:** the arm stays put for 30 s (no sag, no creep), `o` opens only the gripper, ENTER makes it go limp.
 
 ## Day 3 (evening, 2 h): ESP32 stop button
 
