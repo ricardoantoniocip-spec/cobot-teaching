@@ -5,6 +5,7 @@ tags: [hub, funding]
 
 Up: [[Robotonic]]
 
+- [[funding/startup-benefits-no-funding-2026-12-22|Startup benefits without funding (2026-12-22)]]
 - [[funding/grants-2026-11-01|Grants check 2026-11-01]] (latest)
 - [[funding/grants-2026-10-27|Grants check 2026-10-27]]
 - Funding map page: [Funding map](https://claude.ai/artifact/3ZiqBX49jChPb4wPnpo2zo)
