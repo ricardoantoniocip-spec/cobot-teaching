@@ -1,6 +1,6 @@
 # Final emails: reaching people who use robot arms (for Ricardo's yes)
 
-2026-12-23. English. Nothing is sent until Ricardo says yes to this text. Checked with the outreach thread: none of these five has been emailed, scheduled or drafted before (Libra only had an unsent Dutch draft).
+2026-12-23. English. APPROVED by Ricardo 2026-12-23 14:37 UTC; scheduled for the dates below. Do not send twice. Checked with the outreach thread: none of these five has been emailed, scheduled or drafted before (Libra only had an unsent Dutch draft).
 
 Sender: ricardo.cipriano@robotonic.eu. All texts: price goal below EUR 5,000, simulation only, no employer mention, nothing sold, no names asked for.
 
