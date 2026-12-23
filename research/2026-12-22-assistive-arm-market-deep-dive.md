@@ -1,5 +1,7 @@
 # Assistive arm: rivals in Europe, why none is cheap, who pays, how many could buy
 
+Update 23 Dec 2026: newer prices (Obi now about USD 11,500-12,950), a new rival (Yuna Robotics) and corrected figures are in 2026-12-23-market-and-competitor-report.md. That file wins where the two differ.
+
 2026-12-22. Builds on the pivot page and the project overview (market size, growth, first-market table). Live summary with chart: project overview https://claude.ai/artifact/1kAetwTrjeBfpt4pMNMsLc, section "Who pays, rivals and real buyers".
 
 ## Short answer
@@ -10,7 +12,7 @@
 - In the Netherlands arms fall under basic health insurance. The user pays the yearly deductible, and more with a supplier that has no contract. The insurer must give "the simplest device that meets the needs", so a much cheaper arm is an argument for the insurer, not for the user.
 - To get paid in NL we must sell through a supplier that insurers have contracted (Assistive Innovations, Focal Meditech, Sarkow). One of them (Assistive Innovations) makes the rival iARM.
 - In Portugal the state system SAPA pays in full when no other insurer does, but money runs short. Social Security's share was EUR 28.2M in 2024, and 30% of people surveyed waited a year or more for it. A EUR 2,500 arm fits SAPA far better than a EUR 30,000 one.
-- The real buyer pool is small: about 490 people in NL and 290 in Portugal under the strict French rule (power wheelchair, no grip, under 60), plus people with ALS. Realistic year-3 sales in PT + NL: about 20-45 arms a year, EUR 50-110k revenue. The assistive arm needs the EU, or a wider group (older people, care homes), to become a business.
+- The real buyer pool is small: about 490 people in NL and 290 in Portugal scaled from the first French estimate (2024, max 1,850 people), plus people with ALS. Correction 23 Dec: the same authority raised its ceiling to 15,000 in March 2025 and says it may be too high (https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7742_JACO_7742_11%20mars%202025_avis.pdf), so the ceilings are up to about 3,900 in NL, 2,300 in Portugal and 98,000 in the EU. Realistic year-3 sales in PT + NL: about 20-45 arms a year, EUR 50-110k revenue. The assistive arm needs the EU, or a wider group (older people, care homes), to become a business.
 - The best selling point after price is speed. In Germany an arm took 197 days on average to arrive and 11 of the 85 ALS patients surveyed (13%) died first.
 
 ## Rivals across Europe
@@ -28,7 +30,7 @@
 Kinova had sold "over 150" JACO arms by early 2013, after launching in 2010. https://spectrum.ieee.org/startup-spotlight-kinova . Kinova's 2026 launch (KIMA) is a surgical arm, not assistive. https://www.therobotreport.com/kinova-launches-kima-medical-robotic-arm/
 
 ## Why there is no cheap arm
-1. The payer sets the price. In NL arms fall under basic insurance and France lists JACO by brand. Our reading: a maker gains little by being cheap. (Interpolis, HAS sources below.)
+1. The payer sets the price. In NL arms fall under basic insurance and in France JACO was recommended for reimbursement by brand (payment not confirmed). Our reading: a maker gains little by being cheap. (Interpolis, HAS sources below.)
 2. Tiny volume. About 150 arm devices a year in all of NL; Kinova had sold just over 150 three years after launch. Medical approval, quality system and liability cost the same at 50 units as at 5,000.
 3. The service is the product. Try-out in a rehab centre, 7-day home trial, certified fitters mount it on the wheelchair, training, 6-year use, spare parts. Swiss stakeholders named warranty and spare parts as critical barriers. https://rehab.jmir.org/2025/1/e65759
 4. Motors. A 0.9 m reach with 1.8 kg needs 3.6-12 Nm per joint, so geared DC motors; SIARA cut joint torque from 7.0 to 1.5 Nm with springs so cheap smart servos work. 81-90% of daily objects weigh under 300 g. (SIARA paper above.)
@@ -52,7 +54,7 @@ What changed now: strong smart servos for EUR 20-100, springs, cheap cameras, an
 - Robot arms have their own ISO 9999 code, 24 18 30 "manipuladores robóticos" (JACO, iARM, iEAT, BATEO, Orthopus listed in EU databases). https://www.eastin.eu/pt-pt/searches/products/list?iso=241830 . Not checked: whether SAPA's product list accepts this code. Ask an OT at CMRA Alcoitão or APELA.
 
 ## Other countries (for later)
-- France: JACO listed for reimbursement (LPPR) in April 2024 for 5 years. Target group at most 1,850 people: power wheelchair users with no grip, under 60. Needs a trial in a rehab centre, 7-day home trial, certified fitters. https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7423_JACO_23%20avril%202024_7423_avis.pdf
+- France: the health authority recommended JACO for reimbursement (LPPR, 5 years) in April 2024 and again in March 2025; no published order found, so payment is not confirmed. Target group: power wheelchair users with no grip, no age limit; at most 1,850 people (2024, counted under 60 only), raised to at most 15,000 (2025, counted under 65 only, https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7742_JACO_7742_11%20mars%202025_avis.pdf). Needs a trial in a rehab centre, 7-day home trial, certified fitters. https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7423_JACO_23%20avril%202024_7423_avis.pdf
 - Germany: 9 ALS clinics, 85 patients surveyed: 32 got an arm (37.6%). Of the 53 who did not: unsuitable 16, insurer rejected 15, refused fitting 11, died first 11. Average 197 days to delivery. Users: 10 of 14 daily use, NPS +57, top uses handling objects and drinks (79%). https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
 - US: a New York court made Medicaid pay for a JACO after a 7-8 year fight (Dec 2026). https://www.wamc.org/2026-12-09/a-legal-battle-over-who-should-pay-for-a-webster-mans-robotic-arm-is-over-now-he-can-eat-in-peace
 
@@ -74,7 +76,7 @@ Strict pool = French HAS rule (1,850 people in about 68.6M, about 27 per million
 | --- | --- | --- | --- |
 | Portugal (10.7M) | about 290 | about 1,200 (https://www.sppneumologia.pt/uploads/subcanais_conteudos_ficheiros/ci_dia-mundial-da-ela-2025.pdf) | no robot arm found in SAPA |
 | Netherlands (18.0M) | about 490 | about 1,500, 500 new a year (https://www.als-mnd.org/countries/netherlands) | about 150 arm devices a year, arm supports included |
-| France (68.6M) | 1,850 (HAS) | not checked | JACO reimbursed since 2024 |
+| France (68.6M) | 1,850 (HAS) | not checked | JACO recommended 2024 and 2025, payment not confirmed; ceiling raised to 15,000 in 2025 |
 | EU27 (450M) | about 12,000 | not checked | |
 
 Year-3 guess: NL 15-30 arms a year (10-20% of today's 150 provisions, through a contracted supplier), PT 5-15 (SAPA plus families and charities). That is 20-45 arms, EUR 50-110k at EUR 2,500. Not checked with any insurer, supplier or user.

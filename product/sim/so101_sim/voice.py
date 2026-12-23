@@ -165,6 +165,7 @@ class Timeline(Speaker):
         self.lines: list[dict] = []  # {"t", "who", "text", "dur", "cut"}
 
     def _dur(self, text: str, voice) -> float:
+        voice = pick(voice, text)
         if voice is None:
             return estimate_s(text)
         a, r = synth(voice, text)
@@ -199,7 +200,7 @@ def soundtrack(lines: list[dict], length_s: float, offset_s: float, robot_voice,
     """Mix all lines into one int16 track (video time = sim time + offset_s)."""
     track = np.zeros(int((length_s + 1) * rate), np.float32)
     for ln in lines:
-        voice = robot_voice if ln["who"] == "robot" else user_voice
+        voice = pick(robot_voice if ln["who"] == "robot" else user_voice, ln["text"])
         a, r = synth(voice, ln["text"])
         if r != rate:  # simple resample
             a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * rate / r)), np.arange(len(a)), a).astype(np.int16)
@@ -212,6 +213,11 @@ def soundtrack(lines: list[dict], length_s: float, offset_s: float, robot_voice,
         seg = a[: max(0, len(track) - i)].astype(np.float32) * (0.9 if ln["who"] == "robot" else 1.0)
         track[i:i + len(seg)] += seg
     return np.clip(track, -32768, 32767).astype(np.int16)
+
+
+def pick(voice, text: str):
+    """A voice, or a function text -> voice (one voice per language, for Kimmy)."""
+    return voice(text) if callable(voice) and not hasattr(voice, "synthesize") else voice
 
 
 def has_stop_word(text: str, stop_words) -> bool:

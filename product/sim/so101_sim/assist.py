@@ -422,10 +422,13 @@ class Assistant:
 
     # -- words in
     def hear(self, text: str) -> None:
+        self.do(parse(text), text)
+
+    def do(self, c: Command, text: str = "") -> None:
+        """Act on one command. Kimmy (kimmy.py) calls this with a command from its own parser or the LLM."""
         t = self.arm.t
-        self.heard = text
-        c = parse(text)
-        self.trace_event(f'heard "{text}" -> {c.kind} {c.what}'.strip())
+        self.heard = text or c.text
+        self.trace_event(f'heard "{self.heard}" -> {c.kind} {c.what}'.strip())
         if c.kind == "stop":
             self.safety.stop(t, f'stop word ("{text}")', self.arm.tool(), self.speed)
             if hasattr(self.arm, "on_stop"):  # real arm: trip its own safety layer too
@@ -715,7 +718,7 @@ class TwinView:
         y = 34
         put("YOU SAY", y, (120, 120, 120), 0.45)
         y = wrap(f'"{a.heard}"' if a.heard else "-", y + 28, (20, 20, 20), 0.7)
-        put("ROBOT", y, (120, 120, 120), 0.45)
+        put(getattr(a, "label", "ROBOT"), y, (120, 120, 120), 0.45)
         y = wrap(a.answer or "-", y + 28, (150, 80, 0))
         put("DOING", y, (120, 120, 120), 0.45)
         put(a.state + (f"  ({a.held})" if a.held else ""), y + 28, (20, 20, 20), 0.6, 2)
@@ -770,26 +773,33 @@ GAP_S = 0.5  # the scripted user waits this long after the robot finishes talkin
 
 
 def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: int = 25, quiet: bool = False,
-             robot_voice: str | None = None, user_voice: str | None = None) -> dict:  # fmt: skip
-    """The scripted demo. With robot_voice/user_voice (Piper .onnx files) the video gets a soundtrack."""
+             robot_voice: str | None = None, user_voice: str | None = None, things=None, listener=None,
+             title=None) -> dict:  # fmt: skip
+    """The scripted demo. With robot_voice/user_voice (Piper .onnx files) the video gets a soundtrack.
+
+    things: the objects on the table (default assist_scene.THINGS). listener(assistant, timeline) -> object with
+    .hear(text) and .tick(); default: the assistant hears directly (Kimmy plugs in here). title: title card lines.
+    """
     from . import voice as vc
 
-    arm = TwinArm()
+    things = things or sc.THINGS
+    arm = TwinArm(things)
     q0 = solve_level(SO101IK(SerialChain.from_urdf()), HOME)[0]
     arm.place(q0, GRIP_OPEN)
     view = TwinView(arm) if video else None
-    finder = view.look if view else _blind_finder(arm)
-    rv = vc.load_piper(robot_voice) if robot_voice else None
-    uv = vc.load_piper(user_voice) if user_voice else None
+    finder = view.look if view else _blind_finder(arm, things)
+    rv = vc.load_piper(robot_voice) if isinstance(robot_voice, (str, Path)) else robot_voice  # path, voice or text -> voice
+    uv = vc.load_piper(user_voice) if isinstance(user_voice, (str, Path)) else user_voice
     timeline = vc.Timeline(lambda: arm.t, rv, uv)
     a = Assistant(arm, finder, say=(lambda s: None) if quiet else print, speaker=timeline)
+    ear = listener(a, timeline) if listener else a
     writer = None
     if video:
         import cv2
 
         video.parent.mkdir(parents=True, exist_ok=True)
         writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"mp4v"), fps, (1280, 720))
-        card = view.title([("Robotonic - assistive arm demo", 1.4), ("Simulation of the SO-101 (digital twin)", 0.8), ("", 0.8),
+        card = view.title(title or [("Robotonic - assistive arm demo", 1.4), ("Simulation of the SO-101 (digital twin)", 0.8), ("", 0.8),
                            ("Ask for a drink by voice. The arm finds the cup,", 0.8), ("brings it to the mouth marker and puts it back.", 0.8),
                            ("Safety: stop word, slow zone near the face,", 0.8), (f"never closer than {KEEP_OUT_M * 100:.0f} cm to the mouth.", 0.8)])  # fmt: skip
         for _ in range(int(TITLE_S * fps)):
@@ -805,18 +815,21 @@ def run_demo(video: Path | None = None, cues=DEMO, max_s: float = 120.0, fps: in
         if cue_i < len(cues) and st == cues[cue_i].state and since >= cues[cue_i].after:
             cue = cues[cue_i]
             barge_in = parse(cue.text).kind == "stop"  # "stop" may cut the robot off; anything else waits its turn
+            waiting = getattr(ear, "busy", lambda: False)()  # Kimmy still thinking about the last sentence
             d_user = timeline._dur(cue.text, uv)
-            if barge_in or arm.t >= timeline.busy_until + GAP_S + d_user:
+            if barge_in or (not waiting and arm.t >= timeline.busy_until + GAP_S + d_user):
                 if not quiet:
                     print(f"{arm.t:6.2f} s  you: {cue.text}")
                 timeline.user(cue.text)
-                a.hear(cue.text)
+                ear.hear(cue.text)
                 cue_i += 1
+        if ear is not a:
+            ear.tick()
         a.tick()
         if writer is not None and k % every == 0:
             writer.write(view.frame(a))
         k += 1
-        if cue_i == len(cues) and a.state == "idle" and a.task is None:
+        if cue_i == len(cues) and a.state == "idle" and a.task is None and not getattr(ear, "busy", lambda: False)():
             for _ in range(int(1.5 * HZ)):  # a short pause at the end
                 a.tick()
                 if writer is not None and (k := k + 1) % every == 0:
@@ -857,11 +870,11 @@ def add_soundtrack(video: Path, lines: list[dict], length_s: float, robot_voice,
     wav.unlink()
 
 
-def _blind_finder(arm: TwinArm):
+def _blind_finder(arm: TwinArm, things=None):
     """No camera (tests): read the things' true positions."""
 
     def f():
-        return [Seen(t.colour, t.kind, arm.data.body(t.name).xpos[:2].copy(), (0, 0), 2 * t.radius) for t in sc.THINGS]
+        return [Seen(t.colour, t.kind, arm.data.body(t.name).xpos[:2].copy(), (0, 0), 2 * t.radius) for t in (things or sc.THINGS)]
 
     return f
 
@@ -926,7 +939,8 @@ def listen_voice(q: queue.Queue, model_dir: str, speaker=None) -> None:
 
 
 def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robot_id: str = "follower", open_pct: float | None = None,
-                    speak: str = "none", tts_voice: str | None = None) -> int:  # fmt: skip
+                    speak: str = "none", tts_voice: str | None = None, detector: bool = False, webcam: int | None = None,
+                    camera_json=None, wrist_json=None) -> int:  # fmt: skip
     from .voice import make_speaker
 
     speaker = make_speaker(speak, tts_voice)
@@ -936,11 +950,21 @@ def run_interactive(port: str | None, cup_mm: list[str], voice: str | None, robo
         from .assist_real import RealArm, fixed_finder
 
         arm = RealArm(port, robot_id, open_pct)
-        finder = fixed_finder(cup_mm)
+        if webcam is not None:  # the wrist camera and the object detector find the cup
+            from .vision import real_finder
+
+            finder = real_finder(arm, webcam, camera_json, wrist_json)
+        else:
+            finder = fixed_finder(cup_mm)
     else:
         arm = TwinArm()
         arm.place(solve_level(SO101IK(SerialChain.from_urdf()), HOME)[0], GRIP_OPEN)
-        finder = TwinView(arm).look
+        if detector:  # the real object detector on the twin's table camera, instead of the colour stand-in
+            from .vision import twin_finder
+
+            finder = twin_finder(arm)
+        else:
+            finder = TwinView(arm).look
     a = Assistant(arm, finder, speaker=speaker)
     speaker.say("Hello, I'm the Robotonic arm, a robot helper. What can I get you?")  # AI Act Art. 50: say it's a machine
     print('Ready. Type a request, e.g. "get my red cup". ENTER on an empty line = STOP. "continue" goes on. Ctrl+C quits.')
