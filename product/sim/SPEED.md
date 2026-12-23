@@ -1,0 +1,77 @@
+# How fast is the assistive arm, and where does the time go? (23 Dec 2026)
+
+Ricardo's worry: "I do not want it to take long." So first we measured all of it in the SO-101 twin
+(`python -m so101_sim assist --demo`), then made the slow parts faster. The stop word and the slow zone near
+the face are safety features and were not touched.
+
+## 1. Measured: the IK was never the slow part
+
+| Step | Before | After | Notes |
+|---|---|---|---|
+| One IK solve (level hand, roll 90 deg) | ~650-750 us | **~7 us** | closed form in one pass, 2 um worst error (`python -m retarget.fastik bench`) |
+| All IK in one fetch-and-return | 130 ms | 5 ms | 197 solves |
+| Plan one move (3 key poses + curve) | n/a | 3.3 ms | done once per move, not per tick |
+| Per 20 ms tick: look up the next pose | n/a | 2 us | |
+| **The motion itself, "get my red cup" -> drink at the mouth** | **16.8 s** | **12.2 s** | twin, cup 30 cm away |
+| Put back and go home | 16.3 s | 12.2 s | |
+
+Measured on a 4-core cloud CPU (x86). The Jetson Orin Nano Super has 6 Arm Cortex-A78AE cores at 1.7 GHz
+([NVIDIA](https://www.nvidia.com/en-gb/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit.md)).
+Guess, not measured: Python runs 2-4x slower there, so ~15-30 us per IK solve and ~10 ms per planned move.
+That is still far under one 20 ms tick, on the CPU, with no GPU and no C++.
+
+## 2. Where the 12.2 s goes now (twin, SO-101)
+
+| Phase | Before | After | What changed |
+|---|---|---|---|
+| To above the cup (jaws open on the way) | 3.7 s | 1.8 s | 20 cm/s, jaws open during the move |
+| Down, close the jaws (0.8 s) | 1.7 s | 1.5 s | |
+| Lift 7 cm | 0.9 s | 0.7 s | |
+| Carry, away from the face | 4.3 s | 2.5 s | 20 cm/s, sweeps round the via point without stopping |
+| **Inside the slow zone (2.5 cm/s within 14 cm of the mouth)** | **5.8 s** | **5.8 s** | **safety, unchanged** |
+
+Settings changed in `so101_sim/assist.py`: free speed 10 -> 20 cm/s (the Kinova JACO assistive arm's maximum is
+also 20 cm/s, [Kinova spec sheet](https://brussels.autonomia.org/pdf/docs/605/KINO-2018-TechSpecs-07-Jaco6DS-EN-Web.pdf)),
+acceleration 0.3 -> 0.5 m/s², one planned curve through the via point instead of stop-and-go.
+Twin checks still pass: fastest in the slow zone 2.6 cm/s, closest to the mouth 5.1 cm, cup leans at most 4.9 deg,
+stop word: still after 60 ms from 17 cm/s.
+
+Tried and dropped: closing the jaws in 0.5 s instead of 0.8 s (the cup sits ~1 mm closer to the mouth and trips
+the 5 cm keep-out stop), and a straight last approach to the mouth (the SO-101 can't reach it with a level hand).
+
+## 3. How the IK works (for the kinematics minor)
+
+Both the SO-101 and the redesigned arm are a turning base plus a planar 3-link arm plus a wrist roll. With the
+pitch and roll of the hand given (level fingers, jaws sideways), that has a closed-form answer:
+
+1. Pan = atan2 of the target seen from above, corrected for the arm's small sideways offset.
+2. Wrist point = tool point minus the last link. Pitch and roll are fixed, so that link is a fixed vector.
+   New: its offset from the roll axis is taken at the asked roll (the old code took it at roll 0 and polished
+   with 6-20 Jacobian steps, which was 99 % of the time).
+3. Shoulder and elbow = law of cosines on the triangle shoulder-elbow-wrist (elbow up or down).
+4. Wrist flex = asked pitch minus shoulder minus elbow. Roll = asked.
+
+It picks the answer inside the joint limits closest to the current pose, so it never flips elbow-up/down mid-move.
+Out of reach is reported, not guessed. Code: `product/teach/retarget/fastik.py`; tests `tests/test_fastik.py`.
+
+New arm dimensions: everything is read from a URDF. Export one from the CAD, or put the lengths in
+`planar_arm_urdf(base_height, upper_arm, forearm, wrist_to_tool, limits_deg)`. Its defaults are placeholders for
+the redesign (~0.5 m reach, v4 joint limits); the same tests pass on them.
+
+## 4. What else decides how long it feels (owned by other threads, numbers from them)
+
+| Step | Now | Recommendation |
+|---|---|---|
+| Stop word (Vosk, offline) | ~0.1-0.3 s, not measured | keep; at 20 cm/s the hand travels up to 6 cm before the stop starts, but only further than ~21 cm from the mouth (near the face: under 1 cm) |
+| Understand the request | rules: instant; local LLM ~4 s on a 4-core CPU (Kimmy thread) | clear commands ("get my cup") by rules, LLM only for chat or unclear words |
+| Find the cup | OmDet-Turbo ~0.6 s on CPU (vision thread) | start moving towards the table while the camera looks |
+| Say "Okay, getting your cup" | runs at the same time as the move | keep |
+
+## 5. What would make it faster still (safety decisions for Ricardo, not changed)
+
+- **The slow zone is now half the time.** Biggest lever: let the arm move away from the face at normal speed
+  (the zone would only limit approach speed). Saves ~5 s on every put-back. Needs his decision and the risk file.
+- The redesigned arm (longer reach) can come straight in to the mouth, so less distance inside the zone,
+  perhaps ~2 s saved. Check when the CAD numbers are final.
+- On the real arm, measure in January: servo bus time per tick, stop distance at 20 cm/s, a full cup of water
+  at 0.5 m/s² (the twin's cup is solid, so sloshing is not simulated).

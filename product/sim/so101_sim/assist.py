@@ -13,7 +13,7 @@ What it does, in one loop that runs 50 times a second:
               wait, put it back where it was on request.
   4. safety:  a separate check every tick, before any command goes to the motors:
               - stop word -> hold where it is now (measured in the twin: standstill time and distance)
-              - slow zone: within 14 cm of the mouth the hand moves at 2.5 cm/s (10 cm/s elsewhere)
+              - slow zone: within 14 cm of the mouth the hand moves at 2.5 cm/s (20 cm/s elsewhere)
               - keep-out: nothing of the arm closer than 5 cm to the mouth, nothing touching the head:
                 protective stop
               - joint speed cap and "out of reach" check on every step (no jumps)
@@ -34,6 +34,7 @@ import numpy as np
 
 from . import assist_scene as sc
 from .replay import SerialChain  # also puts product/teach on the import path
+from retarget.fastik import FastIK  # noqa: E402
 from retarget.kinematics import SO101IK  # noqa: E402
 
 HZ = 50.0
@@ -41,7 +42,7 @@ DT = 1.0 / HZ
 
 # ------------------------------------------------------------------ numbers you may want to change
 
-V_FREE = 0.10  # m/s, hand speed away from the face
+V_FREE = 0.20  # m/s, hand speed away from the face (Kinova JACO assistive arm: max 20 cm/s). Was 0.10 until 2026-12-23
 V_SLOW = 0.025  # m/s, hand speed inside the slow zone
 SLOW_ZONE_M = sc.SLOW_ZONE_M  # 0.14 m around the mouth
 KEEP_OUT_M = 0.05  # nothing of the arm closer than this to the mouth (safety-plan thread: stop 5-8 cm short)
@@ -50,7 +51,7 @@ SERVE_GAP_M = 0.06  # straw tip this far from the mouth when serving
 MAX_JOINT_SPEED = np.radians(90.0)  # rad/s, cap per joint
 MAX_IK_ERR_M = 0.003  # a step the arm cannot reach to within 3 mm is refused (protective stop)
 STOP_STILL_M_S = 0.005  # "standing still" = hand slower than 5 mm/s
-ACCEL = 0.3  # m/s^2: speed up and slow down gently, so a full cup does not swing
+ACCEL = 0.5  # m/s^2: speed up and slow down gently, so a full cup does not swing (was 0.3; check with water on the real arm)
 RAMP_M = 0.075  # outside the slow zone the speed limit rises from V_SLOW to V_FREE over this distance
 
 PITCH = 0.0  # fingers level: the cup stays upright
@@ -66,6 +67,7 @@ HOME = np.array([0.0, 0.27, 0.18])  # parked to the left, out of the table camer
 GRIP_OPEN, GRIP_CLOSED = 1.0, 0.0  # 1 open .. 0 closed (retarget convention)
 # The cup needs the jaw wide open (1.6 rad, more than the 1.2 used for blocks) or the jaw hits it on the way in.
 JAW_OPEN_RAD, JAW_CLOSED_RAD = 1.6, -0.17
+GRIP_CLOSE_S = 0.8  # closing the jaws on the cup (0.5 s tested: the cup sits ~1 mm closer to the mouth -> keep-out stop)
 
 
 # ------------------------------------------------------------------ 1. listen: words -> command
@@ -221,29 +223,56 @@ def serve_point() -> np.ndarray:
 def solve_level(ik: SO101IK, p: np.ndarray, q_prev: np.ndarray | None = None):
     """IK with the fingers exactly level (pitch 0) and the jaws closing sideways (roll 90 deg).
 
-    retarget's SO101IK.solve() polishes the last millimetres by moving 4 joints for position only, which lets
-    the fingers tip by up to 30 deg when the wrist is rolled 90 deg (the tool point sits off the roll axis).
-    A tipped hand spills the cup, so here the polish keeps the pitch: 4 joints, 4 targets (x, y, z, pitch).
+    Closed form in one pass (retarget.fastik.FastIK, ~7 us): the tool point's offset from the roll axis is taken
+    at the asked roll, so no Jacobian polishing is needed and the fingers stay exactly level (a tipped hand spills
+    the cup). Returns (q, position error m, pitch error rad); the error says when a point is out of reach.
     """
-    r = ik.solve(np.asarray(p, float), PITCH, ROLL, q_prev=q_prev, refine=0)
-    q = r.q.copy()
-    ch = ik.chain
-    for _ in range(20):
-        jac, tool = ch.jacobian(q)
-        e = np.append(np.asarray(p, float) - tool[:3, 3], PITCH - ik.pitch_of(q))
-        if np.abs(e).max() < 1e-5:
-            break
-        J = np.vstack([jac[:3, :4], np.append(0.0, -ik.s_plane)])
-        dq = np.linalg.solve(J.T @ J + 1e-6 * np.eye(4), J.T @ e)
-        q[:4] = ch.clip(np.concatenate([q[:4] + dq, q[4:]]))[:4]
-    tool = ch.fk(q)
-    return q, float(np.linalg.norm(np.asarray(p, float) - tool[:3, 3])), float(abs(ik.pitch_of(q) - PITCH))
+    fast = getattr(ik, "_fast", None)
+    if fast is None:
+        fast = ik._fast = FastIK(ik.chain)
+    p = np.asarray(p, float)
+    q = fast.solve(p[0], p[1], p[2], PITCH, ROLL, q_prev)
+    t = fast.fk(q)
+    err = float(np.sqrt((p[0] - t[0]) ** 2 + (p[1] - t[1]) ** 2 + (p[2] - t[2]) ** 2))
+    return np.array(q), err, float(abs(fast.pitch_of(q) - PITCH))
 
 
 def via(a: np.ndarray, b: np.ndarray, r: float = 0.30, z: float = 0.15) -> np.ndarray:
     """A point between a and b, seen from the base, at a radius and height the level hand can reach."""
     ang = (np.arctan2(a[1], a[0]) + np.arctan2(b[1], b[0])) / 2
     return np.array([r * np.cos(ang), r * np.sin(ang), z])
+
+
+class JointCurve:
+    """A joint-space path through key poses (2 or 3), sampled once and looked up by hand-path length.
+
+    Two keys: a straight line in joint space. Three: a quadratic curve that passes through the middle key, so the
+    hand sweeps round the via point instead of stopping at it (the stop-and-go at the via cost ~2 s per move).
+    """
+
+    def __init__(self, keys: list[np.ndarray], fast: FastIK, lower: np.ndarray, upper: np.ndarray, n: int = 200):
+        q0, qg = keys[0], keys[-1]
+        u = np.linspace(0.0, 1.0, n)[:, None]
+        if len(keys) == 3:
+            ctrl = 2 * keys[1] - 0.5 * (q0 + qg)  # the curve then passes through keys[1] at u = 0.5
+            self.qs = (1 - u) ** 2 * q0 + 2 * u * (1 - u) * ctrl + u**2 * qg
+            if (self.qs < lower - 1e-9).any() or (self.qs > upper + 1e-9).any():  # curve leaves the limits:
+                self.qs = np.vstack([np.linspace(q0, keys[1], n // 2), np.linspace(keys[1], qg, n - n // 2)])  # corner
+        else:
+            self.qs = (1 - u) * q0 + u * qg
+        pts = np.array([fast.fk(q) for q in self.qs])
+        seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+        # a pure wrist/pan turn moves the hand little: count joint motion too, so the curve is never "length 0"
+        seg = np.maximum(seg, 0.05 * np.abs(np.diff(self.qs, axis=0)).max(axis=1))
+        self.s = np.concatenate([[0.0], np.cumsum(seg)])
+        self.length = float(self.s[-1])
+
+    def at(self, s: float) -> np.ndarray:
+        s = min(max(s, 0.0), self.length)
+        i = int(np.searchsorted(self.s, s, side="right")) - 1
+        i = min(max(i, 0), len(self.s) - 2)
+        f = (s - self.s[i]) / max(self.s[i + 1] - self.s[i], 1e-12)
+        return self.qs[i] + f * (self.qs[i + 1] - self.qs[i])
 
 
 # ------------------------------------------------------------------ 4. safety: checked every tick
@@ -488,33 +517,48 @@ class Assistant:
             self.p_cmd = p if np.allclose(dq, full) else self.chain.fk(self.q_cmd)[:3, 3]
             yield
 
-    def move(self, goal: np.ndarray, state: str | None = None):
-        """Long moves: straight in joint space (the fingers stay level, so the cup stays upright), the hand never
-        faster than the safety limit. Straight lines in space would leave the reach of a 5-joint arm with level fingers."""
+    def move(self, goal: np.ndarray, state: str | None = None, through: np.ndarray | None = None,
+             grip: float | None = None, grip_s: float = 0.4):  # fmt: skip
+        """Long moves, planned once: a smooth curve in joint space, optionally passing through `through` without
+        stopping there. Every pose on it has the fingers level (pitch is linear in the joints and every key pose is
+        level), so the cup stays upright. Each tick the hand advances along the curve at the speed _speed() allows
+        (safety speed limit, ACCEL up and down), and no joint faster than MAX_JOINT_SPEED.
+        Straight lines in space would leave the reach of a 5-joint arm with level fingers."""
         if state:
             self.state = state
-        q_goal, err, _ = solve_level(self.ik, goal, self.q_cmd)
-        if err > MAX_IK_ERR_M:
-            self.safety.stop(self.arm.t, f"protective: out of reach at {np.round(np.asarray(goal) * 1000)} mm", self.arm.tool())
-            while True:
-                yield
-        p_goal = self.chain.fk(q_goal)[:3, 3]
+        keys = [self.q_cmd.copy()]
+        for p in ([through] if through is not None else []) + [goal]:
+            q_k, err, _ = solve_level(self.ik, p, keys[-1])
+            if err > MAX_IK_ERR_M:
+                self.safety.stop(self.arm.t, f"protective: out of reach at {np.round(np.asarray(p) * 1000)} mm", self.arm.tool())
+                while True:
+                    yield
+            keys.append(q_k)
+        curve = JointCurve(keys, self.ik._fast, self.chain.lower, self.chain.upper)
+        s_at = 0.0  # arc length done along the hand path, m
+        g0, k = self.g_cmd, 0
         while True:
-            d = q_goal - self.q_cmd
-            if np.abs(d).max() < 1e-4:
-                self.q_cmd = q_goal
-                self.p_cmd = self.chain.fk(self.q_cmd)[:3, 3]
+            if grip is not None:  # move the jaws at the same time, not before or after
+                k += 1
+                self.g_cmd = g0 + (grip - g0) * min(1.0, k / (grip_s * HZ))
+            remaining = curve.length - s_at
+            if remaining < 5e-4:
+                self.q_cmd = keys[-1].copy()
+                self.p_cmd = np.array(self.ik._fast.fk(self.q_cmd))
                 self.v_cmd = 0.0
+                if grip is not None:
+                    self.g_cmd = grip
                 return
-            frac = min(1.0, MAX_JOINT_SPEED * DT / np.abs(d).max())
-            q = self.q_cmd + d * frac
-            p = self.chain.fk(q)[:3, 3]
-            step = float(np.linalg.norm(p - self.p_cmd))
-            lim = self._speed(float(np.linalg.norm(p_goal - self.p_cmd))) * DT
-            if step > lim:  # too fast for the hand: take a smaller step
-                q = self.q_cmd + d * frac * lim / step
-                p = self.chain.fk(q)[:3, 3]
-            self.q_cmd, self.p_cmd = q, p
+            step = min(remaining, self._speed(remaining) * DT)
+            q = curve.at(s_at + step)
+            over = np.abs(q - self.q_cmd).max() / (MAX_JOINT_SPEED * DT)
+            if over > 1.0:  # a joint would go faster than its cap: take a shorter step this tick
+                step /= over
+                self.v_cmd = step / DT
+                q = curve.at(s_at + step)
+            s_at += step
+            self.q_cmd = q
+            self.p_cmd = np.array(self.ik._fast.fk(q))
             yield
 
     def _speed(self, remaining_m: float) -> float:
@@ -537,18 +581,16 @@ class Assistant:
     def fetch(self, target: Seen):
         c = target.xy
         grasp = tool_for_cup(c, GRIP_HEIGHT_M)
-        yield from self.grip(GRIP_OPEN, 0.4)
-        yield from self.move(grasp + [0, 0, LIFT_M], "to the cup")  # above it, then straight down: the cup enters the open jaws
+        yield from self.move(grasp + [0, 0, LIFT_M], "to the cup", grip=GRIP_OPEN)  # opens the jaws on the way  # above it, then straight down: the cup enters the open jaws
         approach = self.arm.approach() if hasattr(self.arm, "approach") else nullcontext()
         with approach:  # real arm: the wrist distance sensor slows rather than stops near the cup
             yield from self.line(grasp, "grasping")
-        yield from self.grip(GRIP_CLOSED)
+        yield from self.grip(GRIP_CLOSED, GRIP_CLOSE_S)
         self.held, self.held_from = target.name, c.copy()
         self.speaker.say("Got it.")
         yield from self.line(grasp + [0, 0, LIFT_M], "lifting")
         serve = serve_point()
-        yield from self.move(via(grasp, serve), "carrying")
-        yield from self.move(serve, "carrying")
+        yield from self.move(serve, "carrying", through=via(grasp, serve))
         self.state = "serving"
         self.reply("Here is your drink. Say thanks when you are done.")
         while True:  # hold until "thanks" / "put it back"
@@ -557,8 +599,7 @@ class Assistant:
     def put_back(self):
         c = self.held_from
         grasp = tool_for_cup(c, GRIP_HEIGHT_M + 0.002)
-        yield from self.move(via(self.p_cmd, grasp), "returning")
-        yield from self.move(grasp + [0, 0, LIFT_M], "returning")
+        yield from self.move(grasp + [0, 0, LIFT_M], "returning", through=via(self.p_cmd, grasp))
         yield from self.line(grasp, "putting down")
         yield from self.grip(GRIP_OPEN)
         self.held = None
