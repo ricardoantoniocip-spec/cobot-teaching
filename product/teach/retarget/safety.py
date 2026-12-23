@@ -27,7 +27,8 @@ margin, and writes product/teach/so101_safety.json.
 
 Settings (product/teach/so101_safety.json, all optional):
   {"torque_limit_pct": {"shoulder_lift": 70, ...}, "load_stop_pct": 60, "slow_deg_s": 15,
-   "tof_port": "COM5", "stop_below_mm": 60, "slow_below_mm": 150}
+   "tof_port": "COM5", "stop_below_mm": 60, "slow_below_mm": 150,
+   "button_only": false}   # true while the ESP32 has only the stop button (no distance sensor yet)
 """
 
 from __future__ import annotations
@@ -59,6 +60,7 @@ class SafetyConfig:
     slow_below_mm: float = 150.0
     max_sensor_age_s: float = 0.5
     contact_s: float = 0.2  # contact = load above load_stop_pct AND the joint not moving, for this long
+    button_only: bool = False  # ESP32 has only the stop button (no distance sensor yet): its heartbeat is enough
 
     @classmethod
     def load(cls, path: Path | None = None) -> "SafetyConfig":
@@ -107,10 +109,15 @@ class ToFSource:
 
     def state(self) -> str:
         r, c = self.reader, self.cfg
-        s = r.state(c.max_sensor_age_s, stop_below_mm=c.stop_below_mm, slow_below_mm=c.slow_below_mm)
+        s = r.state(c.max_sensor_age_s, button_only=c.button_only, stop_below_mm=c.stop_below_mm, slow_below_mm=c.slow_below_mm)
         if s == "stop" and self.approach and not r.stopped and r.age_s() is not None and r.age_s() <= c.max_sensor_age_s:
             return "slow"
         return s
+
+    def clear(self) -> bool:
+        """Forget the STOP button / NEAR line (Guard.reset calls this on a person's say-so)."""
+        clear = getattr(self.reader, "clear_stop", None)
+        return clear() if clear else False
 
     def __str__(self) -> str:
         r = self.reader
@@ -118,6 +125,8 @@ class ToFSource:
             return "distance sensor: STOP button or NEAR line"
         age = r.age_s()
         if age is None or age > self.cfg.max_sensor_age_s:
+            if self.cfg.button_only:
+                return "stop button box: no heartbeat (unplugged?)"
             return "distance sensor: no new frame (unplugged?)"
         return f"distance sensor: nearest {r.latest.nearest_mm()} mm"
 
@@ -154,6 +163,12 @@ class Guard:
 
     def reset(self) -> bool:
         """Clear the latched stop. Refused (False) while any source still says stop."""
+        for s in self.sources:  # the ESP32's STOP button latch is cleared here too, once the button is released
+            if isinstance(s, ToFSource):  # (a StopLatch is cleared by its owner, e.g. "continue" after the stop word)
+                try:
+                    s.clear()
+                except Exception:  # noqa: BLE001 - the check below decides
+                    pass
         saved, self.tripped = self.tripped, None
         st, why = self.check()
         if st == "stop":
@@ -312,7 +327,13 @@ def guard_robot(robot, cfg: SafetyConfig | None = None, extra_sources=(), say=pr
         from . import tof
 
         reader = tof.ToFReader(cfg.tof_port)
-        if reader.wait_frame(5.0) is None:
+        if cfg.button_only:
+            t0 = time.monotonic()
+            while reader.alive_at is None and time.monotonic() - t0 < 5.0:
+                time.sleep(0.05)
+            say(f"stop button box on {cfg.tof_port}: " + ("heartbeat ok (button only, no distance check)" if reader.alive_at
+                else "no heartbeat yet. The arm stays stopped until it sends."))
+        elif reader.wait_frame(5.0) is None:
             say(f"distance sensor on {cfg.tof_port}: no frames yet. The arm stays stopped until it sends.")
         sources.append(ToFSource(reader, cfg))
     return GuardedRobot(robot, Guard(sources), cfg, say=say)

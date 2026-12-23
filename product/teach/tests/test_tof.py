@@ -45,6 +45,11 @@ def block_box(base_to_cam, centre, half, h):
     return (*uv.min(axis=0), *uv.max(axis=0))
 
 
+def test_parse_alive():
+    assert tof.parse_line("ALIVE 1234") == ("alive", 1234)
+    assert tof.parse_line("ALIVE x") is None
+
+
 def test_parse_lines():
     vals = ["-1"] + ["200"] * 63
     kind, fr = tof.parse_line("TOF 1234 " + " ".join(vals))

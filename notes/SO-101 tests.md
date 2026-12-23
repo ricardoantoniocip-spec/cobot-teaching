@@ -7,7 +7,10 @@ Up: [[Robotonic]] · Product: [[Assistive arm]] · Arm: [[Hardware]]
 
 Rule (Ricardo, 2026-11-29): test everything on the current SO-101 **before** redesigning the arm. Every failure becomes a line in the redesign spec.
 
-## Proposed tests (plan not written yet)
+## First week on the real arm
+Step-by-step plan with pass/fail and shopping list: [[hardware/so101/first-week-real-tests|First week of real arm tests]] (23 Dec 2026).
+
+## Proposed tests
 - [ ] **Fetch by name**: "get the cup", detector finds it, arm picks and brings it.
 - [ ] **Drink**: bring a cup with a straw to a "mouth" marker. Never a real face.
 - [ ] **Teach by showing**: a carer shows a task a few times; ACT first, then SmolVLA.
