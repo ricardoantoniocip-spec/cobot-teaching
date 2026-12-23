@@ -2,13 +2,13 @@
 
 4 emails, all in English, from ricardo.cipriano@robotonic.eu. **None has been sent.** They go out only after Ricardo has seen them and says yes. This is separate from the 12 emails approved for 11 January.
 
-Proposed dates: Funchal as soon as it's approved, because he leaves Madeira on 7 January. The other three on 11 January.
+Proposed date: all four on 11 January, with the 12 other emails. Calls only: Ricardo leaves Madeira on 29 December.
 
 The goal comes from research/2026-12-23-first-market-comparison.md: care homes go first if at least 2 of 4 can name 3 or more residents who can ask for a drink but can't lift it, and would host a trial.
 
 ## 1. Santa Casa da Misericórdia do Funchal
 
-Funchal, Madeira, PT. Opened a new care complex in July 2026 with a care home for up to 85 residents, 15 of those places for people discharged from hospital. Ricardo can visit before 7 January. [Source](https://www.dnoticias.pt/2026/7/28/500676-utentes-do-lar-da-misericordia-do-funchal-vao-pagar-mensalidades-de-5000-euros/)
+Funchal, Madeira, PT. Opened a new care complex in July 2026 with a care home for up to 85 residents, 15 of those places for people discharged from hospital. He is Portuguese and on the island for Christmas, so there's a personal link. [Source](https://www.dnoticias.pt/2026/7/28/500676-utentes-do-lar-da-misericordia-do-funchal-vao-pagar-mensalidades-de-5000-euros/)
 
 **To:** santacasafunchal1508@gmail.com ([where found](https://files.diariodarepublica.pt/cp_hora/2026/01/014/419948425.pdf))  
 **Subject:** Request for a conversation: helping residents who can't lift a cup
@@ -21,7 +21,7 @@ I'd also like it to be good company. Residents could chat with it in their own l
 
 It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
-I'm Portuguese and South African, and I'm in Madeira until 7 January. I read about your new Santa Clara complex.
+I'm Portuguese and South African, and I've been spending Christmas in Madeira. I read about your new Santa Clara complex, and I'd like the arm to be useful in Portugal too.
 
 I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
@@ -29,7 +29,7 @@ I'd like to ask four things:
 3. What would worry you about a robot doing this, for example choking or residents with dementia?
 4. Would your residents enjoy talking with it, or would that feel wrong to them or their families?
 
-Could I come by for 20 minutes before 7 January to speak with a team leader, an occupational therapist or a carer? If that's too soon, a video call later in January or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
+Could I speak for 20 minutes with a team leader, an occupational therapist or a carer in January? A video call or a reply by email is fine. I won't record anyone, and I don't need any personal details about residents.
 
 Best regards,  
 Ricardo Cipriano  
