@@ -4,19 +4,19 @@
 
 ## Short answer
 - Why no cheap arm exists: the insurer pays, not the user, so makers have no reason to cut price; only about 150 arm devices a year are supplied in NL, so fixed costs (medical approval, fitting on the wheelchair, training, 6 years of service) sit on very few units; and a 0.9 m arm lifting 1.8 kg needs costly geared motors. Hobby arms (USD 200-2,000) are too weak, so there is a price gap with nothing between USD 2,000 and 35,000.
-- The full system costs about EUR 55,000 in Europe once fitting and service are added (Switzerland CHF 50,000; ORTHOPUS: "nearly 55,000 Euros").
+- Arms are quoted at about USD 35,000 to EUR 55,000 (ORTHOPUS: the most popular arm costs "nearly 55,000 Euros"; Switzerland about CHF 50,000 before customisation, maintenance, repair and insurance).
 - In Europe only 4 makers sell real robot arms: Kinova JACO (Canada, EU office in Germany), Assistive Innovations iARM (NL), ACCREA BATEO (Poland, sold by EXXOMOVE in Germany) and, for eating only, Obi (US), Bestic (Sweden) and iEAT (NL). None of the arm makers publishes a price.
 - Cheap attempts so far are research or pre-launch: SIARA (Canadian university, springs + smart servos, the same idea as our arm), Sielo Arlo (Canada, home beta end 2026), VoiceGuard (SO-101 paper). ORTHOPUS (France) built its first prototype on a cheap Niryo arm and found it too weak and unsafe, so it sells motorised arm supports instead.
-- In the Netherlands the basic health insurance pays the whole arm. The user pays only the yearly deductible. The insurer must give "the simplest device that meets the needs", so a much cheaper arm is an argument for the insurer, not for the user.
+- In the Netherlands arms fall under basic health insurance. The user pays the yearly deductible, and more with a supplier that has no contract. The insurer must give "the simplest device that meets the needs", so a much cheaper arm is an argument for the insurer, not for the user.
 - To get paid in NL we must sell through a supplier that insurers have contracted (Assistive Innovations, Focal Meditech, Sarkow). One of them (Assistive Innovations) makes the rival iARM.
-- In Portugal the state system SAPA pays 100%, but the money runs out every year. In 2024 the budget was EUR 28.2M for all assistive products and 30% of people waited a year or more. A EUR 2,500 arm fits SAPA far better than a EUR 30,000 one.
+- In Portugal the state system SAPA pays in full when no other insurer does, but money runs short. Social Security's share was EUR 28.2M in 2024, and 30% of people surveyed waited a year or more for it. A EUR 2,500 arm fits SAPA far better than a EUR 30,000 one.
 - The real buyer pool is small: about 490 people in NL and 290 in Portugal under the strict French rule (power wheelchair, no grip, under 60), plus people with ALS. Realistic year-3 sales in PT + NL: about 20-45 arms a year, EUR 50-110k revenue. The assistive arm needs the EU, or a wider group (older people, care homes), to become a business.
 - The best selling point after price is speed. In Germany an arm took 197 days on average to arrive and 11 of the 85 ALS patients surveyed (13%) died first.
 
 ## Rivals across Europe
 | Product | Maker, country | What it does | Price | Source |
 | --- | --- | --- | --- | --- |
-| JACO | Kinova, Canada (Kinova Europe GmbH) | 6-axis arm on power wheelchair, joystick | about USD 35,000; about EUR 55,000 with fitting and service | https://www.thebotscout.com/service-robots/feeding-robot-arms/ , https://rehab.jmir.org/2025/1/e65759 |
+| JACO | Kinova, Canada (Kinova Europe GmbH) | 6-axis arm on power wheelchair, joystick | about USD 35,000 to 55,000, before service | https://www.thebotscout.com/service-robots/feeding-robot-arms/ , https://rehab.jmir.org/2025/1/e65759 |
 | iARM | Assistive Innovations, NL | arm on wheelchair, 1.5 kg, joystick or app, 10 stored moves | quote only; JACO and iARM "about USD 35,000" (SIARA paper) | https://www.eastin.eu/en/searches/products/detail/database-rehadat/id-tec_112571.0 , https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html |
 | BATEO | ACCREA, Poland; sold by EXXOMOVE, Germany | arm robot, phone app control (new 2026), aimed at Duchenne | quote only | https://www.ot-world.com/en/programme/exhibitor-highlights/greater-independence-in-daily-life-exxomove-introduces-new-features-for-bateo-and-carbonhand |
 | Supporter / Partner | ORTHOPUS, France | motorised arm support (lifts the user's own arm), not a robot arm | quote only | https://www.rehacare.com/en/media-news/emag/business/assistive-robotics-wearables-rehacare |
@@ -25,11 +25,11 @@
 | iEAT | Assistive Innovations, NL | eating robot | quote only | https://www.eastin.eu/pt-pt/searches/products/list?iso=241830 |
 | Arlo | Sielo Robotics, Canada | arm, space mouse now, AI routines planned | not public; CA$1M seed Jul 2026, home beta end 2026 | https://dealroom.co/news/140215-sielo-robotics-raises-ca-1m-for-arlo-assistive-robotic-arm/ |
 
-Kinova sold its first 150 JACO arms in about 3 years (2010-2013). https://spectrum.ieee.org/startup-spotlight-kinova . Kinova's 2026 launch (KIMA) is a surgical arm, not assistive. https://www.therobotreport.com/kinova-launches-kima-medical-robotic-arm/
+Kinova had sold "over 150" JACO arms by early 2013, after launching in 2010. https://spectrum.ieee.org/startup-spotlight-kinova . Kinova's 2026 launch (KIMA) is a surgical arm, not assistive. https://www.therobotreport.com/kinova-launches-kima-medical-robotic-arm/
 
 ## Why there is no cheap arm
-1. The payer sets the price. NL, France and Germany insurers pay 100% and list devices by brand, so a maker gains little by being cheap. (Interpolis, HAS sources below.)
-2. Tiny volume. About 150 arm devices a year in all of NL; Kinova needed 3 years for its first 150. Medical approval, quality system and liability cost the same at 50 units as at 5,000.
+1. The payer sets the price. In NL arms fall under basic insurance and France lists JACO by brand. Our reading: a maker gains little by being cheap. (Interpolis, HAS sources below.)
+2. Tiny volume. About 150 arm devices a year in all of NL; Kinova had sold just over 150 three years after launch. Medical approval, quality system and liability cost the same at 50 units as at 5,000.
 3. The service is the product. Try-out in a rehab centre, 7-day home trial, certified fitters mount it on the wheelchair, training, 6-year use, spare parts. Swiss stakeholders named warranty and spare parts as critical barriers. https://rehab.jmir.org/2025/1/e65759
 4. Motors. A 0.9 m reach with 1.8 kg needs 3.6-12 Nm per joint, so geared DC motors; SIARA cut joint torque from 7.0 to 1.5 Nm with springs so cheap smart servos work. 81-90% of daily objects weigh under 300 g. (SIARA paper above.)
 5. Cheap arms that exist are too weak or unsafe: hobby arms USD 200-2,000 lack reach and payload; ORTHOPUS rejected a Niryo arm for "power, size and safety". https://orthopus.com/focus-on-assistive-robotic-arms/
@@ -40,14 +40,14 @@ What changed now: strong smart servos for EUR 20-100, springs, cheap cameras, an
 ## Who pays: Netherlands
 - Basic insurance (Zvw) pays robot arms and arm supports for people living at home. Not for people living in a Wlz care home. Work use goes through UWV. Source: https://www.hulpmiddelenwijzer.nl/proces/arm-en-handondersteuning
 - Steps: occupational therapist advises, home try-out with the supplier, supplier sends the request with the doctor's referral to the insurer, delivery and fitting, review after 3 months and then yearly. Same source.
-- Interpolis (2027 rules): 100% paid in basic cover; referral from a medical specialist; OT report; contracted supplier asks approval; minimum use period 6 years. https://www.interpolis.nl/service/zorg/vergoedingen/armondersteuning-eetapparaat-robotmanipulator
+- Interpolis (2027 rules): falls under basic insurance ("100%" is stated only for its ZorgActief policy); deductible applies; referral from a medical specialist; OT report; contracted supplier asks approval; minimum use period 6 years. https://www.interpolis.nl/service/zorg/vergoedingen/armondersteuning-eetapparaat-robotmanipulator
 - ALS patients: referral from rehab doctor or specialist plus a list of needs by the OT. https://als-centrum.nl/kennisbank/armondersteuning/
-- Volume: about 150 provisions a year, over EUR 2M a year, 14 products from 3 suppliers (2020). Delivery takes 2-5 months after the choice. Known problems: people and carers don't know the devices exist, short try-outs, no training or follow-up. https://content.iospress.com/articles/technology-and-disability/tad210335
+- Volume: about 150 provisions a year (arm supports and robot arms together, estimated from unpublished supplier and insurer data), over EUR 2M a year, 14 products from 3 suppliers (2020). Delivery takes 2-5 months after the choice. Known problems: people and carers don't know the devices exist, short try-outs, no training or follow-up. https://content.iospress.com/articles/technology-and-disability/tad210335
 - Assistive Innovations (iARM maker) says robot arms are usually paid by basic insurance and it works with almost all insurers. https://www.assistive-innovations.com/informatie-over-vergoedingen
 
 ## Who pays: Portugal
-- SAPA pays 100% when no other insurer pays; otherwise it pays the difference. Prescription valid 6 months, decision within 60 days. https://tecnimoove.com/guia-sapa-2026-comparticipacao-produtos-apoio/
-- 2024: budget EUR 20.9M plus EUR 16M top-up, EUR 28.2M total, to clear 6,369 waiting requests. 2023: 22,818 people helped. 30% of people waiting on Social Security waited a year or more; 34% never applied because they did not know where to go. Provedor de Justiça report, Dec 2024: https://www.provedor-jus.pt/documentos/Relatorio_SAPA.pdf
+- SAPA pays 100% when no other insurer pays (supplier guide); otherwise it pays the difference. Prescription valid 6 months, decision within 60 days. https://tecnimoove.com/guia-sapa-2026-comparticipacao-produtos-apoio/
+- 2024: EUR 20.9M for all entities, of which EUR 5.2M Social Security (ISS), plus EUR 7M and EUR 16M top-ups. The report's EUR 28.2M total matches ISS alone (5.2 + 7 + 16; our arithmetic). It was meant to clear 6,369 waiting requests. 2023: 22,818 people helped. 30% of people surveyed by Associação Salvador (90 people) waited a year or more for Social Security money; 34% never applied because they did not know where to go. Provedor de Justiça report, Dec 2024: https://www.provedor-jus.pt/documentos/Relatorio_SAPA.pdf
 - Dec 2026: extra EUR 10.08M (Social Security EUR 8.72M, IEFP EUR 1.2M, Education EUR 0.16M) only for waiting 2026 requests; hospital prescriptions get none of it. https://contaspoupanca.pt/apoios-do-estado/2026-12-14-cadeiras-de-rodas-e-camas-articuladas-estado-reforca-o-apoio-em-10-milhoes.-saiba-como-pedir-antes-de-comprar-9d5eab46
 - Robot arms have their own ISO 9999 code, 24 18 30 "manipuladores robóticos" (JACO, iARM, iEAT, BATEO, Orthopus listed in EU databases). https://www.eastin.eu/pt-pt/searches/products/list?iso=241830 . Not checked: whether SAPA's product list accepts this code. Ask an OT at CMRA Alcoitão or APELA.
 
@@ -73,7 +73,7 @@ Strict pool = French HAS rule (1,850 people in about 68.6M, about 27 per million
 | Market | Strict pool | Plus ALS living | Today's supply |
 | --- | --- | --- | --- |
 | Portugal (10.7M) | about 290 | about 1,200 (https://www.sppneumologia.pt/uploads/subcanais_conteudos_ficheiros/ci_dia-mundial-da-ela-2025.pdf) | no robot arm found in SAPA |
-| Netherlands (18.0M) | about 490 | about 1,500, 500 new a year (https://www.als-mnd.org/countries/netherlands) | about 150 arm devices a year, most are arm supports |
+| Netherlands (18.0M) | about 490 | about 1,500, 500 new a year (https://www.als-mnd.org/countries/netherlands) | about 150 arm devices a year, arm supports included |
 | France (68.6M) | 1,850 (HAS) | not checked | JACO reimbursed since 2024 |
 | EU27 (450M) | about 12,000 | not checked | |
 
@@ -92,7 +92,7 @@ Same platform: cheap arm on a table or bed clamp, find by name, teach by showing
 | Use | Size | Who pays | Fit | Ease |
 | --- | --- | --- | --- | --- |
 | Research and teaching kit (universities, OT schools, rehab labs) | Hello Robot sold out first 200-300 Stretch 4 at $30,000 https://techcrunch.com/2026/06/04/is-silicon-valley-ready-to-put-robots-in-peoples-homes-hello-robot-is/ | lab budgets | high | easy, no MDR |
-| "Second hand" for stroke survivors with one useless arm | EU 9.53M stroke survivors (2017) https://pubmed.ncbi.nlm.nih.gov/32646325/ ; 13% severe arm weakness early https://pmc.ncbi.nlm.nih.gov/articles/PMC10878009/ ; ~55% of those never grasp a small object at 6 months https://pmc.ncbi.nlm.nih.gov/articles/PMC4975498 ; so ~680,000 (rough own estimate) | families; insurer unclear | high | medium |
+| "Second hand" for stroke survivors with one useless arm | EU 9.53M stroke survivors (2017) https://pubmed.ncbi.nlm.nih.gov/32646325/ ; 13% severe arm weakness early https://pmc.ncbi.nlm.nih.gov/articles/PMC10878009/ ; in a different group (no finger extension at first) 55 of 100 had ARAT under 10 at 6 months https://pmc.ncbi.nlm.nih.gov/articles/PMC4975498 ; so perhaps several hundred thousand; a guess, because the groups differ | families; insurer unclear | high | medium |
 | Drink and fetch in care homes | NL 127,000 in care institutions 2024 https://nltimes.nl/2026/09/03/seniors-receiving-care-home-20-percent-nursing-homes-fewer-residents ; dehydration 0.8-38.5% of residents https://www.crd.york.ac.uk/PROSPEROFILES/241252_PROTOCOL_20210306.pdf | care organisation | high | medium |
 | Older people at home | NL 78,000 long-term care at home 2024 (34,000 in 2018), same RIVM source | families, Wmo | medium | medium |
 | Home rehab | upper-limb rehab robots ~$200M/yr (GMI, earlier research) | insurers, clinics | medium | hard (IIa) |
