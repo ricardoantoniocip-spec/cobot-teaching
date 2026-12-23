@@ -591,7 +591,8 @@ def run_demo(video=None, brain=None, cues=DEMO, quiet: bool = False, robot_voice
 
 
 def run_live(port, cup_mm, listen: str, brain, lang: str = "en", speak: str = "none", tts_voice=None, robot_id="follower",
-             open_pct=None, stop_model=None, whisper_model: str = "small") -> int:  # fmt: skip
+             open_pct=None, stop_model=None, whisper_model: str = "small", webcam: int | None = None, camera_json=None,
+             wrist_json=None, detector: bool = False) -> int:  # fmt: skip
     """Talk to Kimmy. listen: "keyboard", or "whisper" (microphone). Twin unless port is given."""
     from . import ears
     from .voice import make_speaker
@@ -606,11 +607,21 @@ def run_live(port, cup_mm, listen: str, brain, lang: str = "en", speak: str = "n
         from .assist_real import RealArm, fixed_finder
 
         arm = RealArm(port, robot_id, open_pct)
-        finder = fixed_finder(cup_mm)
+        if webcam is not None:  # the wrist camera and the object detector find the glass (so101_sim.vision)
+            from .vision import real_finder
+
+            finder = real_finder(arm, webcam, camera_json, wrist_json)
+        else:
+            finder = fixed_finder(cup_mm)
     else:
         arm = A.TwinArm(kimmy_things())
         arm.place(A.solve_level(A.SO101IK(A.SerialChain.from_urdf()), A.HOME)[0], A.GRIP_OPEN)
-        finder = A.TwinView(arm).look
+        if detector:
+            from .vision import twin_finder
+
+            finder = twin_finder(arm)
+        else:
+            finder = A.TwinView(arm).look
     a = A.Assistant(arm, finder, speaker=speaker)
     k = Kimmy(a, brain, lang)
     k.greet()
