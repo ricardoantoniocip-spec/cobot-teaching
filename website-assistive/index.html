@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robotonic: affordable assistive robotics</title>
-<meta name="claude:search" content="One-page company website for Robotonic, a startup building an affordable assistive robotic arm. Clean minimalist product-page style with large centered headlines, full-width light and dark sections, a simulation demo video, how it works, safety tiles, development timeline, the arm design, a section for therapists and researchers, and contact.">
-<meta name="description" content="Robotonic is developing a low-cost, easy-to-use robotic arm to help people who cannot independently use their arms. Early-stage prototype.">
+<meta name="claude:search" content="One-page company website for Robotonic, a startup building an affordable assistive robotic arm. Clean minimalist product-page style with large centered headlines, full-width light and dark sections, who it is for, the Kimmy voice assistant, a simulation demo video, how it works, safety tiles, development timeline, the arm design, a section for therapists and researchers, and contact.">
+<meta name="description" content="Robotonic is developing a low-cost robotic arm you can talk to, for people with ALS or spinal cord injury, stroke survivors and older people. Early-stage prototype.">
 <link rel="canonical" href="https://robotonic.eu/">
 <meta property="og:url" content="https://robotonic.eu/">
 <meta property="og:image" content="https://robotonic.eu/media/demo-poster.jpg">
@@ -173,6 +173,22 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 .render img { display: block; width: 100%; height: auto; }
 .render figcaption { background: #fafafa; color: #6e6e73; font-size: 14px; padding: 0 0 18px; }
 
+/* who + kimmy */
+.who { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; text-align: left; }
+.who div { background: #fff; border-radius: 22px; padding: 28px 24px 30px; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.who div:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,.1); }
+.who svg { width: 40px; height: 40px; stroke: var(--teal); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.who b { display: block; margin-top: 14px; font-size: 20px; letter-spacing: -.02em; }
+.who span { display: block; margin-top: 6px; color: var(--muted); }
+@media (max-width: 900px) { .who { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .who { grid-template-columns: 1fr; } }
+.kimmy h2 { background: linear-gradient(90deg, #0b8a84, #2bc2b8 50%, #1d1d1f); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+.kfeat { margin: clamp(40px, 6vw, 64px) auto 0; max-width: 980px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; text-align: left; }
+.kfeat div { border-top: 2px solid var(--teal); padding-top: 16px; }
+.kfeat b { display: block; font-size: 24px; letter-spacing: -.02em; }
+.kfeat span { display: block; margin-top: 6px; color: var(--muted); }
+@media (max-width: 760px) { .kfeat { grid-template-columns: 1fr; gap: 24px; } }
+
 /* reveal */
 .rv { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
 .rv.in { opacity: 1; transform: none; }
@@ -189,11 +205,11 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       Robotonic
     </a>
     <nav aria-label="Sections">
+      <a href="#who">Who it's for</a>
+      <a href="#kimmy">Kimmy</a>
       <a href="#demo">Demo</a>
-      <a href="#how">How it works</a>
       <a href="#safety">Safety</a>
       <a href="#design">Design</a>
-      <a href="#stage">Progress</a>
       <a href="#pros">For professionals</a>
       <a class="pill" href="#contact">Contact</a>
     </nav>
@@ -206,7 +222,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     <div class="wrap">
       <p class="kick rv">Robotonic</p>
       <h1 data-words>A helping arm.<br><span class="dim">When yours can't.</span></h1>
-      <p class="sub rv">An affordable robotic arm that fetches a drink, brings it close and puts it back. Just ask.</p>
+      <p class="sub rv">An affordable robotic arm you can talk to. Say "Hey Kimmy, get me the glass", and it brings it close.</p>
       <div class="links rv">
         <a class="link" href="#demo">Watch the demo</a>
         <a class="link" href="#contact">Get in touch</a>
@@ -280,14 +296,42 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   <section class="center" id="mission">
     <div class="wrap">
       <h2 class="big fill" data-fill>Independence shouldn't<br>depend on budget.</h2>
-      <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life at home.</p>
+      <p class="lede rv">Robotic arms that help people eat, drink and reach exist today. But they are <b>out of reach for most families.</b> Robotonic is building one that is <b>low-cost, easy to use</b> and made for everyday life. Our aim: <b>a price below €5,000.</b></p>
+    </div>
+  </section>
+
+  <section class="grey center" id="who">
+    <div class="wrap">
+      <h2 class="big rv">A second hand<br>for everyday life.</h2>
+      <p class="lede rv">For anyone who can't easily reach, lift or hold things on their own.</p>
+      <div class="who">
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="9" r="5"/><path d="M12 36V24a8 8 0 0 1 16 0v12"/><circle cx="29" cy="31" r="6"/></svg><b>ALS and spinal cord injury</b><span>When arms and hands no longer do what you ask.</span></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6c-6 0-10 4-10 10 0 4 2 6 4 8v6h12v-6c2-2 4-4 4-8 0-6-4-10-10-10z"/><path d="M15 34h10"/></svg><b>Stroke survivors</b><span>When one side is weaker and simple tasks take two hands.</span></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 18L20 6l14 12"/><path d="M10 16v18h20V16"/><path d="M17 34v-8h6v8"/></svg><b>Older people at home</b><span>Help with small things, and someone to talk to.</span></div>
+        <div><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="10" width="28" height="24" rx="2"/><path d="M6 18h28M14 10V6M26 10V6M20 22v8M16 26h8"/></svg><b>Care homes</b><span>An extra pair of hands between visits from staff.</span></div>
+      </div>
+      <p class="small-note">Sits on a table, with a wheelchair mount in design.</p>
+    </div>
+  </section>
+
+  <section class="center kimmy" id="kimmy">
+    <div class="wrap">
+      <p class="kick rv">Meet Kimmy</p>
+      <h2 class="big rv">"Hey Kimmy,<br>can you get me the glass?"</h2>
+      <p class="lede rv">Kimmy is the voice of the arm. Kimmy listens, answers out loud and does the task. <b>No buttons, no app, no typing.</b></p>
+      <div class="kfeat">
+        <div class="rv"><b>Talks back.</b><span>Kimmy confirms what it's about to do and tells you when it's done.</span></div>
+        <div class="rv"><b>Speaks your language.</b><span>English, Dutch and Portuguese to start, with more to come.</span></div>
+        <div class="rv"><b>Good company.</b><span>Happy to chat, not only to fetch. Because a quiet day is long.</span></div>
+      </div>
+      <p class="small-note">Kimmy runs in our simulator today. Everyday commands are designed to work on the arm itself, without the internet.</p>
     </div>
   </section>
 
   <section class="dark center" id="demo">
     <div class="wrap">
       <h2 class="big rv">Just ask.</h2>
-      <p class="lede rv">Say <b>"Get my cup."</b> The arm finds the right one, brings it close and puts it back when you're done.</p>
+      <p class="lede rv">Say <b>"Get my cup."</b> The arm finds the right one, brings it close and puts it back when you're done. This early demo shows the arm before Kimmy had a voice.</p>
       <div class="video rv">
         <video controls playsinline preload="none" poster="media/demo-poster.jpg" aria-label="Simulation of the Robotonic assistive arm fetching a red cup by voice command">
           <source src="media/assistive-arm-demo-simulation.mp4" type="video/mp4">
@@ -307,7 +351,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     <div class="wrap">
       <h2 class="big rv">Three steps.<br>You stay in control.</h2>
       <div class="steps">
-        <div class="step rv"><em>1</em><h3>You ask.</h3><p>Simple spoken commands like "get my cup" or "the red one". More ways to give commands are planned.</p></div>
+        <div class="step rv"><em>1</em><h3>You ask.</h3><p>"Hey Kimmy, get me the glass." Plain speech in your own language. Other inputs like a head switch are planned.</p></div>
         <div class="step rv"><em>2</em><h3>It finds it.</h3><p>A small camera spots the object by name and checks with you before the first pick.</p></div>
         <div class="step rv"><em>3</em><h3>It brings it close.</h3><p>The arm holds the cup just in front of you. You take the last bit of the way yourself.</p></div>
       </div>
@@ -349,7 +393,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14l8-8 8 8v16"/><path d="M14 30v-8h8v8"/></svg><b>Mostly 3D printed.</b><span>Printed structure and our own printed gearbox at the shoulder keep the cost down.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the base runs vision and voice offline. Nothing goes to the cloud.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="11" width="20" height="14" rx="3"/><path d="M25 16l6-3v10l-6-3"/><circle cx="15" cy="18" r="3"/></svg><b>Eyes at the wrist.</b><span>A camera above the gripper sees what the hand is reaching for.</span></div>
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 18a12 12 0 0 1 24 0"/><path d="M12 18a6 6 0 0 1 12 0"/><circle cx="18" cy="18" r="2"/><path d="M18 20v10"/></svg><b>Talks and listens.</b><span>Spoken commands and a stop word. Voice and a wrist-camera view already work in our simulator.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 18a12 12 0 0 1 24 0"/><path d="M12 18a6 6 0 0 1 12 0"/><circle cx="18" cy="18" r="2"/><path d="M18 20v10"/></svg><b>Kimmy built in.</b><span>A voice that listens and answers in several languages, plus a stop word. Already working in our simulator.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><circle cx="18" cy="18" r="6"/></svg><b>Big stop button.</b><span>A physical emergency stop on the base, separate from the software.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><ellipse cx="18" cy="22" rx="13" ry="5"/><path d="M5 22v4c0 3 6 5 13 5s13-2 13-5v-4"/><path d="M18 6v8M12 9l2 4M24 9l-2 4"/></svg><b>Shows what it's doing.</b><span>A light ring on the base tells everyone in the room when it moves, waits or stops.</span></div>
       </div>
@@ -388,7 +432,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   <section class="dark center" id="contact">
     <div class="wrap">
       <h2 class="big rv">Let's build it<br>together.</h2>
-      <p class="lede rv">Users, carers, collaborators and supporters. We'd love to hear from you.</p>
+      <p class="lede rv">Users, families, carers, care homes, collaborators and supporters. We'd love to hear from you.</p>
       <a class="mail rv" href="mailto:ricardo.cipriano@robotonic.eu?subject=Hello%20Robotonic">Ricardo.Cipriano@robotonic.eu</a>
     </div>
   </section>
@@ -427,7 +471,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   }
 
   // stagger siblings in grids
-  document.querySelectorAll('.steps, .tiles, .pros-list, .facts, .specs').forEach(g =>
+  document.querySelectorAll('.steps, .tiles, .pros-list, .facts, .specs, .who').forEach(g =>
     [...g.children].forEach((c, k) => { c.classList.add('rv'); c.style.transitionDelay = (k * 0.12) + 's'; }));
 
   // reveal on scroll, count numbers up
