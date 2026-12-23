@@ -11,7 +11,7 @@
 - To get paid in NL we must sell through a supplier that insurers have contracted (Assistive Innovations, Focal Meditech, Sarkow). One of them (Assistive Innovations) makes the rival iARM.
 - In Portugal the state system SAPA pays 100%, but the money runs out every year. In 2024 the budget was EUR 28.2M for all assistive products and 30% of people waited a year or more. A EUR 2,500 arm fits SAPA far better than a EUR 30,000 one.
 - The real buyer pool is small: about 490 people in NL and 290 in Portugal under the strict French rule (power wheelchair, no grip, under 60), plus people with ALS. Realistic year-3 sales in PT + NL: about 20-45 arms a year, EUR 50-110k revenue. The assistive arm needs the EU, or a wider group (older people, care homes), to become a business.
-- The best selling point after price is speed. In Germany an arm took 197 days on average to arrive and 21% of ALS patients who wanted one died first.
+- The best selling point after price is speed. In Germany an arm took 197 days on average to arrive and 11 of the 85 ALS patients surveyed (13%) died first.
 
 ## Rivals across Europe
 | Product | Maker, country | What it does | Price | Source |
@@ -53,7 +53,7 @@ What changed now: strong smart servos for EUR 20-100, springs, cheap cameras, an
 
 ## Other countries (for later)
 - France: JACO listed for reimbursement (LPPR) in April 2024 for 5 years. Target group at most 1,850 people: power wheelchair users with no grip, under 60. Needs a trial in a rehab centre, 7-day home trial, certified fitters. https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7423_JACO_23%20avril%202024_7423_avis.pdf
-- Germany: 9 ALS clinics, 85 patients surveyed: 32 got an arm (37.6%); not supplied because unsuitable 30%, insurer rejected 28%, refused fitting 21%, died first 21%. Average 197 days to delivery. Users: 10 of 14 daily use, NPS +57, top uses handling objects and drinks (79%). https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
+- Germany: 9 ALS clinics, 85 patients surveyed: 32 got an arm (37.6%). Of the 53 who did not: unsuitable 16, insurer rejected 15, refused fitting 11, died first 11. Average 197 days to delivery. Users: 10 of 14 daily use, NPS +57, top uses handling objects and drinks (79%). https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
 - US: a New York court made Medicaid pay for a JACO after a 7-8 year fight (Dec 2026). https://www.wamc.org/2026-12-09/a-legal-battle-over-who-should-pay-for-a-webster-mans-robotic-arm-is-over-now-he-can-eat-in-peace
 
 ## What users complain about (and what we should build)
@@ -111,3 +111,9 @@ Recommendation: add now as a software layer on the same arm, not a separate prod
 - Subscription proposal EUR 15-30/month. Free and offline: stop, safety, commands, taught skills, basic voice in main languages, safety updates. Paid: long chats with memory (cloud), family app, skill packs, remote help. Arm help must not stop if payment stops (medical aid).
 - Rules: chat without health claims stays outside MDR; fall detection, health check-ins, medication management -> medical software, likely IIa, AI Act high-risk. AI Act Art 50 disclose AI; Art 5(1)(b) bans exploiting age/disability vulnerabilities https://artificialintelligenceact.eu/article/5/ -> no upsells to the user, family account buys with cap. GDPR: keep wake word/commands on Jetson, cloud chat with consent.
 - Next: interview questions on EUR 20/month and which table items matter most.
+
+## Ato, the radio-style companion (added 2026-12-23, Ricardo asked)
+- Eighteen Labs, San Francisco; designed in Buenos Aires. $179, optional $20.75/month or $249/year; next batch Feb 2027; 50+ languages; says shipped to 24 countries; no fall detection, not an emergency service. https://heyato.ai/
+- Company-reported, Apr 2026: 1,300+ shipped, average age 82, ~60% retention, testing per-seat pricing in assisted living. https://www.prweb.com/releases/ato-is-the-voice-first-ai-companion-to-combat-senior-loneliness-and-empower-family-caregivers-302756517.html
+- Borrow: big talk button and touch-findable knob https://www.yankodesign.com/2026/10/17/atos-radio-inspired-ai-assistant-trades-touchscreens-for-a-button-and-knob/ ; family texts read aloud with spoken reply sent back as text https://www.jonpeddie.com/reviews/ato-a-voice-first-ai-companion-built-for-seniors/ ; starts conversations; family never sees private chats; free tier with chat limit (arm commands never count).
+- Separate product line: not now. Crowded, easy to copy, splits a solo part-time team. Build the talking base as part of the arm, able to run without it, and decide after interviews.
