@@ -10,7 +10,7 @@ This is a judgement from desk research. No care home, user or insurer has been a
 ## Side by side
 | | Care homes | Wheelchair users (no grip) | Stroke survivors (one weak arm) |
 | --- | --- | --- | --- |
-| Size | NL 127,000 people in care institutions (2024) [1]; PT more than 105,000 beds [2] | about 490 NL, 290 PT, 12,000 EU, plus ALS (own estimate from the French rule, earlier research) | EU 9.53M survivors (2017) [3]; NL 578,800 known to GPs (2025, includes TIA) [4]. How many have a useless arm: unknown |
+| Size | NL 127,000 people in care institutions (2024) [1]; PT more than 105,000 beds [2] | ceiling 490-3,900 NL, 290-2,300 PT, 12,000-98,000 EU, plus ALS (own scaling of French estimates of 1,850 in 2024 and 15,000 in 2025, see 2026-12-23-market-and-competitor-report.md) | EU 9.53M survivors (2017) [3]; NL 578,800 known to GPs (2025, includes TIA) [4]. How many have a useless arm: unknown |
 | Need | Nearly 35% always in a wheelchair, 37% very severe physical limits, but 40% have dementia (2015/16) [5]. Share who can't lift a cup: not found | Strongest: no use of either hand. 10 of 14 ALS users used their arm daily (earlier research) | Mixed: 4 years after inpatient rehab, 27 of 54 patients had fair to good arm ability and 36 of 54 called loss of arm function a major problem [6] |
 | Job for the arm | Drink and hand over things at a fixed table | Drink, eat, reach, on table or wheelchair | Hold, open, steady: two-handed work |
 | Who pays | The home, from its own budget [7][8] | NL basic insurance through a contracted supplier; PT SAPA, short of money (earlier research) | Mostly the family. NL insurance is possible in principle, but the rule is "the simplest aid that fits" [9] |
