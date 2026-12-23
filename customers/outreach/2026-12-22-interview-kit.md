@@ -69,7 +69,7 @@ File: `robotonic-one-pager.pdf` (project files assist-demo/), made from the text
 
 *Ricardo Cipriano, Eindhoven. Early-stage project. December 2026.*
 
-**The problem.** People with ALS, high spinal cord injury or other conditions that take away arm use need someone for every sip of water. Robot arms that help exist (Kinova JACO, iARM), but cost about USD 35,000, and about EUR 55,000 with fitting and service. Few people get one: in the Netherlands, about 150 arm devices a year are supplied, most of them arm supports. In a German study of 85 ALS patients, only 32 got an arm, after 197 days on average, and 11 of the 85 (13%) died before it arrived.
+**The problem.** People with ALS, high spinal cord injury or other conditions that take away arm use need someone for every sip of water. Robot arms that help exist (Kinova JACO, iARM), but cost about USD 35,000 to EUR 55,000, before fitting and service. Few people get one: in the Netherlands, about 150 arm devices a year are supplied, most of them arm supports. In a German study of 85 ALS patients, only 32 got an arm, after 197 days on average, and 11 of the 85 (13%) died before it arrived.
 
 **The idea.** A small arm that clamps to a table, bed or wheelchair, sees with a camera and listens:
 - *"Get my cup."* It finds the cup by name and asks if unsure ("the red one or the blue one?").
@@ -85,7 +85,7 @@ Aim: a price below EUR 5,000, built from strong low-cost servos and springs, wit
 
 **Contact.** Ricardo Cipriano · Ricardo.Cipriano@robotonic.eu · or via LinkedIn. (Send yourself a test mail first to check it arrives.)
 
-Sources: JACO price, https://rehab.jmir.org/2025/1/e65759 and https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html ; NL volume, https://content.iospress.com/articles/technology-and-disability/tad210335 ; German ALS study, https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
+Sources: arm prices, https://orthopus.com/focus-on-assistive-robotic-arms/ and https://rehab.jmir.org/2025/1/e65759 and https://www.resna.org/sites/default/files/conference/2021/NewEmergingTechnology/73_Clou%C3%A2tre.html ; NL volume, https://content.iospress.com/articles/technology-and-disability/tad210335 ; German ALS study, https://neurolrespract.biomedcentral.com/articles/10.1186/s42466-024-00342-3
 
 ---
 
