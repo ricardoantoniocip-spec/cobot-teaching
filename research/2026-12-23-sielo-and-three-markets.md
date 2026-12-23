@@ -1,6 +1,6 @@
 # Sielo's Arlo against our arm, and Europe, Australia and South Africa
 
-23 December 2026. Desk research. Nobody has been contacted.
+23 December 2026. Desk research. Nobody has been contacted. The newest market numbers for Australia and South Africa are in section 9 of [the full report](2026-12-23-market-and-competitor-report.md).
 
 ## Sielo Robotics in short
 
@@ -20,7 +20,7 @@ Arlo's layout is read from the computer images on its website, so the real arm m
 | Layout | Post behind the chair; the arm appears to slide up and down it; two tubes swing sideways | Upright arm with shoulder and elbow that lift |
 | Reach | "Floor to counter", no figure | About 56 cm from the shoulder |
 | Lift | Not published | 1 kg |
-| Weight | Not published | About 6.7 kg before slimming on 23 Dec |
+| Weight | Not published | About 5.6 kg on the chair, plus 0.9 kg chair plate and 0.8 kg controller box |
 | Joints | Not published | 5 plus gripper |
 | Gripper | Two fingers in the images | Two; three-finger version being designed |
 | Mounting | Behind the chair; also a bed | Table clamp or side of the chair |
