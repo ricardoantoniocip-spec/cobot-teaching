@@ -21,7 +21,7 @@ I'd also like it to be good company. Residents could chat with it in their own l
 
 It's at an early stage: the drinking task and simple conversation work in simulation, not yet on the real arm. I'm not selling anything, and I'd like to learn from people who work in care before I build more.
 
-I'm Portuguese and South African, and I've been spending Christmas in Madeira. I read about your new Santa Clara complex, and I'd like the arm to be useful in Portugal too.
+I'm Portuguese and South African, and I spent Christmas in Madeira. I read about your new Santa Clara complex, and I'd like the arm to be useful in Portugal too.
 
 I'd like to ask four things:
 1. Roughly how many of your residents can ask for a drink but can't lift the cup?
