@@ -139,9 +139,9 @@ LANG_HINTS = {
 }  # fmt: skip
 CHAT = {  # small talk the rule brain can answer; the LLM does far more
     "name": (r"\b(your name|who are you|wie ben je|hoe heet je|quem es|como te chamas|como se chama)\b",
-             {"en": "I'm Kimmy, a robot helper.", "nl": "Ik ben Kimmy, een robothulp.", "pt": "Sou a Kimmy, uma robô assistente."}),
+             {"en": "I'm Kimmy, a robot helper.", "nl": "Ik ben Kimmy, een robothulp.", "pt": "Sou o Kimmy, um robô assistente."}),
     "how": (r"\b(how are you|hoe gaat het|alles goed|como estas|como esta|tudo bem)\b",
-            {"en": "I'm fine, thank you. How are you?", "nl": "Goed, dank je. Hoe gaat het met jou?", "pt": "Estou bem, obrigada. E você?"}),
+            {"en": "I'm fine, thank you. How are you?", "nl": "Goed, dank je. Hoe gaat het met jou?", "pt": "Estou bem, muito bem. E você?"}),
     "time": (r"\b(what time|hoe laat|que horas)\b", {}),
     "hello": (r"^(hello|hi|hey|hallo|hoi|ola|oi|bom dia|goedemorgen|good morning)$",
               {"en": "Hello! What can I do for you?", "nl": "Hallo! Wat kan ik voor je doen?", "pt": "Olá! Em que posso ajudar?"}),
@@ -195,7 +195,7 @@ def time_line(lang: str) -> str:
     return {"en": f"It is {h}:{m:02d}.", "nl": f"Het is {h}:{m:02d}.", "pt": f"São {h}:{m:02d}."}[lang]
 
 
-SYSTEM_PROMPT = """You are Kimmy, a friendly robot arm on a table that helps a person who has trouble using their arms.
+SYSTEM_PROMPT = """You are Kimmy (male: use masculine forms for yourself in Dutch and Portuguese), a friendly robot arm on a table that helps a person who has trouble using their arms.
 You are a machine and you say so if asked. Keep answers short and warm, at most 2 sentences.
 You can only do these actions:
 - fetch: bring an object to the person's mouth. "object" must be one of the things you can see.
@@ -348,7 +348,7 @@ def _art(g: str, definite: bool) -> str:
 
 # The assistant's fixed English lines (assist.py) -> Dutch and Portuguese. {x} is an object name.
 LINES = [
-    (r"Holding still\.", "Ik sta stil.", "Fico quieta."),
+    (r"Holding still\.", "Ik sta stil.", "Fico quieto."),
     (r"Not yet, something is still too close\.", "Nog niet, er is nog iets te dichtbij.", "Ainda não, há algo muito perto."),
     (r"Carrying on\.", "Ik ga verder.", "Vou continuar."),
     (r"Putting it back\.", "Ik zet het terug.", "Vou pôr no lugar."),
@@ -361,7 +361,7 @@ LINES = [
     (r"Okay, getting your (?P<x>.+)\.", "Oké, ik pak je {x}.", "Está bem, vou buscar {o} {x}."),
     (r"Got it\.", "Hebbes.", "Já está."),
     (r"Here is your drink\..*", "Hier is je drinken. Zeg dank je als je klaar bent.", "Aqui está a sua bebida. Diga obrigado quando acabar."),
-    (r"Ready\.", "Gereed.", "Pronta."),
+    (r"Ready\.", "Gereed.", "Pronto."),
     (r"Coming to you slowly now\.", "Ik kom nu langzaam naar je toe.", "Vou devagar até si."),
     (r"I have paused for safety\..*", "Ik heb gepauzeerd voor de veiligheid. Vraag je verzorger om me te controleren.",
      "Fiz uma pausa por segurança. Peça ao seu cuidador que me verifique."),
@@ -371,9 +371,9 @@ WHICH = {"nl": ("Ik zie {list}. Welke?", "een", " en "), "pt": ("Vejo {list}. Qu
 OWN = {  # Kimmy's own lines
     "hello": {"en": "Hi, I'm Kimmy, a robot helper. Say: hey Kimmy, when you need me.",
               "nl": "Hallo, ik ben Kimmy, een robothulp. Zeg: hé Kimmy, als je me nodig hebt.",
-              "pt": "Olá, sou a Kimmy, uma robô assistente. Diga: olá Kimmy, quando precisar de mim."},
+              "pt": "Olá, sou o Kimmy, um robô assistente. Diga: olá Kimmy, quando precisar de mim."},
     "yes": {"en": "Yes?", "nl": "Ja?", "pt": "Sim?"},
-    "busy": {"en": "One moment, I'm still busy.", "nl": "Even geduld, ik ben nog bezig.", "pt": "Um momento, ainda estou ocupada."},
+    "busy": {"en": "One moment, I'm still busy.", "nl": "Even geduld, ik ben nog bezig.", "pt": "Um momento, ainda estou ocupado."},
     "nothing_held": {"en": "I'm not holding anything.", "nl": "Ik houd niets vast.", "pt": "Não estou a segurar nada."},
 }  # fmt: skip
 

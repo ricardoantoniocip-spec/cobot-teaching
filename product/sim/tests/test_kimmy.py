@@ -135,7 +135,7 @@ def test_every_line_kimmy_can_say_has_no_stop_word():
         ("Okay, getting your red cup.", "nl", "Oké, ik pak je rode beker."),
         ("I see a red cup and a blue cup. Which one?", "nl", "Ik zie een rode beker en een blauwe beker. Welke?"),
         ("I see a red cup and a blue cup. Which one?", "pt", "Vejo um copo vermelho e um copo azul. Qual?"),
-        ("Holding still.", "pt", "Fico quieta."),
+        ("Holding still.", "pt", "Fico quieto."),
         ("Something new.", "nl", "Something new."),  # unknown lines stay as they are
     ],
 )

@@ -1,7 +1,7 @@
 # Kimmy: the arm's voice assistant
 
 "Hey Kimmy, can you get me the glass?" and the arm brings the cup to the mouth marker and Kimmy answers.
-She also chats ("how are you?"), speaks **English, Dutch and Portuguese**, and follows the language the person
+He also chats ("how are you?"), speaks **English, Dutch and Portuguese**, and follows the language the person
 uses. Everything runs offline: on the laptop now, on the arm's own Jetson Orin Nano Super later.
 
 Code: `so101_sim/kimmy.py` (wake word, brain, languages), `so101_sim/ears.py` (microphone), built on the
@@ -35,7 +35,7 @@ microphone ─┬─> Vosk, tiny grammar: only stop words ───────�
 
 1. Stop words work **without** saying "Kimmy" and never go through the LLM.
 2. Lines said while the arm moves are **fixed text** from a table (translated), not LLM text.
-3. Kimmy never says a stop word in any language, so her own voice can't stop the arm. A test checks every line.
+3. Kimmy never says a stop word in any language, so his own voice can't stop the arm. A test checks every line.
 4. "Para" (Portuguese) and "wait" are everyday words too ("traz o copo **para** mim"). They only stop the arm in
    a short sentence ("Para, Kimmy!") or at the start. "Stop", "pare", "halt", "wacht" stop it anywhere. Voice is
    never the only stop: the ESP32 button stays.
@@ -53,16 +53,31 @@ python -m so101_sim kimmy --demo --video kimmy.mp4
 python -m so101_sim kimmy --llm http://127.0.0.1:8080/v1/chat/completions
 python -m so101_sim kimmy --llm http://127.0.0.1:11434/v1/chat/completions --model qwen3:1.7b
 
-# talk to her (microphone + voice):
+# talk to him (microphone + voice):
 pip install faster-whisper sounddevice vosk piper-tts
-python -m so101_sim kimmy --llm ... --listen whisper --stop-model vosk-model-small-en-us-0.15 --speak piper --tts-voice en_GB-alba-medium.onnx
+python -m so101_sim kimmy --llm ... --listen whisper --stop-model vosk-model-small-en-us-0.15 --speak piper --tts-voice en_GB-alan-medium.onnx
 ```
 
-Type or say sentences with her name: "Hey Kimmy, can you get me the glass?", "Kimmy, hoe gaat het?",
+Type or say sentences with his name: "Hey Kimmy, can you get me the glass?", "Kimmy, hoe gaat het?",
 "Kimmy, traz-me a garrafa amarela". An empty ENTER is STOP.
 
 A cloud model can be plugged in the same way (any OpenAI-style chat API, `--api-key-env NAME`). The thread
 "Choose Kimmy's cloud AI and languages" recommends cloud only for companion chat, never for arm commands.
+
+## Phone simulation (talk hands-free)
+
+https://claude.ai/artifact/BmDAMTNezo1L8MDvSxzQAw: tap "Talk to Kimmy" once, then just talk; he answers out loud
+and listens again (he stops listening while he talks, so he doesn't hear himself; STOP button always works).
+EN/NL/PT button = the language you speak.
+
+| Where | Hands-free talking | Kimmy talks back |
+|---|---|---|
+| Claude app on a phone | **no**: the app doesn't give pages the microphone (use the keyboard's mic) | yes |
+| Phone browser, Safari or Chrome, signed in to claude.ai | should work (browser speech recognition); not tested on a real phone | yes |
+| Computer browser (Chrome, Edge, Safari) or Claude desktop app | yes | yes |
+
+A fully hands-free version inside any app would need our own page outside claude.ai (e.g. on robotonic.eu) with
+its own speech and LLM service, which costs money and makes the page public: Ricardo decides.
 
 ## Tested here (cloud computer, 4 CPU cores, no GPU)
 
@@ -99,13 +114,24 @@ The 8 GB is shared by the system, the GPU and every model. The OS keeps about 1.
 Expected (to measure in January): a Kimmy answer in ~1-2 s on the Jetson GPU instead of 4 s on this CPU;
 commands that match the rules start moving at once.
 
+## Kimmy's voice (male)
+
+Ricardo asked (23 Dec) for a calm, natural male voice, like the assistant voice on Claude voice calls, in every
+language. Kimmy is "he" (masculine forms in Dutch and Portuguese).
+
+- Phone simulation: a Voice button cycles four Claude voices and the phone's own male voice; the choice is
+  remembered. Which Claude voices sound male isn't published, so pick by ear.
+- Jetson (free, offline): Piper en_GB-alan or en_US-ryan, nl_NL-pim or ronnie, pt_PT-tugão. Nicer English
+  later: Kokoro-82M male voices (am_michael, bm_george; Apache-2.0, English only). Check each voice's dataset
+  licence before selling.
+
 ## Languages
 
 | | English | Dutch | Portuguese |
 |---|---|---|---|
 | Word rules + fixed lines | yes | yes | yes (European) |
 | Whisper | yes | yes | yes |
-| Piper voice | many | pim, ronnie, nathalie (BE)... | **only one European Portuguese voice (tugão, male)**; no female pt_PT voice |
+| Piper voice (male) | en_GB alan, en_US ryan | nl_NL pim, ronnie | pt_PT tugão (the only European Portuguese voice) |
 | Stop words | stop, halt, wait* | stop, wacht | pare, para*, stop |
 
 *only in short sentences or at the start. German, Spanish, French: Whisper and the LLM already understand them;
@@ -125,7 +151,7 @@ adding one = word lists + translated lines + a Piper voice. Afrikaans: Whisper k
 
 ## Test in January (laptop first, then Jetson)
 
-1. Say "Hey Kimmy, can you get me the glass?" 20 times, laptop mic, normal room: how often she wakes, how often she
+1. Say "Hey Kimmy, can you get me the glass?" 20 times, laptop mic, normal room: how often he wakes, how often he
    fetches the right thing, time from end of sentence to first move.
 2. Same in Dutch and Portuguese; same with TV on (false wakes in 10 minutes).
 3. Stop: 20 x "stop" while the twin carries the cup, with Vosk on: time to "Holding still" (target < 0.3 s).
