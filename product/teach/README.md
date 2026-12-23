@@ -64,6 +64,48 @@ python -m retarget replay traj.csv --port COM5 --max-speed-deg 20
 4. Keep `--max-speed-deg` at 20-30. LeRobot also clips every step to 5 degrees.
 5. Ctrl+C stops the replay. The arm goes limp when the script exits, so support it.
 
+## Safety on the real arm: one check before every command (22 Dec 2026)
+
+Every program that moves the real SO-101 connects through `retarget.robot.connect`, which now wraps the arm in
+`retarget/safety.py` (`GuardedRobot`). Before each command it asks every safety source and the worst wins:
+
+| Source | Says | What the arm does |
+|---|---|---|
+| Wrist distance sensor (`tof_port`) | thing nearer than 60 mm, STOP button, NEAR line, or no new frame for 0.5 s | stop: holds where it is now, gripper keeps its grip |
+| Wrist distance sensor | thing nearer than 150 mm | slow: every joint at most 15 deg/s |
+| Stop word / key (`StopLatch`) | stop | stop |
+| Contact (`load_stop_pct`) | a servo above 60 % load and not moving for 0.2 s | stop |
+| A check that crashes | - | stop |
+
+A stop is latched: the arm stays still until the program calls `robot.reset()` (on a person's say-so) and every
+source is ok again. After a slow spell or a reset the speed cap rises back over 1 s, so the arm never jumps to catch
+up. `move_to` and `play` stop their plan on a stop and finish their last pose after a slow spell. While the fingers
+go to an object on purpose, wrap that move in `with robot.approach():` so near readings slow the arm instead of
+stopping it.
+
+Torque limits: `connect` writes each servo's Torque_Limit (RAM, % of full torque) every time. Work them out from
+the twin: `python -m so101_sim torque-limits --payload-g 250` (add `--write` to save `so101_safety.json`).
+For the STS3215 these are about shoulder 100 %, elbow 95 %, wrist 45 %, pan and roll 30 %, gripper 50 %: the
+shoulder and elbow need almost all their torque to lift a 250 g cup, so the limit cuts little. The contact stop
+does most of the work. With the STS3250 run it again with `--full-nm 4.9`.
+
+Settings: copy `so101_safety.example.json` to `so101_safety.json` (no file = no torque limits, no sensor; the stop
+latch, speed caps and fail-safe still work). Test in the twin: `python -m so101_sim safety-test` (from product/sim).
+
+Twin results (`safety-test`): sensor unplugged -> stop 0.53 s later, arm still within one tick, 0 mm coast; hand at
+10 cm -> joints held to 15 deg/s, move still finishes within 2 mm; table push 43 N at full torque, 31 N with the
+limits, 17 N peak with the contact stop. The twin's servos stop harder than real ones: expect a few mm of coast
+on the real arm.
+
+First real test (January, marker on a stand, never a face):
+1. `copy so101_safety.example.json so101_safety.json`, keep `tof_port` null. Run `python -m retarget check --port COM4`:
+   it prints the torque limits read back from the servos.
+2. `python -m retarget bringup --port COM4`: all 4 steps must still pass with the limits on. If a joint can't
+   lift, raise its % by 10 and try again.
+3. Push the gripper down onto a kitchen scale with the teach pendant: note the kg with and without
+   `load_stop_pct`. Then set `tof_port`, run `python -m retarget.tof watch`, and pull the USB cable during a slow
+   replay: the arm must stop within about half a second.
+
 ## Look before pick: find an object by name, get its position in mm (5 Dec 2026)
 
 For the assistive arm: "get me the red cup" -> the camera looks -> position in robot-base mm (x forward, y left) -> a task file the arm can run. Offline, on the laptop. Background and test numbers: research/2026-12-05-vision-and-voice-local.md. What to buy: hardware/vision-voice-shopping-list.md.
