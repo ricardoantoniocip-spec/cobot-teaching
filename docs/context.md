@@ -1,9 +1,10 @@
 # Project context (read this first)
 
-Shared facts for every agent and skill. Last updated 2026-12-05.
-Shared facts for every agent and skill. Last updated 2026-12-22.
+Shared facts for every agent and skill. Last updated 2026-12-23.
 
 ## PIVOT (2026-11-29)
+- Decisions 2026-12-23 (newer than the lines below; files in docs/decisions/2026-12-23-*): arm price around EUR 5,000 (up to); raise EUR 400k; full time when funded; wheelchair mount as a design goal; robot called Kimmy for now. Research kit prices: PR #44.
+- Working direction 2026-12-23: keep the arm, aim it at more people, conversation is a feature of the arm, sell the starter kit first, about ten interviews pick the first market (STILL OPEN). Claude's recommendation: test care homes first, design with wheelchair users, stroke third. See research/2026-12-23-first-market-comparison.md.
 - Platform path (chosen 2026-11-29): one back-drivable arm, sold first as the assistive arm, home rehab mode later with a clinic partner (rehab deep dive https://claude.ai/artifact/Txrhnkw3PrvCn2W1gS6Xqp).
 - New direction: a low-cost assistive arm (target EUR 1,500-2,500) with a camera and an LLM inside, for people who can't use their arms (ALS, spinal cord injury, SMA, MS). "Get me the cup" -> finds it -> learned skill does it; carers teach new tasks by showing. First task: drinking at a table. Ricardo redesigns the hardware later. See docs/decisions/2026-11-29-assistive-arm-pivot.md and the market page https://claude.ai/artifact/GBK1atUGwehQX2MYC9AXoc.
 - Arm redesign (2026-12-12): 0.5 m reach, 1 kg payload, wrist camera. Own printed 1:7 herringbone planetary (RA-1). 2026-12-13: driven by his STS3215 servos (shoulder 1:14 with belt, elbow/base 1:7, wrist 1:3 belt), AS5600 joint encoders, 7.4 V supply; not back-drivable. 8108 brushless = later upgrade. Not printed or tested yet. See hardware/gearbox/README.md and docs/decisions/2026-12-12-arm-reach-payload-gearbox.md.
