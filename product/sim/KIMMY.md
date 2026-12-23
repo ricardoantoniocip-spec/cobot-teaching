@@ -1,0 +1,132 @@
+# Kimmy: the arm's voice assistant
+
+"Hey Kimmy, can you get me the glass?" and the arm brings the cup to the mouth marker and Kimmy answers.
+She also chats ("how are you?"), speaks **English, Dutch and Portuguese**, and follows the language the person
+uses. Everything runs offline: on the laptop now, on the arm's own Jetson Orin Nano Super later.
+
+Code: `so101_sim/kimmy.py` (wake word, brain, languages), `so101_sim/ears.py` (microphone), built on the
+assist demo (`assist.py`, `voice.py`, see ASSIST.md and VOICE.md).
+
+## How it works
+
+```
+microphone ─┬─> Vosk, tiny grammar: only stop words ──────────────────────────> arm holds at once (no name needed)
+            └─> loudness cutter ─> Whisper small: text + language (en/nl/pt)
+                    └─> "Kimmy" in it? (or said within 8 s of the last exchange)
+                          └─> brain ─> ONE fixed command: fetch X / put back / home / carry on / chat
+                                 │         └─> assistant: find, plan, safety, move (assist.py)
+                                 └─> reply ─> fixed line, translated (motion)  or  LLM text, checked (chat)
+                                               └─> Piper voice for that language ─> speaker
+```
+
+**The brain** is word rules plus a small local LLM:
+
+- Clear commands ("get me the glass", "pak het glas", "traz-me o copo", "thanks, put it back") go the fast way,
+  through word lists in three languages: about 1 ms.
+- Everything else goes to the LLM: free speech ("I'm thirsty, could you pass me something?"), sentences with
+  "don't", questions, company ("I feel a bit lonely today"). It answers JSON with one action from the fixed
+  list, an object, the language and what to say.
+- The LLM never moves the arm. Its action must be on the list, its object must be something the camera sees,
+  and its words are checked (no stop word, at most 30 words). Anything wrong, slow (6 s) or down: the rules
+  answer instead.
+- The LLM runs in a background thread. The 50 Hz control loop never waits for it.
+
+**Safety rules for voice** (from VOICE.md, plus three new):
+
+1. Stop words work **without** saying "Kimmy" and never go through the LLM.
+2. Lines said while the arm moves are **fixed text** from a table (translated), not LLM text.
+3. Kimmy never says a stop word in any language, so her own voice can't stop the arm. A test checks every line.
+4. "Para" (Portuguese) and "wait" are everyday words too ("traz o copo **para** mim"). They only stop the arm in
+   a short sentence ("Para, Kimmy!") or at the start. "Stop", "pare", "halt", "wacht" stop it anywhere. Voice is
+   never the only stop: the ESP32 button stays.
+5. First line after power-on: "Hi, I'm Kimmy, a robot helper." (EU AI Act Art. 50: say it's a machine.)
+
+## Run it (from product/sim)
+
+```powershell
+python -m so101_sim kimmy                       # twin, type to Kimmy, word rules only
+python -m so101_sim kimmy --demo --video kimmy.mp4
+
+# with a local LLM (pick one):
+#   llama.cpp:  llama-server -m Qwen3-1.7B-Q8_0.gguf --port 8080
+#   Ollama:     ollama pull qwen3:1.7b
+python -m so101_sim kimmy --llm http://127.0.0.1:8080/v1/chat/completions
+python -m so101_sim kimmy --llm http://127.0.0.1:11434/v1/chat/completions --model qwen3:1.7b
+
+# talk to her (microphone + voice):
+pip install faster-whisper sounddevice vosk piper-tts
+python -m so101_sim kimmy --llm ... --listen whisper --stop-model vosk-model-small-en-us-0.15 --speak piper --tts-voice en_GB-alba-medium.onnx
+```
+
+Type or say sentences with her name: "Hey Kimmy, can you get me the glass?", "Kimmy, hoe gaat het?",
+"Kimmy, traz-me a garrafa amarela". An empty ENTER is STOP.
+
+A cloud model can be plugged in the same way (any OpenAI-style chat API, `--api-key-env NAME`). The thread
+"Choose Kimmy's cloud AI and languages" recommends cloud only for companion chat, never for arm commands.
+
+## Tested here (cloud computer, 4 CPU cores, no GPU)
+
+| Test | Result |
+|---|---|
+| Twin demo: "Hey Kimmy, can you get me the glass?" | fetched the red cup (the only cup), "Okay, getting your red cup.", to the mouth marker, back within 15 mm, upright |
+| Chat while the arm carries the cup | answered, arm kept moving (LLM in background) |
+| Portuguese: "Kimmy, traz-me a garrafa amarela" | fetched the bottle, all replies in Portuguese |
+| Brain, 18 test sentences en/nl/pt, Qwen3 1.7B + rules | **18/18** right; rules ~1 ms, LLM 3.4-5.5 s on this CPU |
+| Same, Qwen3 1.7B alone | 15/18 (said "home" for "thanks, I'm done" in all 3 languages) |
+| Same, Qwen3 4B alone | 15/18, warmer chat but more wrong actions (e.g. "pak het glas" -> put back); ~8-13 s here |
+| Whisper small on Piper voices: en (2 voices), pt_PT, nl_NL pim and nl_BE nathalie | every sentence word-perfect or one word off, "Kimmy" heard every time, language right every time |
+| Whisper on the nl_NL **mls** voice | gibberish: that voice is poor; use pim or nathalie for Dutch |
+| Whisper on a lone "Stop!" | heard "sup". **This is why stop words use Vosk with a stop-word grammar, not Whisper.** |
+| 43 unit tests (wake word, stop words, rules, bad LLM answers, translations, twin demo) | pass |
+
+Small-model chat is polite but shallow ("Olá! Como você está hoje?" to "I feel lonely"). Good companion talk
+needs a bigger model (4B+ on the Jetson, or the cloud option).
+
+## On the Jetson Orin Nano Super 8 GB (planned, not bought, NOT tested)
+
+The 8 GB is shared by the system, the GPU and every model. The OS keeps about 1.5 GB; Gemma 3 4B (Q4) runs at
+22.8 tokens/s with llama.cpp on CUDA ([source](https://specpicks.com/reviews/jetson-orin-nano-super-local-llm-tokens-per-second-2026)).
+
+| Part | Model | Memory (my estimate, to measure) |
+|---|---|---|
+| Stop words | Vosk small, grammar of stop words | ~0.1 GB |
+| Speech to text | faster-whisper small, int8, CUDA | ~0.6 GB |
+| Brain | Qwen3 1.7B Q8 (or Q4 ~1.1 GB) via llama-server | ~2 GB |
+| Voice | Piper, one voice per language | ~0.1 GB each |
+| Eyes | OmDet-Turbo detector (PR #27) | ~0.5 GB |
+| Total | | ~3.5 GB, leaves room for Qwen3 4B Q4 (+2.5 GB) for better chat |
+
+Expected (to measure in January): a Kimmy answer in ~1-2 s on the Jetson GPU instead of 4 s on this CPU;
+commands that match the rules start moving at once.
+
+## Languages
+
+| | English | Dutch | Portuguese |
+|---|---|---|---|
+| Word rules + fixed lines | yes | yes | yes (European) |
+| Whisper | yes | yes | yes |
+| Piper voice | many | pim, ronnie, nathalie (BE)... | **only one European Portuguese voice (tugão, male)**; no female pt_PT voice |
+| Stop words | stop, halt, wait* | stop, wacht | pare, para*, stop |
+
+*only in short sentences or at the start. German, Spanish, French: Whisper and the LLM already understand them;
+adding one = word lists + translated lines + a Piper voice. Afrikaans: Whisper knows it, Piper has no voice.
+
+## Not done yet
+
+- No real microphone or speaker test (the cloud has neither). The audio tests used Piper voices, which are much
+  cleaner than a real person in a real room.
+- Not run on a Jetson. Memory and speed above are estimates.
+- Wake word comes from the Whisper text, so Whisper runs on every sentence. On the Jetson a small always-on wake
+  word model would save power (train our own "Hey Kimmy": openWakeWord's ready-made models are non-commercial).
+- "Jimmy"/"Timmy" are not accepted as the name (false wakes); check with real voices.
+- Kimmy remembers the last 6 exchanges only while running. No recordings are kept.
+- Licences to check before selling: piper-tts is GPL-3.0, each voice has its own dataset licence; Qwen3 is
+  Apache-2.0; Whisper MIT; Vosk Apache-2.0.
+
+## Test in January (laptop first, then Jetson)
+
+1. Say "Hey Kimmy, can you get me the glass?" 20 times, laptop mic, normal room: how often she wakes, how often she
+   fetches the right thing, time from end of sentence to first move.
+2. Same in Dutch and Portuguese; same with TV on (false wakes in 10 minutes).
+3. Stop: 20 x "stop" while the twin carries the cup, with Vosk on: time to "Holding still" (target < 0.3 s).
+4. On the Jetson: memory with everything loaded (`tegrastats`), Whisper and LLM time per sentence.

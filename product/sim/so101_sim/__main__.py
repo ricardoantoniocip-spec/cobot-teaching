@@ -12,6 +12,7 @@
   to-lerobot DIR REPO_ID        turn saved episodes into a LeRobotDataset (needs lerobot installed)
   evaluate POLICY_DIR           run a trained policy (e.g. ACT) in the twin, N random trials, count successes
   assist                        assistive arm: "get my red cup" -> find, pick, bring to the mouth marker, stop word, slow zone
+  kimmy                         Kimmy, the voice assistant: "Hey Kimmy, can you get me the glass?" (en/nl/pt, local LLM)
 """
 
 from __future__ import annotations
@@ -116,7 +117,49 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--robot-voice", help="demo video soundtrack: Piper .onnx voice for the robot")
     s.add_argument("--user-voice", help="demo video soundtrack: Piper .onnx voice for the person")
 
+    s = sub.add_parser("kimmy")
+    s.add_argument("--demo", action="store_true", help="scripted demo in the twin (glass, chat, put back, Portuguese)")
+    s.add_argument("--video", type=Path, help="save the demo as an mp4")
+    s.add_argument("--report", type=Path, help="save the demo's numbers and Kimmy's log as json")
+    s.add_argument("--llm", help="OpenAI-style chat URL of a local LLM, e.g. http://127.0.0.1:8080/v1/chat/completions (llama-server) "
+                   "or http://127.0.0.1:11434/v1/chat/completions (Ollama). Without it: word rules only")  # fmt: skip
+    s.add_argument("--model", default="qwen3-1.7b", help="model name the server expects (Ollama: qwen3:1.7b)")
+    s.add_argument("--api-key-env", help="name of an environment variable holding an API key (cloud providers only)")
+    s.add_argument("--llm-timeout", type=float, default=8.0, help="seconds before Kimmy gives up on the LLM and uses the rules")
+    s.add_argument("--llm-only", action="store_true", help="send every sentence to the LLM (default: clear commands use the rules)")
+    s.add_argument("--listen", choices=["keyboard", "whisper"], default="keyboard", help="whisper = microphone, any of en/nl/pt")
+    s.add_argument("--whisper", default="small", help="faster-whisper model name or folder")
+    s.add_argument("--stop-model", help="folder of a Vosk model for the fast stop-word listener (recommended with --listen whisper)")
+    s.add_argument("--lang", choices=["en", "nl", "pt"], default="en", help="language to start in (Kimmy follows the person after)")
+    s.add_argument("--speak", choices=["none", "system", "piper"], default="none")
+    s.add_argument("--tts-voice", help="piper: the .onnx voice file; system: part of a voice name")
+    s.add_argument("--robot-voice", help="demo video soundtrack: Piper voice for Kimmy")
+    s.add_argument("--user-voice", help="demo video soundtrack: Piper voice for the person")
+    s.add_argument("--port", help="the real SO-101, e.g. COM4 (without it: the twin)")
+    s.add_argument("--robot-id", default="follower")
+    s.add_argument("--cup-mm", action="append", help="real arm: colour:X,Y in mm from the robot base (repeat)")
+    s.add_argument("--open-pct", type=float)
+
     a = p.parse_args(argv)
+
+    if a.cmd == "kimmy":
+        import json
+        import os
+
+        from . import kimmy
+
+        brain = None
+        if a.llm:
+            key = os.environ.get(a.api_key_env) if a.api_key_env else None
+            brain = kimmy.LLMBrain(url=a.llm, model=a.model, api_key=key, rules_first=not a.llm_only, timeout_s=a.llm_timeout)
+        if a.demo or a.video:
+            res = kimmy.run_demo(a.video, brain, robot_voice=a.robot_voice, user_voice=a.user_voice)
+            print(json.dumps({k: v for k, v in res.items() if k not in ("log", "speech")}, indent=2, ensure_ascii=False))
+            if a.report:
+                a.report.write_text(json.dumps(res, indent=2, ensure_ascii=False))
+            return 0
+        return kimmy.run_live(a.port, a.cup_mm, a.listen, brain, a.lang, a.speak, a.tts_voice, a.robot_id, a.open_pct,
+                              a.stop_model, a.whisper)  # fmt: skip
 
     if a.cmd == "assist":
         from . import assist

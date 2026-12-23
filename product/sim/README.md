@@ -26,6 +26,7 @@ The arm model is the official one (TheRobotStudio/SO-ARM100, same commit as
 | `python -m so101_sim to-lerobot sim_data USER/so101_sim_pick_place --root sim_data/lerobot` | Episodes to a LeRobotDataset (add `--push` to upload it, private, to your Hugging Face account) |
 | `python -m so101_sim evaluate POLICY_DIR --trials 20` | Runs a trained policy in the twin and counts successes |
 | `python -m so101_sim assist --demo --video assist_demo.mp4` | Assistive arm: "get my red cup" -> find, pick, bring to the mouth marker, stop word, slow zone, talks back (see [ASSIST.md](ASSIST.md), [VOICE.md](VOICE.md)) |
+| `python -m so101_sim kimmy --demo --video kimmy.mp4` | Kimmy, the voice assistant: "Hey Kimmy, can you get me the glass?", chat, English/Dutch/Portuguese, local LLM optional (see [KIMMY.md](KIMMY.md)) |
 
 ## Laptop setup (Windows, PowerShell), about 20 minutes
 
