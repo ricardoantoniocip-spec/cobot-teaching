@@ -1,12 +1,16 @@
 # Project context (read this first)
 
 Shared facts for every agent and skill. Last updated 2026-12-05.
+Shared facts for every agent and skill. Last updated 2026-12-22.
 
 ## PIVOT (2026-11-29)
 - Platform path (chosen 2026-11-29): one back-drivable arm, sold first as the assistive arm, home rehab mode later with a clinic partner (rehab deep dive https://claude.ai/artifact/Txrhnkw3PrvCn2W1gS6Xqp).
 - New direction: a low-cost assistive arm (target EUR 1,500-2,500) with a camera and an LLM inside, for people who can't use their arms (ALS, spinal cord injury, SMA, MS). "Get me the cup" -> finds it -> learned skill does it; carers teach new tasks by showing. First task: drinking at a table. Ricardo redesigns the hardware later. See docs/decisions/2026-11-29-assistive-arm-pivot.md and the market page https://claude.ai/artifact/GBK1atUGwehQX2MYC9AXoc.
+- Arm cost (2026-12-22, v4): prototype cash ~EUR 1,545 (~EUR 1,075 without Jetson); parts per arm ~EUR 1,465 incl. VAT, too high for the EUR 1,500-2,500 target (needs ~EUR 500-650). Jetson (EUR 470, out of stock) and servos are over half. See hardware/arm-bom/2026-12-22-arm-v3-cost.md.
 - Market: about USD 10M a year, 11-12% growth, arms USD 20-35k; NL insurance pays (about 150 devices a year). Rivals: Kinova JACO, Assistive Innovations iARM (NL), Obi, Bestic; vision/voice: Sielo Robotics (Canada), VoiceGuard paper (SmolVLA on SO-101), Hello Robot Stretch 4.
 - Vision for the assistive arm (2026-12-05): `python -m retarget.find look --object "red cup"` finds an object by name, offline. It uses OmDet-Turbo, Apache-2.0, about 0.6 s on a CPU, and gives its position in robot mm from a fixed camera with the table marker or from a wrist camera via the arm's FK. In the twin: fixed cameras 2-3 mm; wrist camera 14 mm, then 4 mm after a second look from above. The user confirms before the first pick, because small detectors guess. No depth camera or extra computer yet. Voice plan: Vosk stop word + ESP32 button (no LLM), faster-whisper, rules + Qwen3 1.7B via Ollama, fixed JSON commands only. See docs/decisions/2026-12-05-fast-detector-look-twice.md, research/2026-12-05-vision-and-voice-local.md, hardware/vision-voice-shopping-list.md.
+- Research/teaching kit (proposal 2026-12-22, not decided): Starter SO-101 lab kit EUR 1,490, Robotonic arm kit EUR 4,500 after design check, teaching pack EUR 590; for labs and OT schools, not for patients (no MDR). See research/2026-12-22-research-kit-offer.md.
+- Market deep dive (2026-12-22, research/2026-12-22-assistive-arm-market-deep-dive.md): no cheap arm exists because insurers pay 100% (no price pressure), volumes are tiny (~150 arm devices/yr in NL), and fitting + 6 years of service dominate cost (~EUR 55k full system). EU arm makers: Kinova JACO, Assistive Innovations iARM (NL), ACCREA BATEO (PL/DE); eating: Obi, Bestic, iEAT. NL: Zvw pays via contracted suppliers (Focal Meditech, Sarkow, Assistive Innovations), "simplest adequate device" rule. PT: SAPA pays 100% but underfunded (EUR 28.2M all aids 2024). Strict buyer pool ~290 PT, ~490 NL, ~12,000 EU (HAS rule) plus ALS; PT+NL alone ~20-45 arms/yr by year 3, so EU scale or a wider group is needed.
 - The cobot-teaching sections below are kept as history and reusable tech; they are no longer the offer.
 
 ## Ricardo
@@ -55,6 +59,7 @@ Shared facts for every agent and skill. Last updated 2026-12-05.
 ## Customers and leads
 - Portugal first for users and pilots, Netherlands for funding and co-founder, South Africa later, US after proof.
 - Lead lists: customers/pipeline-2026-10-27.csv (30 PT + NL integrators), customers/pipeline-pt-2026-10-29.csv (15 PT leads), customers/pipeline-za-2026-10-31.csv (4 SA integrators). Interviews go into customers/pipeline.csv.
+- Assistive arm interviews (2026-12-15): 0 done. Drafts (PT + EN) and 8-question guide in customers/outreach/2026-12-15-assistive.md; leads in customers/pipeline-pt-assistive-2026-12-15.csv (APELA, Associação Salvador, Sem Limites, APD Madeira, APCM, ESS Alcoitão OTs, ANCI). Target 5-8 talks by 7 Jan 2027. Europe list (2026-12-22): customers/outreach/2026-12-22-assistive-europe.md and customers/pipeline-eu-assistive-2026-12-22.csv (NL robot-arm provision researchers first: OMARM study team; BE, DE, DK, ES, UK). Email (2026-12-22): APELA and Associação Salvador sent in English from ricardo.cipriano@robotonic.eu; 20 more (America and Europe) sent the same day after his yes (18 delivered, 2 bounced), texts in customers/outreach/2026-12-22-email-global.md, status in customers/pipeline-global-email-2026-12-22.csv. Round 2 (2026-12-23): 12 more drafted in customers/outreach/2026-12-23-email-round-2.md, not sent, waiting for his yes. All outreach in English.
 - Contacts come from public sources only (company sites, press). Don't scrape LinkedIn and don't use Ricardo's own connections (his choice, 2026-10-31).
 - Door openers in PT: Universal Robots Portugal, Growskills (UR distributor), INESC TEC CRIIS, PRODUTECH DIH.
 - Sales argument in PT: customers can get part of their robot investment subsidised through PT2030 programmes (check the current call).
@@ -62,7 +67,7 @@ Shared facts for every agent and skill. Last updated 2026-12-05.
 - Outreach: week-1 drafts in customers/outreach/2026-10-31.md (4 PT first, plus NL and SA); drafts and LinkedIn links for the 15 "connect next" people in customers/outreach/2026-11-07.md. Target 4 per week. Nothing sent yet as of 2026-11-07.
 
 ## Competitors (details and sources in the competitor scan, research/ once saved)
-- Closest in Europe: Micropsi (Berlin), Mimic Robotics (Zurich, operator wearables), RoboTwin (Prague). Others: Wandelbots, RobCo, Standard Bots, T-Robotics, Physical Intelligence.
+- Closest in Europe: Micropsi (Berlin), Mimic Robotics (Zurich, operator wearables; bought by Black Forest Labs 10 Dec 2026, nine-figure deal, https://tech.eu/2026/12/10/black-forest-labs-buys-mimic-robotics-in-a-nine-figure-deal/), RoboTwin (Prague). Others: Wandelbots, RobCo, Standard Bots, T-Robotics, Physical Intelligence ($1.5B at $20.6B, pi1 model, 16 Dec 2026, https://siliconangle.com/2026/12/16/physical-intelligence-a-startup-building-ai-brains-for-real-world-robots-raises-1-5b-in-funding/).
 - New in Oct 2026: Machenta (London, $40M seed, one-shot task learning trained in sim) and Bleu Robotics (France, EUR 5M pre-seed, few-example learning for humanoids). See research/briefs/2026-11-02-market-brief.md.
 - New in Nov 2026: Tutor Intelligence (US, $75M Series B) sells robot work by the hour or pick, trained from human demos, own robots in US warehouses. See research/briefs/2026-11-09-market-brief.md.
 - Portugal: INESC TEC + Europneumaq MOBOT 2.0 (AR-glasses task teaching for a mobile manipulator, ~EUR 1.5M, 3 yrs). Possible partner or rival. See research/briefs/2026-11-16-market-brief.md.
@@ -75,6 +80,7 @@ Shared facts for every agent and skill. Last updated 2026-12-05.
 - NL: WBSO 2027 deadline 20 Dec 2026 (needs an eenmanszaak + eHerkenning; the payout probably needs more hours than he has). MIT Zuid feasibility next round expected around April 2027. HighTechXL for co-founder matching.
 - PT: nothing fits until there is a PT Lda. Tech Foundry Portugal expected around June 2027. INESC TEC as R&D partner later.
 - EU: EIC Accelerator aimed at 2028, not the 3 Feb 2027 cut-off.
+- Without funding (22 Dec 2026): an eenmanszaak gives VAT back, costs/losses against salary and KIA (if seen as entrepreneur), free credits (NVIDIA Inception, SOLIDWORKS for Startups, AWS). Starter deductions need 1,225 h. Check employment terms first. See funding/startup-benefits-no-funding-2026-12-22.md.
 
 ## Hard rules (from CLAUDE.md)
 - Nothing from his employer in this repo: no code, data, documents or internal system names.
