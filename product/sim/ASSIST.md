@@ -32,15 +32,16 @@ Requests it understands (rules, offline, instant; an LLM comes later for free sp
 
 | Rule | Value | Twin result |
 |---|---|---|
-| Stop word: hold the pose measured at the stop | target under 0.3 s | still after 40 ms, moved 0.3 mm (from 10 cm/s) |
-| Slow zone: within 14 cm of the mouth | 2.5 cm/s (10 cm/s elsewhere, slowing down before the zone) | fastest inside the zone 2.6 cm/s |
+| Stop word: hold the pose measured at the stop | target under 0.3 s | still after 60 ms, moved 0.3 mm (from 17 cm/s) |
+| Slow zone: within 14 cm of the mouth | 2.5 cm/s (20 cm/s elsewhere, slowing down before the zone) | fastest inside the zone 2.6 cm/s |
 | Keep-out: nothing of the arm closer to the mouth | 5 cm (protective stop, voice can't resume it) | closest 5.2 cm (the finger tip) |
 | Serving gap: straw tip to mouth | 6 cm (safety-plan thread: 5-8 cm) | as planned |
 | Nothing touches the head | 1 cm | closest 4.0 cm |
 | Every step reachable, joints under 90 deg/s | else protective stop | no stops |
-| Gentle speed-up and slow-down | 0.3 m/s² | cup leans at most 6 deg, put back within 7 mm |
+| Gentle speed-up and slow-down | 0.5 m/s² (test with water on the real arm) | cup leans at most 6 deg, put back within 7 mm |
 
-The 40 ms stop is the twin's servo model. On the real arm add the voice recogniser (Vosk partial result,
+The 60 ms stop is the twin's servo model. Speed-up of 23 Dec 2026 (see SPEED.md): "get my red cup" to the drink at the
+mouth went from 16.8 s to 12.2 s; 5.8 s of that is the slow zone, which stays as it is. On the real arm add the voice recogniser (Vosk partial result,
 about 0.1-0.3 s, not measured yet) and the servo bus. That is the number to measure in January.
 
 ## What we learned for the redesign spec
