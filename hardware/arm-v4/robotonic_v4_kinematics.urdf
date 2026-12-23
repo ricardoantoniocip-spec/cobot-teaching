@@ -43,7 +43,7 @@
   <!-- tool point 190 mm from the wrist pitch axis along the tool line; z of this frame points along the fingers -->
   <joint name="tcp_fixed" type="fixed">
     <parent link="flange"/><child link="tcp"/>
-    <origin xyz="0.110 0 0" rpy="0 1.5708 0"/>
+    <origin xyz="0.128 0 -0.001" rpy="0 1.5708 0"/>  <!-- three-finger gripper grip point (378, 0, 414) mm at home -->
   </joint>
   <joint name="camera_fixed" type="fixed">
     <parent link="flange"/><child link="camera_optical"/>
