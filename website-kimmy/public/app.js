@@ -3,13 +3,14 @@
 const $ = id => document.getElementById(id);
 const D2R = Math.PI / 180;
 
-// ---------- Arm geometry (mm, from the CAD) ----------
-const L1 = 200, L2 = 170, TOOL = 190;          // shoulder->elbow, elbow->wrist, wrist->grip centre
+// ---------- Arm geometry (mm, from the CAD, v7.2) ----------
+const L1 = 200, L2 = 170, TOOL = 220;          // shoulder->elbow, elbow->wrist, wrist->grip centre
 const SH_Z = 215;
-const LIM = { yaw:[-170,170], shoulder:[-35,100], elbow:[-140,38], wrist:[-100,100], roll:[-170,170], grip:[0,225] };
-const JAW_MM_PER_DEG = 62.83 / 360;             // each jaw moves this far inward per degree of grip
-const OPEN_MM = 90;
-const LENS = { pos:[311.25,-6,514.1], dir:[Math.cos(30*D2R),0,-Math.sin(30*D2R)], up:[Math.sin(30*D2R),0,Math.cos(30*D2R)] };   // raised pod: 52 mm higher, tilted 30 deg
+const LIM = { yaw:[-170,170], shoulder:[-35,100], elbow:[-140,38], wrist:[-100,100], roll:[-170,170], grip:[-6,55] };   // grip: 55 is wide open
+const HAND = { x:334.7, y:15, drawn:38.5 };     // finger pivots, and the grip angle the CAD file is drawn at
+const GRIP_R = [[0,0],[6,4.8],[12,10.7],[18,16.7],[24,22.7],[30,28.6],[36,34.4],[42,39.2],[48,42.3],[55,45]];   // grip angle -> radius that just fits between two fingers and thumb
+const OPEN_MM = 90, WIDE = 55, REST = 45;
+const LENS = { pos:[323.25,-6,514.1], dir:[Math.cos(30*D2R),0,-Math.sin(30*D2R)], up:[Math.sin(30*D2R),0,Math.cos(30*D2R)] };   // raised pod: 52 mm higher, tilted 30 deg
 const CAM_VFOV = 70;                            // about 100 deg diagonal at 4:3; check against the real lens
 
 // ---------- Scene: a sunny room, a dining table, someone in a wheelchair and the arm ----------
@@ -125,7 +126,7 @@ const fill = new THREE.DirectionalLight(0xdfeaff, 0.45); fill.position.set(1500,
 }
 
 // Dining table. The person sits at the near long side.
-const TABLE = { x0:-520, x1:620, y0:-332, y1:520 };
+const TABLE = { x0:-520, x1:620, y0:-360, y1:520 };
 {
   const w = TABLE.x1-TABLE.x0, d = TABLE.y1-TABLE.y0, x = (TABLE.x0+TABLE.x1)/2, y = (TABLE.y0+TABLE.y1)/2;
   const topM = new THREE.MeshStandardMaterial({ map:paint(1024, 1024, wood("#b98a5c", "82,48,22", 6)), roughness:0.42 }), edge = std(0x9a6d44,.5);
@@ -136,7 +137,7 @@ const TABLE = { x0:-520, x1:620, y0:-332, y1:520 };
 
 // ---------- The person ----------
 // Where the mouth is when they sit back. Kimmy never comes closer than KEEP; they lean in for the last bit themselves.
-const MARKER = new THREE.Vector3(155.6, -427.6, 382), KEEP = 60, TO_PERSON = Math.atan2(MARKER.y, MARKER.x)/D2R;
+const MARKER = new THREE.Vector3(165.9, -455.8, 382), KEEP = 60, TO_PERSON = Math.atan2(MARKER.y, MARKER.x)/D2R;
 const person = { mesh:null, pts:[], talkUntil:0, lean:0, leanTo:0, open:0, yaw:0, nod:0, smile:0, blinkAt:2, chewUntil:0 };
 { // wheelchair
   const g = new THREE.Group(); g.position.set(MARKER.x, MARKER.y, 0); g.rotation.z = (TO_PERSON+180)*D2R; scene.add(g);   // +x = the way the person faces
@@ -263,13 +264,13 @@ function glassesMesh() {      // a glasses case
 }
 const polar = (r, deg) => [r*Math.cos(deg*D2R), r*Math.sin(deg*D2R)];
 const OBJECTS = [
-  { key:"red cup", words:["red cup","cup","glass","drink","juice","mug","copo","caneca","sumo","beker","glas","kopje","mok","sap"], width:69, h:150, pitch:0, roll:0, grip:[0,50], tip:[46,128], give:"mouth", eat:"sip", home:polar(455,2), mesh:cupMesh() },
-  { key:"green box", words:["green box","pill box","box","pills","tablets","medicine","caixa verde","caixa","comprimidos","medicamentos","doos","pillen","medicijnen"], width:50, h:95, pitch:0, roll:0, grip:[0,50], tip:[25,50], give:"hand", home:polar(440,-25), mesh:pillMesh() },
-  { key:"banana", words:["banana","bananas","banaan"], width:34, h:46, pitch:42, roll:0, grip:[-44,42], tip:[82,30], give:"mouth", eat:"bite", home:polar(415,28), lift:8, plate:112, mesh:bananaMesh() },
-  { key:"apple", words:["apple","apples","appel","maca"], width:71, h:74, pitch:35, roll:0, grip:[0,44], tip:[36,38], give:"mouth", eat:"bite", home:polar(425,54), mesh:appleMesh() },
-  { key:"bowl", words:["bowl","strawberries","strawberry","fruit","kom","schaaltje","schaal","aardbeien","tigela","taca","morangos","fruta"], width:9, open:34, h:75, pitch:55, roll:90, grip:[-58,46], tip:[70,66], give:"mouth", eat:"bite", home:polar(430,82), mesh:bowlMesh() },
-  { key:"glasses", words:["glasses","reading glasses","glasses case","spectacles","bril","leesbril","brillenkoker","oculos","caixa dos oculos"], width:64, h:46, pitch:42, roll:0, grip:[-20,42], tip:[77,24], give:"hand", home:polar(420,118), mesh:glassesMesh() },
-  { key:"blue bottle", back:3, words:["blue bottle","bottle","water","garrafa azul","garrafa","agua","blauwe fles","fles","flesje"], width:60, h:214, pitch:0, roll:0, grip:[0,106], tip:[46,214], give:"mouth", eat:"sip", home:polar(465,156), mesh:bottleMesh() },
+  { key:"red cup", words:["red cup","cup","glass","drink","juice","mug","copo","caneca","sumo","beker","glas","kopje","mok","sap"], width:69, h:150, pitch:0, roll:0, grip:[0,68], tip:[46,128], give:"mouth", eat:"sip", home:polar(485,-3), mesh:cupMesh() },
+  { key:"green box", words:["green box","pill box","box","pills","tablets","medicine","caixa verde","caixa","comprimidos","medicamentos","doos","pillen","medicijnen"], width:50, hold:57, h:95, pitch:0, roll:0, grip:[0,62], tip:[25,50], give:"hand", home:polar(470,-25), mesh:pillMesh() },
+  { key:"banana", words:["banana","bananas","banaan"], width:34, h:46, pitch:42, roll:0, grip:[-44,42], tip:[82,30], give:"mouth", eat:"bite", home:polar(445,20), lift:8, plate:112, mesh:bananaMesh() },
+  { key:"apple", words:["apple","apples","appel","maca"], back:10, width:71, h:74, pitch:25, roll:0, grip:[0,44], tip:[36,38], give:"mouth", eat:"bite", home:polar(455,43), mesh:appleMesh() },
+  { key:"bowl", words:["bowl","strawberries","strawberry","fruit","kom","schaaltje","schaal","aardbeien","tigela","taca","morangos","fruta"], width:9, open:34, h:75, pitch:55, roll:90, grip:[-58,46], tip:[70,66], give:"mouth", eat:"bite", home:polar(460,66), mesh:bowlMesh() },
+  { key:"glasses", words:["glasses","reading glasses","glasses case","spectacles","bril","leesbril","brillenkoker","oculos","caixa dos oculos"], width:64, h:46, pitch:42, roll:0, grip:[-20,42], tip:[77,24], give:"hand", home:polar(450,132), mesh:glassesMesh() },
+  { key:"blue bottle", back:3, words:["blue bottle","bottle","water","garrafa azul","garrafa","agua","blauwe fles","fles","flesje"], width:60, h:214, pitch:0, roll:0, grip:[0,106], tip:[46,214], give:"mouth", eat:"sip", home:polar(495,157), mesh:bottleMesh() },
 ];
 function setDown(o) { scene.add(o.mesh); o.mesh.position.set(o.place[0], o.place[1], o.lift || 0); o.mesh.rotation.set(0, 0, Math.atan2(o.place[1], o.place[0])); }
 for (const o of OBJECTS) {
@@ -293,18 +294,18 @@ J.shoulder = joint(J.yaw, P.yaw, P.shoulder);
 J.elbow = joint(J.shoulder, P.shoulder, P.elbow);
 J.wrist = joint(J.elbow, P.elbow, P.wrist);
 J.roll = joint(J.wrist, P.wrist, P.roll);      // roll axis is +X at z 415
-J.jawL = new THREE.Group(); J.roll.userData.inner.add(J.jawL);
-J.jawR = new THREE.Group(); J.roll.userData.inner.add(J.jawR);
+J.fingers = joint(J.roll, P.roll, [HAND.x, HAND.y, 415]);     // two fingers on one side, the thumb between them on the other
+J.thumb = joint(J.roll, P.roll, [HAND.x, -HAND.y, 415]);
 
 const lensObj = new THREE.Object3D(); J.roll.userData.inner.add(lensObj);
 lensObj.position.set(...LENS.pos);
-const tcpObj = new THREE.Object3D(); J.roll.userData.inner.add(tcpObj); tcpObj.position.set(360,0,415);
-const holdObj = new THREE.Object3D(); J.roll.userData.inner.add(holdObj); holdObj.position.set(360,0,415);
+const tcpObj = new THREE.Object3D(); J.roll.userData.inner.add(tcpObj); tcpObj.position.set(P.wrist[0]+TOOL,0,415);
+const holdObj = new THREE.Object3D(); J.roll.userData.inner.add(holdObj); holdObj.position.set(P.wrist[0]+TOOL,0,415);
 
 const eyeCam = new THREE.PerspectiveCamera(CAM_VFOV, 4/3, 8, 4000);
 scene.add(eyeCam);
 
-const q = { yaw:0, shoulder:0, elbow:0, wrist:0, roll:0, grip:0 };
+const q = { yaw:0, shoulder:0, elbow:0, wrist:0, roll:0, grip:REST };
 let ringMat = null;                                // the light on the base: glows while he talks, red when stopped
 function applyPose() {
   J.yaw.rotation.z = q.yaw*D2R;
@@ -312,8 +313,7 @@ function applyPose() {
   J.elbow.rotation.y = q.elbow*D2R;
   J.wrist.rotation.y = q.wrist*D2R;
   J.roll.rotation.x = q.roll*D2R;
-  const d = q.grip*JAW_MM_PER_DEG;
-  J.jawL.position.y = d; J.jawR.position.y = -d;
+  J.fingers.rotation.z = (q.grip - HAND.drawn)*D2R; J.thumb.rotation.z = -J.fingers.rotation.z;
   // wrist camera pose
   scene.updateMatrixWorld(true);
   const m = J.roll.userData.inner.matrixWorld;
@@ -328,7 +328,7 @@ function applyPose() {
 async function loadArm() {
   const [meta, bin] = await Promise.all([fetch("assets/arm-meta.json").then(r => r.json()), fetch("assets/arm.bin").then(r => r.arrayBuffer())]);
   const target = { base:baseInner, yaw:J.yaw.userData.inner, shoulder:J.shoulder.userData.inner, elbow:J.elbow.userData.inner,
-                   wrist:J.wrist.userData.inner, roll:J.roll.userData.inner, jawL:J.jawL, jawR:J.jawR };
+                   wrist:J.wrist.userData.inner, roll:J.roll.userData.inner, fingers:J.fingers.userData.inner, thumb:J.thumb.userData.inner };
   const mats = {};
   for (const part of meta) {
     const pos16 = new Int16Array(bin, part.o, part.nv*3);
@@ -372,7 +372,7 @@ function tcpWorld() { return new THREE.Vector3().setFromMatrixPosition(tcpObj.ma
 
 // ---------- Motion ----------
 let queue = [], current = null, stopped = false, holding = null;
-const VMAX = 40, VSLOW = 10, VGRIP = 120;            // deg/s
+const VMAX = 40, VSLOW = 10, VGRIP = 90;            // deg/s
 function inSlowZone() { return tcpWorld().distanceTo(MARKER) < 190; }
 function moveJ(target, label, opt) { queue.push(Object.assign({ type:"J", target, label }, opt)); }
 function moveL(points, label) { queue.push({ type:"L", points, label }); }  // list of {q}
@@ -439,12 +439,15 @@ function doStop(reason) {
 }
 function resume() { stopped = false; stopBtn.textContent = T("stop"); setStatus(T("idle")); }
 
-function gripFor(width) { return Math.min(LIM.grip[1], Math.max(0, ((OPEN_MM - width)/2 + 1.5) / JAW_MM_PER_DEG)); }
+function gripFor(width) {                                  // grip angle at which the pads touch something this wide
+  const r = Math.max(0, width/2 - .5), i = Math.max(1, GRIP_R.findIndex(p => p[1] >= r)), a = GRIP_R[i-1], b = GRIP_R[i];
+  return r >= OPEN_MM/2 ? WIDE : a[0] + (b[0]-a[0])*(r-a[1])/(b[1]-a[1]);
+}
 const at = (r, z, yaw) => new THREE.Vector3(r*Math.cos(yaw*D2R), r*Math.sin(yaw*D2R), z);
 // Pulled in close and high: the hand turns on the spot like this, clear of the table and of the person.
 const _tuck = {};
 function tuck(pitch=0) {
-  if (!_tuck[pitch]) search: for (const r of [235,255,275,295]) for (const z of [410,430,390,370,350,330]) { const s = ik(r, 0, z, pitch); if (s) { _tuck[pitch] = { shoulder:s.shoulder, elbow:s.elbow, wrist:s.wrist }; break search; } }
+  if (!_tuck[pitch]) search: for (const r of [265,285,305,325]) for (const z of [410,430,390,370,350,330]) { const s = ik(r, 0, z, pitch); if (s) { _tuck[pitch] = { shoulder:s.shoulder, elbow:s.elbow, wrist:s.wrist }; break search; } }
   return Object.assign({}, _tuck[pitch]);
 }
 const READY = Object.assign({ yaw:0, roll:0 }, tuck(25));         // camera looks down over the table
@@ -459,8 +462,8 @@ function gapToPerson(p) {
   const P = []; const add = (r, z, s, rad) => P.push([r*cy - s*sy, r*sy + s*cy, z, rad]);
   add(e[0], e[1], 0, 62); add((e[0]+w[0])/2, (e[1]+w[1])/2, 0, 55); add(w[0], w[1], 0, 45);
   const hand = (l, s, n, rad) => { const c = Math.cos(p.roll*D2R), d = Math.sin(p.roll*D2R), S = s*c, N = s*d + n; add(w[0]+l*fx+N*fz*-1, w[1]+l*fz+N*fx, S, rad); };
-  for (const l of [90,130,170,205]) for (const s of [-58,0,58]) hand(l, s, 0, 13);
-  hand(140, 0, 95, 18);                                  // camera pod
+  for (const l of [100,140,175,210,234]) for (const s of [-60,0,60]) for (const n of [-24,18]) hand(l, s, n, 14);
+  hand(125, 0, 95, 20);                                  // camera pod
   if (holding) { const o = holding, bx = w[0]+TOOL*fx, bz = w[1]+TOOL*fz; add(bx + o.tip[0]-o.grip[0], bz + o.tip[1]-o.grip[1], 0, 0); add(bx, bz + (o.lift ? 0 : -o.grip[1]), 0, 0); }
   let best = 1e9;
   for (const [x,y,z,r] of P) for (const v of person.pts) { const d = Math.hypot(x-v[0], y-v[1], z-v[2]) - r; if (d < best) best = d; }
@@ -501,7 +504,7 @@ function gripPlan(o) {
   const inL = linePoints(pre, grasp, o.pitch, 14), upL = linePoints(grasp, up, o.pitch, 14), dn = linePoints(up, grasp, o.pitch, 14), out = linePoints(grasp, pre, o.pitch, 14), sPre = ik(pre.x, pre.y, pre.z, o.pitch), sUp = ik(up.x, up.y, up.z, o.pitch);
   return inL && upL && dn && out && sPre && sUp ? { yaw, inL, upL, dn, out, sPre, sUp } : null;
 }
-const openFor = o => gripFor(o.open || OPEN_MM + 3);
+const openFor = o => gripFor(o.open || OPEN_MM + 2);
 function taskFetch(o) {
   if (holding === o) return no(`I'm already holding the ${o.key}.`);
   if (holding) { const h = holding; taskPutBack(); call(() => { const r = taskFetch(o); if (!r.startsWith("Getting")) bot(tr(r, lang)); }); return `I'll put the ${h.key} back first. Getting the ${o.key} next.`; }
@@ -511,7 +514,7 @@ function taskFetch(o) {
   moveJ({ grip:openFor(o), roll:o.roll }, `Opening`);
   moveJ(g.sPre, `Going to the ${o.key}`);
   moveL(g.inL, `Reaching in`);
-  moveJ({ grip:gripFor(o.width) }, `Gripping`);
+  moveJ({ grip:gripFor(o.hold || o.width) }, `Gripping`);
   call(() => { J.roll.userData.inner.attach(o.mesh); holding = o; });
   moveL(g.upL, `Lifting`);
   moveJ(tuck(o.pitch), `Holding it close`);
@@ -541,7 +544,7 @@ function taskWhere(o) {
 }
 function offerPlan(o) {                                   // where the hand must be to hold the object's end KEEP away from the person
   const c = Math.cos(o.pitch*D2R), rP = Math.hypot(MARKER.x, MARKER.y), hand = o.give === "hand";
-  const r = (hand ? 365 : rP - KEEP - (o.back || 0)) - (o.tip[0]-o.grip[0]), z0 = MARKER.z - (o.tip[1]-o.grip[1]) - (o.key === "bowl" ? 45 : 0);
+  const r = (hand ? 395 : rP - KEEP - (o.back || 0)) - (o.tip[0]-o.grip[0]), z0 = MARKER.z - (o.tip[1]-o.grip[1]) - (o.key === "bowl" ? 45 : 0);
   for (const z of hand ? [200,220,240,260,280,300] : [z0]) for (const [back, rise] of [[70,0],[45,25],[30,50],[40,80],[25,70],[25,100],[12,40],[12,70],[0,30]]) {     // comes in level if it can, else a little from above
     const near = at(r, z, TO_PERSON), far = at(r-back, z+rise, TO_PERSON), inL = linePoints(far, near, o.pitch, 30), out = linePoints(near, far, o.pitch, 20), sFar = ik(far.x, far.y, far.z, o.pitch);
     if (inL && out && sFar && [sFar, ...inL].every(x => gapToPerson(Object.assign({}, q, { roll:o.roll }, x)) >= KEEP-1)) return { inL, out, sFar, z, back };
@@ -577,7 +580,7 @@ function taskPutBack() {
   goReady();
   return `Putting the ${o.key} back.`;
 }
-function goReady() { toTuck(25, 0, "Going home"); moveJ({ roll:0, grip:0 }, "Going home"); call(() => setStatus(T("idle"))); }
+function goReady() { toTuck(25, 0, "Going home"); moveJ({ roll:0, grip:REST }, "Going home"); call(() => setStatus(T("idle"))); }
 function taskLook(o) {
   if (!o) { toTuck(holding ? holding.pitch : 25, 0, "Looking at the table"); call(() => { if (!bigCam) toggleView(); setStatus("Looking"); }); return "Looking at the table. The camera view is now big."; }
   if (holding === o) return `I'm holding the ${o.key}.`;
@@ -617,7 +620,7 @@ function taskGrip(open) {
     return taskPutBack();
   }
   if (!open && holding) return `I'm holding the ${holding.key}.`;
-  moveJ({ grip: open ? 0 : 160 }, open ? "Opening" : "Closing"); return open ? "Opening the gripper." : "Closing the gripper.";
+  moveJ({ grip: open ? WIDE : 0 }, open ? "Opening" : "Closing"); return open ? "Opening the gripper." : "Closing the gripper.";
 }
 
 // ---------- Language ----------
@@ -1105,7 +1108,7 @@ Promise.all([loadArm(), loadPerson().catch(() => {      // no person: show where
 })]).then(() => {
   $("loading").remove();
   Object.assign(q, READY);
-  window.__kim = { q, person, OBJECTS, gap:() => gapToPerson(q), state:() => ({ stopped, busy:busy(), speaking, holding:holding && holding.key, lang, offer }), missed, setLang, view, orbit, handle, speed:k => { warp = k; } };   // for the tests
+  window.__kim = { q, person, arm:J, THREE, OBJECTS, gap:() => gapToPerson(q), state:() => ({ stopped, busy:busy(), speaking, holding:holding && holding.key, lang, offer }), missed, setLang, view, orbit, handle, speed:k => { warp = k; } };   // for the tests
   applyPose(); setLang(hear);
   requestAnimationFrame(frame);
 }).catch(err => { $("loading").textContent = "This page couldn't load the 3D scene. " + err.message; });

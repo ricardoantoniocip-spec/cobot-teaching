@@ -1,6 +1,6 @@
 # Robotonic one-page website (assistive arm)
 
-One static page: `index.html` (Inter from Google Fonts, system font on Apple devices), plus `media/` (demo video + poster). No build step. Style: clean product-page layout (2026-12-22), teal accent.
+One static page: `index.html` (Inter from Google Fonts, system font on Apple devices), plus `media/` (demo video + poster). To deploy, run `sh website-assistive/build_site.sh OUT_DIR` and deploy that folder: it adds the videos and Kimmy (`website-kimmy/`, live at /kimmy). Never deploy this folder alone, or /kimmy disappears. Style: clean product-page layout (2026-12-22), teal accent.
 
 - Contact email: Ricardo.Cipriano@robotonic.eu (Zoho, since 2026-12-22).
 - Live: https://robotonic.eu (Netlify project "robotonic", deployed by upload, not linked to this repo).
