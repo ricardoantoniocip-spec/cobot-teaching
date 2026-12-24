@@ -36,6 +36,7 @@ class Link:
     mesh: str | None = None  # CAD mesh (STL, metres) drawn instead of the boxes
     mesh_offset: tuple = (0.0, 0.0, 0.0)  # where the mesh's origin sits in the link frame
     inertia: tuple | None = None  # full 3x3 about the COM from the CAD; None = rough box estimate
+    collision_parts: list | None = None  # vertex arrays (mesh coords): convex pieces for contact (fingers)
 
 
 @dataclass
@@ -110,6 +111,8 @@ class FingerJoint:
 FINGER_LINKS: list[Link] = []  # moving fingers: only with the CAD export (stand-in has fixed box fingers)
 FINGER_JOINTS: list[FingerJoint] = []
 MODEL_NAME = "robotonic_arm_standin"
+CAMERA: dict | None = None  # wrist camera from the CAD export (set by the loader)
+GRIP_OPENING: list | None = None  # CAD table: grip angle (deg, absolute) -> finger opening (mm)
 SHOULDER_SPRING_NM = 0.0  # balance springs as a shoulder torque assist: -K sin(shoulder); set by the CAD loader
 
 TOOL_X = 0.128  # grip point past the roll frame (three-finger gripper; two-finger was 0.110)
@@ -208,7 +211,8 @@ def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
 
 
 def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, sites: list | None = None,
-            payload_geom: str = 'type="cylinder" size="0.035 0.045"', floor_z: float = 0.0) -> str:
+            payload_geom: str = 'type="cylinder" size="0.035 0.045"', floor_z: float = 0.0,
+            collide: tuple = (), hand_extra: str = "") -> str:
     """MuJoCo model: same bodies, position servos with the drive torque as force limit, optional table scene.
 
     The base is welded to the world (the real base must be clamped, see the CAD note)."""
@@ -223,8 +227,15 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
                  f'{indent}  <inertial pos="{_f(link.com)}" mass="{link.mass}" '
                  f'fullinertia="{ixx:.6g} {iyy:.6g} {izz:.6g} {ixy:.6g} {ixz:.6g} {iyz:.6g}"/>']
         if link.mesh:
+            touch = 'contype="1" conaffinity="1" condim="4" friction="1.5 0.02 0.002" solref="0.004 1"'
+            whole = link.name in collide and not link.collision_parts
+            con = touch if whole else 'contype="0" conaffinity="0"'
             lines.append(f'{indent}  <geom type="mesh" mesh="{link.name}" pos="{_f(link.mesh_offset)}" '
-                         f'rgba="{_f(link.geoms[0].rgba if link.geoms else GREY)}" contype="0" conaffinity="0"/>')
+                         f'rgba="{_f(link.geoms[0].rgba if link.geoms else GREY)}" {con}/>')
+            if link.name in collide and link.collision_parts:
+                for i in range(len(link.collision_parts)):
+                    lines.append(f'{indent}  <geom type="mesh" mesh="{link.name}_c{i}" pos="{_f(link.mesh_offset)}" '
+                                 f'group="3" rgba="1 0 0 0.3" {touch}/>')
         if joint:
             lo, hi = joint.limit_deg
             lines.append(f'{indent}  <joint name="{joint.name}" axis="{_f(joint.axis)}" range="{lo} {hi}" '
@@ -236,6 +247,8 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
                 shape = f'type="cylinder" size="{g.size[0]:.6g} {g.size[1] / 2:.6g}" quat="{_f(_AXIS_QUAT[g.axis])}"'
             lines.append(f'{indent}  <geom {shape} pos="{_f(g.pos)}" rgba="{_f(g.rgba)}" contype="0" conaffinity="0"/>')
         if link.name == "hand":
+            if hand_extra:
+                lines.append(f"{indent}  {hand_extra}")
             lines.append(f'{indent}  <site name="tool" pos="{_f(PAYLOAD_POS)}" size="0.008" rgba="1 0.3 0.2 1"/>')
             if payload_kg > 0:
                 lines.append(f'{indent}  <body name="payload" pos="{_f(PAYLOAD_POS)}">'
@@ -266,8 +279,13 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
             continue
         acts.append(f'    <position name="{j.name}" joint="{j.name}" kp="{j.torque_nm / math.radians(5.0):.4g}" '
                     f'forcerange="{-j.torque_nm} {j.torque_nm}" forcelimited="true"/>')
+    excl = ['    <exclude body1="thumb" body2="fingers"/>'] if collide else []
     eq = [f'    <joint joint1="{j.name}" joint2="{j.mimic}" polycoef="0 1 0 0 0"/>' for j in FINGER_JOINTS if j.mimic]
     meshes = [f'    <mesh name="{lk.name}" file="{lk.mesh}"/>' for lk in LINKS + FINGER_LINKS if lk.mesh]
+    for lk in LINKS + FINGER_LINKS:
+        if lk.name in collide and lk.collision_parts:
+            for i, v in enumerate(lk.collision_parts):
+                meshes.append(f'    <mesh name="{lk.name}_c{i}" vertex="{" ".join(f"{x:.5f}" for x in v.ravel())}"/>')
     return "\n".join([
         f'<mujoco model="{MODEL_NAME}">',
         '  <compiler angle="degree" autolimits="true"/>',
@@ -278,6 +296,7 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
         "  <worldbody>", *world, "  </worldbody>",
         "  <actuator>", *acts, "  </actuator>",
         *(["  <equality>", *eq, "  </equality>"] if eq else []),
+        *(["  <contact>", *excl, "  </contact>"] if excl else []),
         "</mujoco>",
     ])
 

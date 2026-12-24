@@ -5,6 +5,7 @@
   export DIR        write robotonic_arm.urdf (Isaac Sim, fast IK) and robotonic_arm.xml (MuJoCo) into DIR
   view              open the MuJoCo viewer with the arm and its servo sliders
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
+  pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
   jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
   speed             "get my cup" -> mouth marker -> put back: time per move, what limits it, peak torques
 """
@@ -24,6 +25,10 @@ def main(argv=None) -> int:
     from . import model
     from .speedtest import use_cad
 
+    if cmd == "pickbench":
+        from .pickbench import main as pb
+
+        return pb(rest)
     if cmd == "jobs":
         from .jobs import main as jobs
 
