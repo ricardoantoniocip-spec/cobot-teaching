@@ -735,6 +735,7 @@ const CHAT = [
   [/\b(call|phone|ring|bel|bellen|ligar|liga|telefonar)\b.*\b(daughter|son|family|ana|dochter|zoon|familie|filha|filho|familia)\b|\b(call|bel|ligar) (her|haar|ela)\b/, null, [{ do:"call", who:"family" }]],
   [/\b(nurse|carer|caregiver|verpleeg\w*|verzorg\w*|enfermeir[oa]|cuidador[a]?)\b/, null, [{ do:"call", who:"carer" }]],
   [/\b(remember|onthoud|lembra te|lembre se)\b/, "no_memory"],
+  [/\b(died|passed away|funeral|i miss|in hospital|overleden|begrafenis|ik mis|ziekenhuis|morreu|faleceu|saudades|no hospital)\b/, "sad"],
   [/\b(thirsty|sip|dorst|sede)\b/, "thirsty"],
   [/\b(hungry|snack|honger|trek|fome)\b/, "hungry"],
   [/\b(something sweet|dessert|iets lekkers|toetje|sobremesa|algo doce)\b/, "sweet"],
@@ -768,6 +769,8 @@ const CHAT = [
 ];
 const YES_RE = /^(yes|yeah|yep|sure|please|ok|okay|yes please|go ahead|ja|graag|ja graag|goed|sim|pode ser|pode|claro|por favor|sim por favor)$/;
 const NO_RE = /^(no|nope|no thanks|no thank you|not now|nee|nee dank je|nee bedankt|nao|nao obrigado|nao obrigada|agora nao)$/;
+const HEAVY = ["sad", "lonely", "lonely2", "worried", "slept_bad", "pain", "crisis", "emergency"];   // never followed by a cheerful line
+const kind = ids => ids.some(id => HEAVY.includes(id)) ? ids.filter(id => HEAVY.includes(id) || id === "tell_more") : ids;
 const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 
 let busyText = false, offer = null, offerAt = 0;
@@ -815,7 +818,7 @@ async function handle(text) {
   const v = await askClaude(text); busyText = false;
   if (stopped) return;
   setStatus(T("idle"));
-  const ids = v && Array.isArray(v.lines) ? v.lines.filter(id => LINES[id]).slice(0, 2) : [];
+  const ids = v && Array.isArray(v.lines) ? kind(v.lines.filter(id => LINES[id]).slice(0, 2)) : [];
   const cmds = v && Array.isArray(v.commands) ? v.commands : [];
   if (v && ["en", "nl", "pt"].includes(v.lang)) lang = v.lang;
   if (cmds.length) return obey(cmds);
@@ -1027,6 +1030,7 @@ function layout() {
 }
 let L = layout();
 window.addEventListener("resize", () => { L = layout(); });
+if (window.ResizeObserver) new ResizeObserver(() => { L = layout(); }).observe($("stage"));   // it shrinks when a notice shows
 
 function drawBoxes(cam, rect) {
   // what a detector would box in this camera's image
