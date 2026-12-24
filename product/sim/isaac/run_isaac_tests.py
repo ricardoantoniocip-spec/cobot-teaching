@@ -101,7 +101,7 @@ root = None
 try:  # Isaac Sim 6.x importer: URDF -> USD file, then referenced into the stage
     from isaacsim.asset.importer.urdf import URDFImporter, URDFImporterConfig
 
-    usd_file = str(args.out / "robotonic_arm.usd")
+    usd_file = "/tmp/robotonic_usd"  # local disk: loading from the mounted bucket is slow
     kw = dict(urdf_path=str(URDF), usd_path=usd_file, merge_mesh=False, allow_self_collision=True)
     try:
         cfg = URDFImporterConfig(**kw)
@@ -111,6 +111,11 @@ try:  # Isaac Sim 6.x importer: URDF -> USD file, then referenced into the stage
     log("importer 6.x wrote", out_path)
     arm_prim = stage.DefinePrim("/World/arm", "Xform")
     arm_prim.GetReferences().AddReference(str(out_path or usd_file))
+    vs = arm_prim.GetVariantSets()
+    if vs.HasVariantSet("Physics"):  # the converter keeps physics in a variant: pick PhysX
+        names_ = vs.GetVariantSet("Physics").GetVariantNames()
+        vs.GetVariantSet("Physics").SetVariantSelection("physx" if "physx" in names_ else "physics")
+        log("physics variants", names_)
     for _ in range(2):
         app.update()
     for p in stage.Traverse():
