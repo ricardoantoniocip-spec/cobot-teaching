@@ -137,12 +137,14 @@ for a_ in ("wrist", "hand"):  # same exclusions as MuJoCo: the wrist/hand pieces
             UsdPhysics.FilteredPairsAPI.Apply(pa_).CreateFilteredPairsRel().AddTarget(b_.GetPath())
 pad = physics_material("/World/finger_pads", 1.5)  # MuJoCo finger geoms: friction 1.5
 n_pad = 0
-for p in stage.Traverse():
+for p in stage.Traverse():  # colliders may sit in their own scope: match the link name anywhere in the path
     sp = str(p.GetPath())
-    if (sp.startswith(str(th.GetPath())) or sp.startswith(str(fi.GetPath()))) and p.HasAPI(UsdPhysics.CollisionAPI):
+    if sp.startswith(robot_path) and ("/thumb" in sp or "/fingers" in sp) and p.HasAPI(UsdPhysics.CollisionAPI):
         UsdShade.MaterialBindingAPI.Apply(p).Bind(pad, UsdShade.Tokens.strongerThanDescendants, "physics")
         n_pad += 1
 log("finger pad material on", n_pad, "colliders")
+if n_pad == 0:  # show where the colliders are, to fix this next time
+    log("colliders:", [str(p.GetPath()) for p in stage.Traverse() if str(p.GetPath()).startswith(robot_path) and p.HasAPI(UsdPhysics.CollisionAPI)][:12])
 
 art = Articulation(prim_path=root, name="arm")
 world.scene.add(art)

@@ -519,6 +519,9 @@ def main(argv=None) -> int:
     ap.add_argument("--look", type=Path, help="learned look policy JSON from lookrl (default: camera straight above)")
     ap.add_argument("--scan", choices=("default", "startup"), default="default",
                     help="startup = 8-look sweep at two distances, as done once when a conversation starts")
+    ap.add_argument("--near", action="store_true", help="only scenes where the asked cup is closer than 35 cm")
+    ap.add_argument("--wrist-limit", type=float, help="wrist pitch range ± this many degrees (joint limit only)")
+    ap.add_argument("--look-pitch", type=float, help="hand pitch (deg) that points the camera straight down (v7.4: -45)")
     ap.add_argument("--v2", action="store_true", help="Kimmy v2 behaviour: start-up scan, look again, flatter grips")
     ap.add_argument("--fingers-only", action="store_true", help="old contact model: only the fingers touch objects")
     ap.add_argument("--fovy", type=float, help="try another lens: vertical view angle, degrees")
@@ -542,6 +545,13 @@ def main(argv=None) -> int:
         print(json.dumps(summary(lines), indent=2))
         return 0
     print("model:", "CAD export" if use_cad(a.cad) else "box stand-in", flush=True)
+    if a.wrist_limit:
+        for j in model.JOINTS:
+            if j.name == "wrist_flex":
+                j.limit_deg = (-a.wrist_limit, a.wrist_limit)
+    if a.look_pitch is not None:
+        global LOOK_PITCH
+        LOOK_PITCH = math.radians(a.look_pitch)
     det = make_detector(a.detector)
     seed = a.start_seed if a.start_seed is not None else (max((r["seed"] for r in lines), default=-1) + 1)
     if a.pictures:
@@ -550,6 +560,9 @@ def main(argv=None) -> int:
     done = 0
     with a.out.open("a") as fh:
         while (t_end and time.time() < t_end) or (not t_end and done < a.trials):
+            if a.near and math.hypot(*make_scene(np.random.default_rng(seed))[0][0].xy) >= 0.35:
+                seed += 1
+                continue
             try:
                 r = trial(seed, det, a.pictures)
             except Exception as e:  # one broken scene must not stop a 4 h run
