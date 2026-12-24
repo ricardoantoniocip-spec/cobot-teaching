@@ -31,7 +31,7 @@ v6 is a planning design. Nobody has built it, and the stress numbers are estimat
 | Step | Waits for | Why |
 | --- | --- | --- |
 | Order wave 2 and print the rest of the structure | Your own check of the 12 points in the [v6 review doc](https://claude.ai/artifact/8JonZb1jFhGRxTjY4dEac1) **and** stage 1 passing | The shoulder results may change the design (brake, gear material, spring size). Printing \~2.5 kg of PETG-CF first could waste it. |
-| Print the rest of the arm | v6 print plates exported (see the last section) | Plates exist only for v4. v4 has the old two-finger gripper and the old base. |
+| Print the rest of the arm | v7 print plates (coming from the CAD thread) | v7 corrects the RA-1 bolt pattern, adds belt covers, makes the base plate fit the A1 and adds the safety changes. v4 plates have the old gripper and base. |
 | Connect the 24 V brick to the full arm (stage 6) | A qualified engineer’s check of the [design review pack](https://claude.ai/artifact/HAw5HKget6U65M8tD31BJw), wiring and stop chain | 280 W, six servos and a 55 N·m stall at the shoulder. A wiring or stop mistake can hurt someone. |
 | Anyone other than you within reach of the moving arm | That same check, plus stage 6 passing | Reach is about 0.58 m. Keep everyone else outside it. |
 | Anything near a face, the “mouth” task on a person | Engineer check, a risk file, and the medical device route ([regulatory plan](https://claude.ai/artifact/9Aacy6dJtxfKSL1V9xJYbo)) | Use the mouth marker only, never a real face. |
@@ -53,7 +53,7 @@ This stage costs almost nothing, and you can do it the week you’re back from M
 - [ ] **Fit the hardened-steel hotend on the A1.** On the A1 this is a whole hotend swap, not just a nozzle. PETG-CF wears a brass nozzle out in a few hundred grams.
 - [ ] **Run the A1 calibrations** (flow dynamics, plus a flow-rate test in Bambu Studio) for each filament: PLA, PETG, PETG-CF and TPU.
 - [ ] **Fit test in PLA:** print the RA-1 `sun`, one `planet` and the `ring_housing` from project files `gearbox-ra1/120-servo/stl/`. The planet should turn round the sun inside the ring with no tight spot. A 683ZZ should press into the planet by hand or with a vise, and not fall out.
-- [ ] **Insert test:** print a small block with M3, M4 and M5 holes in PETG-CF. Press heat-set inserts at about 240 °C, then screw in and tighten firmly. Pass: the insert doesn’t spin or pull out.
+- [ ] **Insert test:** print a small block with M3, M4 and M5 holes in PETG-CF. Use the v6 fit-test coupon (arm-full-cad/v6/plates/, fit-test folder): 6810 seats at 65.0 and 65.2 mm, 6802 seats at 24.0 and 24.2 mm, a 61816 section and insert holes. Note which seat size fits best and tell the CAD thread. Press heat-set inserts at about 240 °C, then screw in and tighten firmly. Pass: the insert doesn’t spin or pull out.
 - [ ] **Bench power:** a lab supply with a current limit (0-30 V, 10 A) is the safest way to run one servo. It shows the current, and it cuts off before anything burns. A plain 12 V 10 A supply with an 8 A inline fuse also works.
 - [ ] **Bus adapter:** check that your Waveshare-style board is rated for 12 V. If it isn’t, use a 12 V-rated one for the STS3250. Keep the jumpers on B (USB) as on COM4.
 - [ ] **Software:** in the `C:\dev\venvs\teach` venv, check that LeRobot lists `sts3250` in `lerobot/motors/feetech/tables.py`. Have `hardware/so101/motor_setup.py` ready to set IDs. The bench test programs come from the thread [Write the arm start-up software](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArHi8Ja5ZzVjVk21QFZw7oRs).
@@ -105,7 +105,7 @@ Order in four waves, so money only goes out once the stage before has passed. No
 
 ## Printing on the A1
 
-Print the RA-1 gearbox first: its files exist now. The v6 arm parts need exporting first (see the last section). Walls and infill below are the CAD’s values. Bambu Studio shows the time and grams for each plate.
+Print the RA-1 gearbox first: its files exist now. For the arm parts, print the v6 fit-test coupon (arm-full-cad/v6/plates/, fit-test folder) now, and wait for the v7 plates for the rest. Walls and infill below are the CAD’s values. Bambu Studio shows the time and grams for each plate.
 
 ### Settings per material
 
@@ -166,7 +166,7 @@ One STS3250 inside one RA-1 (1:7) drives a lever with weights on it. This tests 
 1. Before fitting the servo, assemble the gears by hand (RA-1 steps 3-5 in `hardware/gearbox/README.md`). Turn the carrier by hand. **Pass:** smooth all the way round, no tight spot.
 2. Fit the servo: push it up into `servo_cradle`, fix it with 4 × M2 × 6, then screw `sun` onto the horn (4 × M3 × 10 self-tapping). Bolt on `ring_housing` (6 × M3 × 40), the carrier, then `top_cap` with its 6810.
 3. Clamp the gearbox to a plywood board with the axis level, so the lever swings up and down like the shoulder.
-4. Lever: an aluminium flat bar, 30 × 5 × 400 mm. Drill 6 × 3.2 mm holes on a 40 mm circle at one end (the output pattern; a paper template is fine), plus hanging holes at 100, 200 and 300 mm. Torque (N·m) = kg × 9.81 × metres from the axis. 1 kg at 300 mm = 2.9 N·m. The bar itself adds about 0.3 N·m.
+4. Lever: an aluminium flat bar, 30 × 5 × 400 mm. Drill 6 × 3.2 mm holes on a 32 mm circle, the first at 30°, at one end. That’s the RA-1 output pattern: 6 × Ø2.5 mm holes, 8 mm deep, on its Ø50 mm hub. Fix the bar with M3 self-tapping screws, no more than 8 mm into the hub. A paper template is fine, plus hanging holes at 100, 200 and 300 mm. Torque (N·m) = kg × 9.81 × metres from the axis. 1 kg at 300 mm = 2.9 N·m. The bar itself adds about 0.3 N·m.
 5. Glue the AS5600 magnet on the lever’s outer face, exactly on the axis. Hold the AS5600 board 1-3 mm from it on a bracket clamped to the board. Wire it to the ESP32 (I2C, 3.3 V).
 
 ### Wiring checks before power
@@ -208,7 +208,7 @@ Now the real v6 shoulder: turret, gearbox pod, 1:2 belt (1:14 overall), bearing 
 1. Clamp the `turret` to the board by its pedestal. The base isn’t needed yet.
 2. Press the two 6810s into `shoulder_bearing` and fit it in the turret. Screw on the `pivot_cap`.
 3. Bolt `gearbox_pod` to the back of the turret (4 × M5 × 60 into inserts), loose for now. Move the RA-1 from 1A into the pod.
-4. Bolt the 30T `pulley` to the RA-1 output with 6 × M3 (no set screw). Bolt the 60T `pulley_spoked` to the outside of the left shoulder plate with 6 × M3 × 20.
+4. Bolt the 30T `pulley` to the RA-1 output (no set screw). In v6 the pulley and fork plate holes (40 mm circle) don't match the real RA-1 hub (32 mm circle), so use the v7 plates for this stage. Bolt the 60T `pulley_spoked` to the outside of the left shoulder plate with 6 × M3 × 20.
 5. Assemble left plate, `upper_beam`, right plate (3 × M4 per plate, 8 mm deep inserts).
 6. Loop the 500-5M-20 belt over both pulleys. Slide the pod back to tension it, then tighten the 4 M5s. Rule of thumb: you can twist the long span about 90° by hand, and no further.
 7. Springs: Dyneema cord from each spring over the turret pulley (70 mm from the axis) to the plate pin (30 mm from the axis). **The spring anchor under the pod isn’t drawn in the CAD yet.** Make a temporary anchor and note where it ended up. Safety glasses on.
@@ -372,7 +372,7 @@ These come from the [standards gap list](https://github.com/ricardoantoniocip-sp
 | S1 | Power-off sag, 1 kg at full reach | Stage 6, **before anyone sits near the arm** | Arm stretched, 1 kg in the gripper, `bench sag --seconds 60` on every joint, ruler under the hand | Hand drops ≤ 50 mm in 60 s and never faster than 20 mm/s (proposal). Otherwise nobody sits in front of it. |  |
 | S2 | Stop time, button to standstill | Stage 6 | `bench stop` at full speed, arm stretched, plus a 240 fps phone video | Motion stops before the relay cuts at 0.5 s. Record the time and the hand travel. |  |
 | S3 | Relay weld fault | Stage 3, once the second relay is in the design (gap 4) | Power off, bridge one relay’s contacts with a wire to fake a weld, power on | Start-up self-test flags the stuck relay and refuses to enable. The e-stop still cuts the servo rails through the second relay. |  |
-| S4 | Force at the face marker | Stage 6 | Digital push-pull force gauge (about EUR 30-60) clamped at the mouth marker. The arm runs its slow-zone approach and touches it on purpose. | Peak force 10-20 N (proposal; users can't pull away). 65 N (ISO/TS 15066 face, healthy workers) is only the outer reference. Final value from the engineer or lab. |  |
+| S4 | Force at the face marker | Stage 6 | Digital push-pull force gauge (about EUR 30-60) clamped at the mouth marker. The arm runs its slow-zone approach and touches it on purpose. | Peak force 10-20 N (proposal; users can’t pull away). 65 N (ISO/TS 15066 face, healthy workers) is only the outer reference. Final value from the engineer or lab. |  |
 | S5 | Tool speed in the slow zone | Stage 6 | Log the tool point from the twin and the encoders during the cup approach | ≤ 50 mm/s inside the slow zone (proposal, to fix in the software spec) |  |
 | S6 | Surface temperature after 1 h | Stage 6 | 1 h of repeated cup moves, then a kitchen IR thermometer on the servo cases, the base shell and the control box lid | Surfaces a hand may touch ≤ 48 °C, surfaces the user may rest on ≤ 43 °C (IEC 60601-1 values as I recall them, to confirm) |  |
 | S7 | Tip test, table clamp | Stage 6 | Arm stretched with 1 kg, push 50 N down then 25 N sideways at the hand with the luggage scale | Base doesn’t lift or slide |  |
@@ -413,7 +413,7 @@ Send the reviewer the [design review pack](https://claude.ai/artifact/HAw5HKget6
 | --- | --- | --- |
 | RA-1 120 mm gearbox STLs (stage 0-2) | project files `gearbox-ra1/120-servo/stl/` | Yes |
 | v6 assembly STEP, render, assembly video | project files `arm-full-cad/v6/` | Yes |
-| **v6 print plates (3MF + STL)** | will go in `arm-full-cad/v6/plates/` | **No.** Asked the CAD thread [Design the full robot arm in CAD](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArNVtmy3yQhZ9LU26RQASmQi) to export them. Don’t print the v4 plates: they have the old gripper and base. |
+| **v6 print plates (3MF + STL)** | `arm-full-cad/v6/plates/ (one 3MF + STL per part, in stage folders, plus a fit-test folder)` | **Exported 24 Dec. Print only the fit-test coupon from them now: v7 will change some stage 1 parts (fork plate holes, belt cover) and the base plate, so wait for the v7 plates for the rest. Exported by** the CAD thread [Design the full robot arm in CAD](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArNVtmy3yQhZ9LU26RQASmQi) . Don’t print the v4 plates: they have the old gripper and base. |
 | Wiring diagram | project files `arm-full-cad/wiring-diagram-v4.png` | Yes (v4 wiring still applies) |
 | Bench test programs | repo `product/arm`, from [Write the arm start-up software](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArHi8Ja5ZzVjVk21QFZw7oRs) | In progress |
 
@@ -423,7 +423,8 @@ I found these while writing the book. They’re for you and the reviewer to deci
 
 - [ ] **Gear stress with the STS3250.** The RA-1 120 teeth were sized at about 10 MPa for an STS3215 stall (1.9 N·m). An STS3250 stalls at 4.9 N·m, which is roughly 2.6× that (my estimate). Only the software torque cap (32 %, about 1.57 N·m) keeps the PETG gears safe. Ask the reviewer whether that’s acceptable, or whether the gears should be nylon or PETG-CF.
 - [ ] **STS3250 fit.** The RA-1 cradle was measured from an STS3215 STEP. The STS3250 is said to share the same body: measure it in stage 0.
-- [ ] **Bench lever bolt pattern.** I’ve assumed the RA-1 output takes 6 × M3 on a 40 mm circle (the pulley pattern). Asked the CAD thread to confirm.
+- [ ] **Base plate too big for the A1.** At 275 × 160 mm it doesn't fit the 256 mm bed. The CAD thread is fixing it in v7.
+- [ ] **Bench lever bolt pattern (answered).** The real RA-1 hub has 6 × Ø2.5 mm on a 32 mm circle, not the 40 mm drawn in the arm CAD. The CAD thread is correcting the fork plates in v7. The stage 1A lever uses 32 mm.
 - [ ] **Spring anchor** under the pod isn’t drawn. Stage 1B finds where it goes.
 - [ ] **Elbow has no balance spring.** The stage 2 sag test decides whether it needs one.
 - [ ] **Gripper fingers** pass the stress test at factor 2.0 only. Stage 5 caps grip force at 15 N.
