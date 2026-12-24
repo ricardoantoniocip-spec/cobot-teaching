@@ -444,7 +444,7 @@ def t2_sweep():
 def compare(t, r):
     mj = t["mujoco"]
     r["mujoco_peak_torque_nm"] = mj["peak_torque_nm"]
-    r["mujoco_hand_lag_mm"] = mj["worst_hand_lag_mm"]
+    r["mujoco_hand_lag_mm"] = mj.get("worst_hand_lag_mm", mj.get("hand_lag_mm"))
     diffs = {n: round(100 * abs(r["peak_torque_nm"][n] - mj["peak_torque_nm"][n]) / max(mj["peak_torque_nm"][n], 0.5), 1)
              for n in ARM[1:4]}
     r["torque_diff_pct"] = diffs
