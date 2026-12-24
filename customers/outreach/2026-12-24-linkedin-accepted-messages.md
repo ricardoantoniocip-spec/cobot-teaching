@@ -1,6 +1,6 @@
 # Messages to the 9 people who accepted on LinkedIn
 
-Drafted 2026-12-24. **NOT approved, nothing sent.** Proposed: Monday 4 January 2027, from Ricardo's laptop. If approved, skip the website form to Remarkable (6 January), because Pete Horsley founded it.
+Drafted 2026-12-24. **APPROVED by Ricardo 2026-12-24 09:39 UTC ("Do both in tha day"). Not sent yet.** All 9 go out Monday 4 January 2027 from his laptop. The Remarkable website form goes the same day (hubs thread), so Pete Horsley gets both.
 
 ## Wendy Moyle, professor, Griffith University
 
