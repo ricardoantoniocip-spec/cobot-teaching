@@ -31,7 +31,7 @@ Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.
 
 ## The free app (`app/`)
 https://ricardocipriano-kimmy.static.hf.space (a public static Space on Hugging Face, free). The same page without any paid service: no Claude chat, no Google. `app/app-mode.js` answers both service calls on the page itself; on iPhones, iPads and browsers without speech recognition `app/listen-worker.js` turns speech into text on the device, with the free Kroko models (71 MB English, 156 MB Dutch or Portuguese, downloaded once).
-- Make it: `cd app && npm i && node build.mjs ../public OUT`. On Hugging Face the build fetches the voice and 3D files from the app that is online now, or else from robotonic.eu/kimmy. A new version of a page file (app.js, ears.js, style.css, speech.js) only gets in if you put it in the Space too. Change the files there in one go, README.md last.
+- Make it: `cd app && npm i && node build.mjs ../public OUT`. On Hugging Face the build fetches the voice and 3D files from the app that is online now, or else from robotonic.eu/kimmy. A new version of a page file (app.js, ears.js, style.css, speech.js) only gets in if you put it in the Space too. The Space has its own copy of `style.css`, so upload that one after a change to `public/style.css`. Change the files there in one go, README.md last.
 - Update it: put the text files of `app/` in the Space `ricardocipriano/kimmy`. `rules.json` holds the changes to `public/app.js` that robotonic.eu doesn't have yet.
 - Test it: `python test/make_app_sounds.py SOUNDS`, then `node test/app.test.cjs OUT SOUNDS MODELS en` (also nl, pt; `AGAIN=1` for repeat visits), or with the online address instead of OUT.
 - Not tested: a real iPhone, Android.
