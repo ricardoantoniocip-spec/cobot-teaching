@@ -8,6 +8,8 @@
 
 **Voice (24 Dec):** Ricardo tried it on his iPhone and chose voice 2 ("george"). The other two are off the page. He heard Kimmy only through the earpiece, so the page now closes the microphone and asks for the loud speaker before he talks.
 
-**Still open:** Ricardo checks the loud speaker on his iPhone; a test on an Android phone.
+**Voices to Google on iPhones (24 Dec):** Ricardo chose this on a decision card. The page records each sentence on iPhones and iPads, and in browsers without speech recognition, and Google's Gemini turns it into text. This ends the promise that we never receive voices: visitors are told and must agree first, we keep nothing, and Google says it keeps recordings up to 55 days to check for misuse (https://ai.google.dev/gemini-api/docs/abuse-monitoring). Why: Safari's own speech recognition stops hearing people after a few turns (https://bugs.webkit.org/show_bug.cgi?id=321436). Limit: 1,500 sentences a month, on the free Netlify credits. What would change it: Apple fixes Safari, or a speech program that runs well on the phone itself.
+
+**Still open:** Ricardo checks the conversation and the loud speaker on his iPhone; a test on an Android phone.
 
 **What would change it:** many visitors (then the paid Netlify plan), or people finding the recorded sentences too limited (then a paid live voice).

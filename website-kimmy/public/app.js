@@ -990,13 +990,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // iPhones and iPads (every browser there is Safari inside), and browsers without speech recognition, use our own ears (ears.js).
 const APPLE_TOUCH = /iP(hone|ad|od)/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 let ears = null, canHear = false;                        // canHear: our own speech-to-text is switched on
-fetch("/api/hear").then(r => r.ok ? r.json() : null).then(v => { canHear = !!(v && v.hear) && !!(navigator.mediaDevices && window.AudioWorkletNode); }).catch(() => {});
+const askHear = () => fetch("/api/hear").then(r => r.ok ? r.json() : null).then(v => { canHear = !!(v && v.hear) && !!(navigator.mediaDevices && window.AudioWorkletNode); }).catch(() => {});
+askHear();
 const ownEars = () => canHear && (APPLE_TOUCH || !SR);
 function makeEars() {
   return Ears({ lang:() => hear, trace,
     onVoice:() => { personTalking(); setTalk("hearing"); },
     onState:s => { if (convo && !speaking) setTalk(s); },
-    onText:t => { if (!convo) return; micFails = 0; note(""); lang = hear; handle(t); },
+    onText:t => { if (!convo) return; lastHeard = performance.now(); micFails = 0; note(""); lang = hear; handle(t); },
     onFail:why => {
       if (why === "net" && ++micFails < 3) { if (convo && !speaking) setTalk("listening"); return note(T("again")); }
       stopTalk(); note(T(why === "denied" ? "denied" : why === "off" ? "earsOff" : "micLost"));
@@ -1047,6 +1048,7 @@ function stopTalk() { convo = false; pauseListening(); setTalk("off"); }
 function startTalk() { note(""); micFails = 0; convo = true; if (ownEars()) ears = ears || makeEars(); else { ears = null; rec = rec || makeRec(); } listen(); if (!ears) setTalk("listening"); }
 $("talkBtn").addEventListener("click", async () => {
   if (convo) return stopTalk();
+  if (APPLE_TOUCH && !canHear) await Promise.race([askHear(), sleep(2500)]);     // it may have failed while the page loaded
   if (!SR && !ownEars()) { note(T("noMic")); $("say").focus(); return; }
   if (agreed) return startTalk();
   if (!ownEars()) await Promise.race([checkLocal(), sleep(800)]);

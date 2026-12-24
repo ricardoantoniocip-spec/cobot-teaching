@@ -5,7 +5,7 @@
 //   const ears = Ears({ lang, onText, onVoice, onState, onFail }); await ears.open(); await ears.close();
 "use strict";
 const Ears = ({ lang, onText, onVoice, onState, onFail, trace = () => {} }) => {
-  const QUIET_MS = 800, MIN_MS = 220, MAX_MS = 12000, PRE_MS = 350, RATE = 16000;
+  const QUIET_MS = 700, MIN_MS = 220, MAX_MS = 12000, PRE_MS = 350, RATE = 16000;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const within = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error("timeout"); })]);
   let turn = 0, stream = null, ctx = null, watch = 0, tries = 0;

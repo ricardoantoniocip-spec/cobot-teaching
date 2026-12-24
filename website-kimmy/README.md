@@ -11,7 +11,7 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 
 ## Limits and privacy
 - Monthly limit: `KIMMY_MONTHLY_ANSWERS` (default 1000). After that the page uses its built-in answers. Also 15 requests a minute per visitor and 40 answers per visit.
-- The browser turns speech into text, on the device where it can, otherwise at Google or Apple. On iPhones and iPads, and in browsers without speech recognition, `ears.js` records each sentence and `netlify/functions/hear.mts` has Google's Gemini turn it into text (**not online: waits for Ricardo's yes, 24 Dec 2026**). Reason: Safari's own recognition goes deaf after a few turns (https://bugs.webkit.org/show_bug.cgi?id=321436). Limit: `KIMMY_MONTHLY_SENTENCES`, default 1500. The page asks before it uses the microphone.
+- The browser turns speech into text, on the device where it can, otherwise at Google or Apple. On iPhones and iPads, and in browsers without speech recognition, `ears.js` records each sentence and `netlify/functions/hear.mts` has Google's Gemini turn it into text (Ricardo said yes on 24 Dec 2026). Reason: Safari's own recognition goes deaf after a few turns (https://bugs.webkit.org/show_bug.cgi?id=321436). Limit: `KIMMY_MONTHLY_SENTENCES`, default 1500. The page asks before it uses the microphone.
 - Something wrong on a phone? Open the page with `?trace` at the end of the address: it shows what the microphone and the sound do.
 - We don't store or log what people say. `public/privacy.html` explains it to visitors.
 
@@ -25,4 +25,4 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.eu, and every site on the account goes offline when they run out (https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/). One release costs 15 credits, 1 GB of traffic 20, and $1 of Claude 180.
 
 ## Tests
-`npm install`, then `npm test` (needs Playwright). iPhones play sound through the quiet earpiece while the microphone is open, so `loud()` in `app.js` closes the microphone and asks for the loud speaker before he talks; the test checks the order, only a real iPhone shows the sound. Not tested: an Android phone, the real chat service, Netlify itself.
+`npm install`, then `npm test` (needs Playwright). iPhones play sound through the quiet earpiece while the microphone is open, so `loud()` in `app.js` closes the microphone and asks for the loud speaker before he talks; the test checks the order, only a real iPhone shows the sound. Not tested: an Android phone, Netlify itself.
