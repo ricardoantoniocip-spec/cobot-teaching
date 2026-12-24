@@ -284,6 +284,25 @@ def make_detector(kind: str):
 # ---------------------------------------------------------------------- one trial
 
 
+LOOK_POLICY: dict | None = None  # learned second look per distance band (python -m robotonic_sim lookrl)
+
+
+def _learned_look(sim, xy, jitter: bool) -> bool:
+    """Second look from the learned pose for this distance; False (use the old look) without a policy or if out of reach."""
+    if not LOOK_POLICY:
+        return False
+    from .lookrl import look_pose
+
+    r = float(np.hypot(*xy))
+    for key, v in LOOK_POLICY.items():
+        lo, hi = (float(x) for x in key.split("-"))
+        if lo <= r < hi or (r < 0.25 and lo == 0.25) or (r >= 0.50 and hi == 0.50):
+            if v.get("learned_score", 0) <= v.get("old_score", 0):
+                return False  # learning didn't beat the old look here
+            return look_pose(sim, xy, (v["height_m"], v["pitch_deg"], v["stop_short_m"]), jitter=jitter) is not None
+    return False
+
+
 def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: float = 0.55,
           approach_back: float = 0.08, record: list | None = None) -> dict:  # fmt: skip
     from retarget.find import find_object
@@ -330,7 +349,8 @@ def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: fl
     # 2. look again from above, 3 times with jitter (servo repeatability ~0.5 deg, 2 mm)
     ests = []
     for j in range(3):
-        sim.look_from(est, jitter_mm=2.0 if j else 0.0, jitter_deg=0.5 if j else 0.0)
+        if not _learned_look(sim, est, jitter=bool(j)):
+            sim.look_from(est, jitter_mm=2.0 if j else 0.0, jitter_deg=0.5 if j else 0.0)
         f, img = detect()
         if f is not None and f.xyz_mm is not None:
             ests.append(np.array(f.xyz_mm[:2]) / 1000)
@@ -462,7 +482,11 @@ def main(argv=None) -> int:
     ap.add_argument("--start-seed", type=int, help="default: continue after the last seed in --out")
     ap.add_argument("--pictures", type=Path, help="save the second-look picture of each trial here")
     ap.add_argument("--cad", type=Path)
+    ap.add_argument("--look", type=Path, help="learned look policy JSON from lookrl (default: camera straight above)")
     a = ap.parse_args(argv)
+    global LOOK_POLICY
+    if a.look:
+        LOOK_POLICY = json.loads(a.look.read_text())
     lines = [json.loads(x) for x in a.out.read_text().splitlines() if x.strip()] if a.out.exists() else []
     if a.summary:
         print(json.dumps(summary(lines), indent=2))
@@ -481,6 +505,7 @@ def main(argv=None) -> int:
             except Exception as e:  # one broken scene must not stop a 4 h run
                 r = {"seed": seed, "result": "error", "reason": f"{type(e).__name__}: {e}", "n_cups": 0, "ask": "", "seconds": 0}
             r["detector"] = a.detector
+            r["look"] = "learned" if LOOK_POLICY else "above"
             r["model"] = model.MODEL_NAME
             fh.write(json.dumps(r) + "\n")
             fh.flush()
