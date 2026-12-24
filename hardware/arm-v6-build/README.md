@@ -42,7 +42,7 @@ Rules for every stage:
 - Wear safety glasses whenever springs or cords are loaded. A 1.7 N/mm spring at 75 mm stretch holds about 130 N.
 - Clamp the base or rig to the table. The printed arm tips over without clamps.
 - Keep your fingers out of the belts and gears while power is on.
-- Never open the 24 V brick, and never wire mains yourself. Use the certified brick as it comes.
+- Never wire mains yourself. v7 puts a medical power supply inside the control box, fed from a filtered IEC inlet. That mains side must be wired or checked by a qualified electrician before it’s plugged in. Until then, run the bench on a lab supply.
 - Never put 12 V on an STS3215. Only the STS3250s run on 12 V.
 
 ## Stage 0: get ready
@@ -91,9 +91,9 @@ Order in four waves, so money only goes out once the stage before has passed. No
 
 ### Wave 3: power, safety and control (before stage 3)
 
-- Mean Well GST280A24-C6P brick (RS DE, EUR 119) + matching 6-pin Molex panel socket.
+- v7 changes this wave: a medical-rated power supply inside the box with a filtered IEC inlet (replaces the GST280A24 brick), two monitored relays, an ISO 13850 e-stop, a separate 4-pin power cable to the base, and 18 AWG power pairs. Take the exact parts from the v7 Build it list, and have the pricing thread re-price them before you order.
 - 3 × XL4016 buck (12 V, 7.4 V, plus 19 V only if you add the Jetson), fuse holders + fuses 12 / 8 / 8 / 3 / 2 A, rocker switch.
-- 30 A relay module with an opto driver, 24 V off-delay timer relay, 22 mm e-stop with **two** NC blocks, 3.5 mm jack + hand stop (NC).
+- **2 relay modules with opto drivers and read-back, 24 V off-delay timer relay, 22 mm ISO 13850 e-stop (red on yellow, latching, positive-opening NC contacts)**, 3.5 mm jack + hand stop (NC).
 - ESP32 DevKit **WROOM** (not WROVER), second bus adapter, 12-pin round cable + sockets, 18 AWG silicone wire, 24 AWG 4-core shielded cable, pogo pins.
 - Tinytronics stocks the relay, e-stop, XL4016 and AS5600.
 
@@ -105,7 +105,7 @@ Order in four waves, so money only goes out once the stage before has passed. No
 
 ## Printing on the A1
 
-Print the RA-1 gearbox first: its files exist now. For the arm parts, print the v6 fit-test coupon (arm-full-cad/v6/plates/, fit-test folder) now, and wait for the v7 plates for the rest. Walls and infill below are the CAD’s values. Bambu Studio shows the time and grams for each plate.
+Print the RA-1 gearbox first: its files exist now. The arm parts are in project files arm-full-cad/v7/plates/ (the v6 plates are superseded; the fit-test coupon and gripper are unchanged). The base plate is now laser-cut 6 mm aluminium, not printed (files in laser-cut/). The control box and lid are now flame-retardant PC, which the open A1 can’t print: use a print service, or a metal box. Walls and infill below are the CAD’s values. Bambu Studio shows the time and grams for each plate.
 
 ### Settings per material
 
@@ -126,7 +126,7 @@ Layer height is 0.2 mm unless the table says otherwise. Use 0.12 mm for every ge
    - `ring_housing`, `servo_cradle`, `carrier_lower`, `carrier_upper`, `top_cap`: 4 walls, 40 % gyroid.
 3. Stage 1B, v6 shoulder in PETG-CF (needs the v6 export): `turret`, `gearbox_pod`, `shoulder_bearing`, `pivot_cap` × 2, `fork_plate` L + R (shoulder), `pulley` 30T, `pulley_spoked` 60T, `upper_beam`.
 4. Stage 2: second RA-1 (elbow), `fork_plate` L + R (elbow), `forearm_beam`.
-5. Stage 4: `wrist_yoke`, `wrist_pin` × 2, wrist pulleys 20T + 60T, `tool_flange`, `camera_pod`, `base_plate`, `base_shell`, `yaw_gear`, `pinion`, light ring, `control_box`, `control_lid`.
+5. Also print in PETG: shoulder\_guard and wrist\_guard (belt covers, stages 1B and 4), servo\_pillar (stage 4). Stage 4: `wrist_yoke`, `wrist_pin` × 2, wrist pulleys 20T + 60T, `tool_flange`, `camera_pod`, `base_plate`, `base_shell`, `yaw_gear`, `pinion`, light ring, `control_box`, `control_lid`.
 6. Stage 5: gripper `g3_*` parts and the TPU pads.
 
 ### Per part (v6 CAD values)
@@ -272,9 +272,9 @@ Loads at 300 mm: **E1 = 0.8 kg** (2.4 N·m, about the forearm and hand’s own w
 
 ## Stage 3: power board and stop chain, no servos
 
-Build the controller box electronics on the bench and prove every rail and every stop path, **with no servo connected**. Follow `arm-full-cad/wiring-diagram-v4.png` and the Build it tab of the [CAD](https://claude.ai/artifact/Tp45Zq8BMQJfR29z5naDyj). In place of the servos, use a 12 V 21 W car bulb on each servo rail: it shows at a glance when the rail is live.
+Build the controller box electronics on the bench and prove every rail and every stop path, **with no servo connected**. Follow `the v7` Build it tab of the [CAD](https://claude.ai/artifact/Tp45Zq8BMQJfR29z5naDyj). In place of the servos, use a 12 V 21 W car bulb on each servo rail: it shows at a glance when the rail is live.
 
-### Before the brick is plugged in
+### Before mains is plugged in
 
 - [ ] Continuity: each fuse holder is in the right rail (12 A main, 8 A on 12 V, 8 A on 7.4 V, 3 A on 19 V, 2 A on 5 V).
 - [ ] No short: the meter beeper stays silent between every rail and ground, and between rails.
@@ -282,7 +282,7 @@ Build the controller box electronics on the bench and prove every rail and every
 - [ ] E-stop: contact 1 in series with the off-delay timer supply, contact 2 to GPIO34 with a 10 kΩ pull-up.
 - [ ] Hand-stop loop runs through the 3.5 mm plug. Pulling the plug opens it.
 - [ ] The servo bus runs on the USB bus adapters, not the ESP32. The ESP32 is a WROOM.
-- [ ] Mean Well brick closed and as supplied, 6-pin Molex to the matching panel socket.
+- [ ] Mains side (IEC inlet, filter, medical PSU) wired or checked by a qualified electrician, protective earth tested. You don’t touch it.
 
 ### Set the bucks first
 
@@ -413,7 +413,7 @@ Send the reviewer the [design review pack](https://claude.ai/artifact/HAw5HKget6
 | --- | --- | --- |
 | RA-1 120 mm gearbox STLs (stage 0-2) | project files `gearbox-ra1/120-servo/stl/` | Yes |
 | v6 assembly STEP, render, assembly video | project files `arm-full-cad/v6/` | Yes |
-| **v6 print plates (3MF + STL)** | `arm-full-cad/v6/plates/ (one 3MF + STL per part, in stage folders, plus a fit-test folder)` | **Exported 24 Dec. Print only the fit-test coupon from them now: v7 will change some stage 1 parts (fork plate holes, belt cover) and the base plate, so wait for the v7 plates for the rest. Exported by** the CAD thread [Design the full robot arm in CAD](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArNVtmy3yQhZ9LU26RQASmQi) . Don’t print the v4 plates: they have the old gripper and base. |
+| **v6 print plates (3MF + STL)** | `arm-full-cad/v6/plates/ (one 3MF + STL per part, in stage folders, plus a fit-test folder)` | **Superseded by v7. Use arm-full-cad/v7/plates/ (README there lists what changed), plus laser-cut/ for the aluminium base plate. The fit-test coupon and gripper plates are unchanged from v6. Exported by** the CAD thread [Design the full robot arm in CAD](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArNVtmy3yQhZ9LU26RQASmQi) . Don’t print the v4 plates: they have the old gripper and base. |
 | Wiring diagram | project files `arm-full-cad/wiring-diagram-v4.png` | Yes (v4 wiring still applies) |
 | Bench test programs | repo `product/arm`, from [Write the arm start-up software](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArHi8Ja5ZzVjVk21QFZw7oRs) | In progress |
 
@@ -423,7 +423,7 @@ I found these while writing the book. They’re for you and the reviewer to deci
 
 - [ ] **Gear stress with the STS3250.** The RA-1 120 teeth were sized at about 10 MPa for an STS3215 stall (1.9 N·m). An STS3250 stalls at 4.9 N·m, which is roughly 2.6× that (my estimate). Only the software torque cap (32 %, about 1.57 N·m) keeps the PETG gears safe. Ask the reviewer whether that’s acceptable, or whether the gears should be nylon or PETG-CF.
 - [ ] **STS3250 fit.** The RA-1 cradle was measured from an STS3215 STEP. The STS3250 is said to share the same body: measure it in stage 0.
-- [ ] **Base plate too big for the A1.** At 275 × 160 mm it doesn't fit the 256 mm bed. The CAD thread is fixing it in v7.
+- [ ] **Base plate (fixed in v7).** Now laser-cut 6 mm 6061-T6. After cutting, countersink the 2 pillar holes, tap the shell holes M4 and deburr. Still open in v7: the box layout for the PSU, the second base socket, and the elbow spring cord route.
 - [ ] **Bench lever bolt pattern (answered).** The real RA-1 hub has 6 × Ø2.5 mm on a 32 mm circle, not the 40 mm drawn in the arm CAD. The CAD thread is correcting the fork plates in v7. The stage 1A lever uses 32 mm.
 - [ ] **Spring anchor** under the pod isn’t drawn. Stage 1B finds where it goes.
 - [ ] **Elbow has no balance spring.** The stage 2 sag test decides whether it needs one.
