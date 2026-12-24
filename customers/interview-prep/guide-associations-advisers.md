@@ -11,7 +11,7 @@ Most January emails go to patient groups (ALS/MND, spinal cord injury, stroke, M
 6. Loneliness: is it a big issue for members? Would a device they can talk to be welcome, or would it feel like a replacement for people?
 7. What would worry members about a robot arm near the face?
 8. Would members want to give feedback on a prototype? How do you usually involve members in research?
-9. Who should I talk to next (a member, a carer, a therapist, a researcher)?
+9. Who should I talk to next (a member, a carer, a therapist, a researcher)? If you have no therapists on staff, which partner clinic or OT do your members use?
 
 ## Equipment advisers and dealers
 1. Which arm and eating aids do you supply or advise on most? Which ones get returned?

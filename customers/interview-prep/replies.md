@@ -17,7 +17,7 @@ For Australia, offer two slots: "[day] at 5 pm or 6 pm your time (Sydney/Melbour
 >
 > I'm building a small robot arm that stands on a table or clamps to a wheelchair. You ask it, "Get my cup," and it finds the cup with a camera, brings it close enough to drink through a straw, and puts it back. It stops at once when you say "stop" and moves slowly near the face. You can also talk with it in your own language, and it can read messages from family aloud. The aim is a price below EUR 5,000, against EUR 30,000 or more for robot arms today.
 >
-> It's early: it works in a computer simulation, and the real arm is being built. No one has used it yet. That's why I'd like to learn from you before I build more.
+> It's early: it works in a computer simulation, and I'm building the first real arm now, with its first cup test planned for March at the earliest. No one has used it yet. You can try talking to the simulated assistant, Kimmy, at robotonic.eu/kimmy. That's why I'd like to learn from you before I build more.
 >
 > I've attached a one-page summary and can send a 46-second simulation video. Would 20 minutes in the next few weeks be possible? Questions by email are fine too.
 >
@@ -58,7 +58,7 @@ Then to the referral (only after the referrer says yes, or they copied you in):
 > Ricardo
 
 ## 6. "How much will it cost?" / "Can we buy one?"
-> Thank you for asking. The aim is a price below EUR 5,000, but it isn't for sale yet: it works in simulation and the real arm is being built. I'd rather learn what matters to you first, so I build the right thing. Could we talk for 20 minutes? If you'd like, I can also tell you when a first version is ready to try.
+> Thank you for asking. The aim is a price below EUR 5,000, but it isn't for sale yet: it works in simulation, and the first real arm should do its first cup test in March at the earliest. I'd rather learn what matters to you first, so I build the right thing. Could we talk for 20 minutes? If you'd like, I can also tell you when a first version is ready to try.
 
 ## 7. "Is it a medical device? Is it safe?"
 > Good question. It isn't tested with anyone yet. The design stops at once on the word "stop", moves slowly near the face, keeps a set distance from the mouth, and limits its force. Before anyone uses it, it will go through the EU medical device rules. I'd value your view on what "safe enough" means in your setting.
@@ -67,7 +67,7 @@ Then to the referral (only after the referrer says yes, or they copied you in):
 > Completely understood, thank you. May I write again in [February / March]? If a short email answer is easier, the five questions are below. [Paste the five questions from reply 5.]
 
 ## 9. Thank-you after a call (same day)
-> Thank you again for your time today, [Name]. It was really useful, especially what you said about [one specific point]. [If they offered: Thank you for suggesting [Referral]; I'll mention your name.] I'll keep you posted when the arm works on real hardware.
+> Thank you again for your time today, [Name]. It was really useful, especially what you said about [one specific point]. [If they offered: Thank you for suggesting [Referral]; I'll mention your name.] I'll keep you posted when the real arm does its first tests, planned for March at the earliest.
 >
 > Best regards,
 > Ricardo
