@@ -5,6 +5,7 @@
   export DIR        write robotonic_arm.urdf (Isaac Sim, fast IK) and robotonic_arm.xml (MuJoCo) into DIR
   view              open the MuJoCo viewer with the arm and its servo sliders
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
+  isaac-export      bundle for the one-hour Isaac Sim test (targets, scenes, MuJoCo results)
   pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
   jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
   speed             "get my cup" -> mouth marker -> put back: time per move, what limits it, peak torques
@@ -42,6 +43,11 @@ def main(argv=None) -> int:
             del rest[i : i + 2]
         rest = [r for r in rest if r != "--standin"]
         print("model:", "CAD export" if use_cad(cad_dir, standin) else "box stand-in")
+
+    if cmd == "isaac-export":
+        from .isaac_export import main as ie
+
+        return ie(rest)
 
     if cmd == "export":
         out = Path(rest[0] if rest else ".")

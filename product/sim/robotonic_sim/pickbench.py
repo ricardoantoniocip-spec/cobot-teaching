@@ -33,6 +33,7 @@ from .speedtest import CTRL_HZ, _ik, use_cad
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "teach"))
 
 W, H, FOVY = 640, 480, 50.0  # wrist camera when the CAD export gives none (replaced by model.CAMERA)
+ARM_PAINT = (0.22, 0.23, 0.25, 1.0)  # neutral dark grey arm parts in the camera's view
 CUP_H_ASSUMED = 0.095  # the program assumes every cup is 9.5 cm tall (real ones vary 8-11 cm)
 LOOK_PITCH = -math.radians(60)  # camera is 30 deg below the fingers: hand pitch -60 = camera straight down
 LOOK_Z = 0.33
@@ -123,6 +124,14 @@ class Sim:
         self.ik = _ik()
         self.cam = self.m.camera("wrist").id
         self.renderer = mujoco.Renderer(self.m, H, W)
+        # what the camera sees must exist on the real arm: no debug markers (the red tool dot), and the arm's
+        # blue accent parts drawn neutral dark grey so the detector isn't asked to tell a blue cup from a blue finger
+        self.view = mujoco.MjvOption()
+        self.view.sitegroup[:] = 0
+        accent = np.array(model.ACCENT, dtype=np.float32)
+        for g in range(self.m.ngeom):
+            if np.allclose(self.m.geom_rgba[g], accent, atol=1e-3):
+                self.m.geom_rgba[g] = ARM_PAINT
         self.sh = self.m.joint("shoulder_lift").dofadr[0]
         self.arm_q = [self.m.joint(j.name).qposadr[0] for j in model.JOINTS]
         self.grip_q = [self.m.joint("grip").qposadr[0], self.m.joint("fingers_turn").qposadr[0]]
@@ -191,7 +200,7 @@ class Sim:
     # ------------------------------------------------------------------ camera
 
     def picture(self):
-        self.renderer.update_scene(self.d, camera=self.cam)
+        self.renderer.update_scene(self.d, camera=self.cam, scene_option=self.view)
         rgb = self.renderer.render()
         return rgb[:, :, ::-1].copy()  # BGR like a webcam
 
