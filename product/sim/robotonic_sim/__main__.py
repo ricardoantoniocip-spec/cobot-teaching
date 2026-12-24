@@ -6,6 +6,7 @@
   view              open the MuJoCo viewer with the arm and its servo sliders
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
   isaac-export      bundle for the one-hour Isaac Sim test (targets, scenes, MuJoCo results)
+  lookrl            learn where the wrist camera takes its second look (policy search)
   pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
   jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
   speed             "get my cup" -> mouth marker -> put back: time per move, what limits it, peak torques
@@ -30,6 +31,10 @@ def main(argv=None) -> int:
         from .pickbench import main as pb
 
         return pb(rest)
+    if cmd == "lookrl":
+        from .lookrl import main as lr
+
+        return lr(rest)
     if cmd == "jobs":
         from .jobs import main as jobs
 
