@@ -201,9 +201,10 @@ for p in stage.Traverse():
             masses[p.GetName()] = round(float(m), 4)
 want_mass = {k: v for k, v in meta["links_mass_kg"].items()}
 arm_mass = sum(v for k, v in masses.items() if k != "payload")
+cad_mass = round(sum(want_mass.values()), 3)  # all links incl. fingers (meta arm_mass_kg leaves the fingers out)
 t1 = {"import_s": round(time.time() - t0, 1), "dof_names": names, "api": API, "root": root, "masses_kg": masses,
-      "arm_mass_isaac_kg": round(arm_mass, 3), "arm_mass_cad_kg": meta["arm_mass_kg"],
-      "mass_diff_pct": round(100 * abs(arm_mass - meta["arm_mass_kg"]) / meta["arm_mass_kg"], 2)}
+      "arm_mass_isaac_kg": round(arm_mass, 3), "arm_mass_cad_kg": cad_mass,
+      "mass_diff_pct": round(100 * abs(arm_mass - cad_mass) / cad_mass, 2)}
 t1["pass"] = bool(set(ARM) <= set(names) and t1["mass_diff_pct"] <= 1.0)
 save("T1_import", t1)
 log("T1", t1)
@@ -383,11 +384,11 @@ def lights(light):
         if stage.GetPrimAtPath(p):
             stage.RemovePrim(p)
     d = UsdLux.DistantLight.Define(stage, "/World/key")
-    d.CreateIntensityAttr(2500 * light[0])
+    d.CreateIntensityAttr(1000 * light[0])
     d.CreateAngleAttr(1.0)
     ang = Gf.Rotation(Gf.Vec3d(0, 0, -1), Gf.Vec3d(-light[1], -light[2], -1.5).GetNormalized())
     UsdGeom.XformCommonAPI(d).SetRotate(Gf.Vec3f(*ang.Decompose(Gf.Vec3d.XAxis(), Gf.Vec3d.YAxis(), Gf.Vec3d.ZAxis())))
-    UsdLux.DomeLight.Define(stage, "/World/dome").CreateIntensityAttr(400)
+    UsdLux.DomeLight.Define(stage, "/World/dome").CreateIntensityAttr(200)
 
 
 def render_shot(shot, subframes=None):
