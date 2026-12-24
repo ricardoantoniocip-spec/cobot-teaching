@@ -1,0 +1,70 @@
+[
+ [
+  "(kimmy|kimmie|kimi|kimmi)\\b[\\s,!.?]*/i;",
+  "(kimmy|kimmie|kimi|kimmi|kimy|kimie|kimim|kimey|kim|hoichemie)\\b[\\s,!.?]*/i;"
+ ],
+ [
+  "|bring|pak|haal|geef|breng|traz|traga|trazer|buscar|busca|passa)\\b/;",
+  "|bring|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|traz|traga|trazer|buscar|busca|passa|dar|pegar)\\b/;"
+ ],
+ [
+  "|bring|want|pak|haal|geef|breng|wil|mag|",
+  "|bring|want|i'd like|would like|can i have|could i have|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|wil|mag|"
+ ],
+ [
+  "traga|trazer|buscar|busca|quero|passa|da)\\b/;",
+  "traga|trazer|buscar|busca|quero|queria|passa|da|dar|pegar)\\b/;"
+ ],
+ [
+  "/\\b(me|my|mij|mijn|to me|",
+  "/\\b(me|my|mij|mijn|i'd like|i have|ik|to me|"
+ ],
+ [
+  "|o que ves|o que ve|o que ha na mesa|",
+  "|o que ves|o que ve|que e que (tu |voce )?(ves|ve)|o que ha na mesa|"
+ ],
+ [
+  "|bedankt|dank je)\\b/.test(t))) return [{ do:\"put_back\" }];",
+  "|bedankt|dank je)\\b/.test(t) && !/\\b(fine|good|well|great|goed|prima|bem)\\b/.test(t))) return [{ do:\"put_back\" }];"
+ ],
+ [
+  "if (/\\b(mouth|drink|to me|my face|bring)\\b/.test(t)) return",
+  "if (/\\b(mouth|drink|to me|my face|bring)\\b/.test(t) && (holding || !/\\bdrink\\b/.test(t))) return"
+ ],
+ [
+  "es (um )?humano|es real|",
+  "es (um )?humano|es uma pessoa|es real|"
+ ],
+ [
+  "who are you|wie ben je|",
+  "who are you|wie ben (je|jij)|"
+ ],
+ [
+  "te koop|kopen|wat kost|comprar|quanto custa|preco)",
+  "te koop|kopen|wat kost|hoeveel kost|comprar|quanto custas?|preco)"
+ ],
+ [
+  "[/\\b(thirsty|sip|dorst|sede)\\b/,",
+  "[/\\b(thirsty|sip|drink|dorst|drinken|sede|beber)\\b/,"
+ ],
+ [
+  "|canta|cancao)\\b/",
+  "|songs|canta|cancao|cancoes)\\b/"
+ ],
+ [
+  "|weer|que tempo)\\b/",
+  "|weer|que tempo|o tempo)\\b/"
+ ],
+ [
+  "[/\\b(ha ?ha|funny|",
+  "[/\\b(do you know (a|any) stor(y|ies)|tell me (a story|something)|vertel (me )?(een|eens) (een )?verhaal|conta (me )?uma historia)\\b/, [\"joke\", \"joke2\"]],\n  [/\\b(i love you|ik hou van je|amo te|adoro te)\\b/, \"feelings\"],\n  [/\\b(where are you from|where do you live|waar kom je vandaan|waar woon je|de onde es|onde moras)\\b/, \"maker\"],\n  [/\\b(ha ?ha|funny|"
+ ],
+ [
+  "const simple = () => !rule ? line(\"sorry\") : rule[2]",
+  "const simple = () => !rule ? line(smallTalk(p)) : rule[2]"
+ ],
+ [
+  "const pick = a =>",
+  "// No rule fits and there is no chat service: a fitting general answer is friendlier than \"I didn't get that\".\nconst smallTalk = p => p.split(\" \").length < 2 ? \"sorry\"\n  : /^(can|could|will|would) you |^(kun|kan|wil) (je|jij) |^(podes|pode|consegues|consegue) /.test(p) ? \"cant_do\"\n  : /^(what|who|where|when|why|which|how|is|are|do|does|did|wat|wie|waar|wanneer|waarom|welke|hoe|is|zijn|heb|heeft|o que|quem|onde|quando|porque|qual|quais|como|quanto|quantos)\\b/.test(p) ? \"dont_know\"\n  : /^(i|i'm|i've|my|we|our|yesterday|today|tomorrow|last|ik|mijn|we|wij|gisteren|vandaag|morgen|eu|o meu|a minha|os meus|as minhas|nos|ontem|hoje|amanha|fui|estive|estou|tenho|gosto|vou|falei)\\b/.test(p) && p.split(\" \").length > 3 ? \"tell_more\" : \"sorry\";\nconst pick = a =>"
+ ]
+]

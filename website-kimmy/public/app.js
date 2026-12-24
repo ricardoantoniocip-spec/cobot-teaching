@@ -627,7 +627,7 @@ function taskGrip(open) {
 // Strong stop words stop anywhere; "para" (pt) and "wait" are everyday words too, so only in a short sentence or first.
 const STOP_RE = /\b(stop|halt|freeze|pare|parar|stopp|wacht)\b/i;
 function plain(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
-const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ola|oi)\s+)?(kimmy|kimmie|kimi|kimmi)\b[\s,!.?]*/i;
+const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ola|oi)\s+)?(kimmy|kimmie|kimi|kimmi|kimy|kimie|kimim|kimey|kim|hoichemie)\b[\s,!.?]*/i;
 function isStop(text) {
   if (STOP_RE.test(text)) return true;
   const w = plain(text.replace(WAKE_RE, " ")).split(" ").filter(Boolean);
@@ -652,14 +652,14 @@ function localParse(text) {
   const n = num ? parseFloat(num) : null;
   const o = findObj(t);
   const behind = /\b(behind you|behind|turn around|turn round|look around|look round|achter je|achter|omdraaien|draai je om|draai om|kijk rond|kijk om|atras|vira te|vire se|a tua volta|a sua volta|olha a volta)\b/.test(t);
-  const WANT = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|pak|haal|geef|breng|traz|traga|trazer|buscar|busca|passa)\b/;
+  const WANT = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|traz|traga|trazer|buscar|busca|passa|dar|pegar)\b/;
   if (behind && !o && !WANT.test(t)) return [{ do:"look_around" }];
-  if (/\b(what (do|can) you see|what is on the table|what's on the table|what else is there|wat zie je|wat staat er|wat ligt er|o que ves|o que ve|o que ha na mesa|o que esta na mesa)\b/.test(t)) return [{ do:"see" }];
+  if (/\b(what (do|can) you see|what is on the table|what's on the table|what else is there|wat zie je|wat staat er|wat ligt er|o que ves|o que ve|que e que (tu |voce )?(ves|ve)|o que ha na mesa|o que esta na mesa)\b/.test(t)) return [{ do:"see" }];
   if (o && !WANT.test(t) && (behind || /\b(where|find|waar|zoek|vind|onde|procura|encontra)\b/.test(t))) return [{ do:"find", object:o.key }];
-  if (/\b(put|place|set)\b.*\b(back|down)\b|\bput it back\b|\bdevolve|terug|\bno lugar\b|\bpousa\b|\bacabei\b|\bklaar\b|\bi'?m done\b/.test(t) || (holding && /\b(thanks|thank you|obrigad[oa]|bedankt|dank je)\b/.test(t))) return [{ do:"put_back" }];
-  const FETCH = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|want|pak|haal|geef|breng|wil|mag|traz|traga|trazer|buscar|busca|quero|passa|da)\b/;
-  if (FETCH.test(t) && o) return (/\b(me|my|mij|mijn|to me|mouth|drink|eat|meu|minha)\b/.test(t.replace(/\b(behind|see) (me|you)\b/g, " ")) || /traz|traga|trazer|geef|breng/.test(t)) ? [{ do:"fetch", object:o.key }, { do:"mouth" }] : [{ do:"fetch", object:o.key }];
-  if (/\b(mouth|drink|to me|my face|bring)\b/.test(t)) return [{ do:"mouth" }];
+  if (/\b(put|place|set)\b.*\b(back|down)\b|\bput it back\b|\bdevolve|terug|\bno lugar\b|\bpousa\b|\bacabei\b|\bklaar\b|\bi'?m done\b/.test(t) || (holding && /\b(thanks|thank you|obrigad[oa]|bedankt|dank je)\b/.test(t) && !/\b(fine|good|well|great|goed|prima|bem)\b/.test(t))) return [{ do:"put_back" }];
+  const FETCH = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|want|i'd like|would like|can i have|could i have|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|wil|mag|traz|traga|trazer|buscar|busca|quero|queria|passa|da|dar|pegar)\b/;
+  if (FETCH.test(t) && o) return (/\b(me|my|mij|mijn|i'd like|i have|ik|to me|mouth|drink|eat|meu|minha)\b/.test(t.replace(/\b(behind|see) (me|you)\b/g, " ")) || /traz|traga|trazer|geef|breng/.test(t)) ? [{ do:"fetch", object:o.key }, { do:"mouth" }] : [{ do:"fetch", object:o.key }];
+  if (/\b(mouth|drink|to me|my face|bring)\b/.test(t) && (holding || !/\bdrink\b/.test(t))) return [{ do:"mouth" }];
   if (/\b(look|see|show|watch|camera)\b/.test(t)) return [{ do:"look", object:o ? o.key : null }];
   if (/\bhome\b|\brest\b|\bpark\b/.test(t)) return [{ do:"home" }];
   if (/\bopen\b/.test(t)) return [{ do:"open" }];
@@ -723,11 +723,11 @@ const CHAT = [
   [/\b(emergency|ambulance|heart attack|can't breathe|112|999|911|noodgeval|hartaanval|krijg geen lucht|emergencia|ambulancia|ataque cardiaco|nao consigo respirar)\b/, "emergency"],
   [/\b(in pain|hurts|pijn|dores|doi me|dor)\b/, "pain"],
   [/\b(how many pills|which pills|dose|dosage|hoeveel pillen|welke pillen|quantos comprimidos|que comprimidos)\b/, "medicine"],
-  [/\b(are you (a )?(real|human|person|alive)|ben je (een )?(mens|echt)|es (um )?humano|es real|e real|e humano)\b/, "robot"],
+  [/\b(are you (a )?(real|human|person|alive)|ben je (een )?(mens|echt)|es (um )?humano|es uma pessoa|es real|e real|e humano)\b/, "robot"],
   [/\b(do you love me|do you like me|are you my friend|hou je van mij|gostas de mim|gosta de mim|es meu amigo)\b/, "feelings"],
-  [/\b(your name|who are you|wie ben je|hoe heet je|quem es|quem e voce|como te chamas|como se chama)\b/, "who"],
+  [/\b(your name|who are you|wie ben (je|jij)|hoe heet je|quem es|quem e voce|como te chamas|como se chama)\b/, "who"],
   [/\b(who made you|who built you|robotonic|wie heeft je gemaakt|quem te fez|quem o fez)\b/, "maker"],
-  [/\b(buy you|how much (do you cost|are you)|for sale|price|te koop|kopen|wat kost|comprar|quanto custa|preco)\b/, "buy"],
+  [/\b(buy you|how much (do you cost|are you)|for sale|price|te koop|kopen|wat kost|hoeveel kost|comprar|quanto custas?|preco)\b/, "buy"],
   [/\b(record me|recording|privacy|my data|neem je op|gegevens|gravas|gravar|privacidade|dados)\b/, "privacy"],
   [/\b(are you safe|dangerous|ben je veilig|gevaarlijk|es seguro|e seguro|perigoso)\b/, "safe"],
   [/\b(languages?|talen|linguas|idiomas)\b/, "languages"],
@@ -736,7 +736,7 @@ const CHAT = [
   [/\b(nurse|carer|caregiver|verpleeg\w*|verzorg\w*|enfermeir[oa]|cuidador[a]?)\b/, null, [{ do:"call", who:"carer" }]],
   [/\b(remember|onthoud|lembra te|lembre se)\b/, "no_memory"],
   [/\b(died|passed away|funeral|i miss|in hospital|overleden|begrafenis|ik mis|ziekenhuis|morreu|faleceu|saudades|no hospital)\b/, "sad"],
-  [/\b(thirsty|sip|dorst|sede)\b/, "thirsty"],
+  [/\b(thirsty|sip|drink|dorst|drinken|sede|beber)\b/, "thirsty"],
   [/\b(hungry|snack|honger|trek|fome)\b/, "hungry"],
   [/\b(something sweet|dessert|iets lekkers|toetje|sobremesa|algo doce)\b/, "sweet"],
   [/\b(coffee|tea|koffie|thee|cafe|cha)\b/, "coffee"],
@@ -749,10 +749,10 @@ const CHAT = [
   [/\b(sad|down|not good|not great|feel bad|verdrietig|triste|em baixo)\b/, "sad"],
   [/\b(what can you do|help me|wat kun je|o que podes|o que sabes|o que pode fazer)\b/, "what_can"],
   [/\b(joke|grap|mop|piada|anedota)\b/, ["joke", "joke2"]],
-  [/\b(sing|song|zing|liedje|canta|cancao)\b/, "song"],
+  [/\b(sing|song|zing|liedje|songs|canta|cancao|cancoes)\b/, "song"],
   [/\b(music|muziek|musica)\b/, "music"],
   [/\b(football|soccer|voetbal|futebol)\b/, "football"],
-  [/\b(weather|weer|que tempo)\b/, "weather"],
+  [/\b(weather|weer|que tempo|o tempo)\b/, "weather"],
   [/\b(what time|hoe laat|que horas)\b/, "time"],
   [/\b(christmas|new year|kerst|nieuwjaar|natal|ano novo)\b/, "christmas"],
   [/\b(birthday|jarig|verjaardag|faco anos|aniversario)\b/, "birthday"],
@@ -760,6 +760,9 @@ const CHAT = [
   [/\b(how are you|hoe gaat het|alles goed|como estas|como esta|tudo bem)\b/, "fine_you"],
   [/\b(good night|goodnight|sleep well|welterusten|slaap lekker|boa noite)\b/, "good_night"],
   [/\b(bye|goodbye|doei|tot ziens|adeus|tchau|ate logo)\b/, "bye"],
+  [/\b(do you know (a|any) stor(y|ies)|tell me (a story|something)|vertel (me )?(een|eens) (een )?verhaal|conta (me )?uma historia)\b/, ["joke", "joke2"]],
+  [/\b(i love you|ik hou van je|amo te|adoro te)\b/, "feelings"],
+  [/\b(where are you from|where do you live|waar kom je vandaan|waar woon je|de onde es|onde moras)\b/, "maker"],
   [/\b(ha ?ha|funny|grappig|engracad[oa])\b/, "laugh"],
   [/\b(good (boy|robot|job)|clever|smart|knap|slim van je|goed gedaan|muito bem|que esperto)\b/, "compliment"],
   [/\b((i ?'?a?m|i feel|doing|feeling) (very |really |quite |pretty |also )?(good|fine|great|well|okay)|(met mij )?gaat (het )?(heel |wel )?goed|(goed|prima) (dank|hoor)|(estou|muito) bem)\b/, "good_to_hear"],
@@ -772,6 +775,11 @@ const YES_RE = /^(yes|yeah|yep|sure|please|ok|okay|yes please|go ahead|ja|graag|
 const NO_RE = /^(no|nope|no thanks|no thank you|not now|nee|nee dank je|nee bedankt|nao|nao obrigado|nao obrigada|agora nao)$/;
 const HEAVY = ["sad", "lonely", "lonely2", "worried", "slept_bad", "pain", "crisis", "emergency"];   // never followed by a cheerful line
 const kind = ids => ids.some(id => HEAVY.includes(id)) ? ids.filter(id => HEAVY.includes(id) || id === "tell_more") : ids;
+// No rule fits and there is no chat service: a fitting general answer is friendlier than "I didn't get that".
+const smallTalk = p => p.split(" ").length < 2 ? "sorry"
+  : /^(can|could|will|would) you |^(kun|kan|wil) (je|jij) |^(podes|pode|consegues|consegue) /.test(p) ? "cant_do"
+  : /^(what|who|where|when|why|which|how|is|are|do|does|did|wat|wie|waar|wanneer|waarom|welke|hoe|is|zijn|heb|heeft|o que|quem|onde|quando|porque|qual|quais|como|quanto|quantos)\b/.test(p) ? "dont_know"
+  : /^(i|i'm|i've|my|we|our|yesterday|today|tomorrow|last|ik|mijn|we|wij|gisteren|vandaag|morgen|eu|o meu|a minha|os meus|as minhas|nos|ontem|hoje|amanha|fui|estive|estou|tenho|gosto|vou|falei)\b/.test(p) && p.split(" ").length > 3 ? "tell_more" : "sorry";
 const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 
 let busyText = false, offer = null, offerAt = 0;
@@ -812,7 +820,7 @@ async function handle(text) {
   const local = localParse(text);
   if (local) return obey(local);
   const rule = CHAT.find(([re]) => re.test(raw));
-  const simple = () => !rule ? line("sorry") : rule[2] ? obey(rule[2]) : line(pick(rule[1]));
+  const simple = () => !rule ? line(smallTalk(p)) : rule[2] ? obey(rule[2]) : line(pick(rule[1]));
   if (rule && (rule[2] || p.split(" ").length <= 5) || !chatOn) return simple();   // short and clear: no need to ask Claude
   if (busyText) return;
   busyText = true; setStatus(T("thinking"));
