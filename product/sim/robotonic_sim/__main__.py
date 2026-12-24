@@ -5,6 +5,7 @@
   export DIR        write robotonic_arm.urdf (Isaac Sim, fast IK) and robotonic_arm.xml (MuJoCo) into DIR
   view              open the MuJoCo viewer with the arm and its servo sliders
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
+  jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
   speed             "get my cup" -> mouth marker -> put back: time per move, what limits it, peak torques
 """
 
@@ -23,6 +24,10 @@ def main(argv=None) -> int:
     from . import model
     from .speedtest import use_cad
 
+    if cmd == "jobs":
+        from .jobs import main as jobs
+
+        return jobs(rest)
     if cmd != "speed":  # speed has its own --cad / --standin
         standin = "--standin" in rest
         cad_dir = None

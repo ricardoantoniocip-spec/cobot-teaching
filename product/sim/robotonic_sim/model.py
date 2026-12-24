@@ -207,7 +207,8 @@ def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
 # ---------------------------------------------------------------------- MJCF
 
 
-def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) -> str:
+def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, sites: list | None = None,
+            payload_geom: str = 'type="cylinder" size="0.035 0.045"', floor_z: float = 0.0) -> str:
     """MuJoCo model: same bodies, position servos with the drive torque as force limit, optional table scene.
 
     The base is welded to the world (the real base must be clamped, see the CAD note)."""
@@ -239,7 +240,7 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) 
             if payload_kg > 0:
                 lines.append(f'{indent}  <body name="payload" pos="{_f(PAYLOAD_POS)}">'
                              f'<inertial pos="0 0 0" mass="{payload_kg}" diaginertia="1e-4 1e-4 1e-4"/>'
-                             f'<geom type="cylinder" size="0.035 0.045" quat="{_f(_AXIS_QUAT["y"])}" rgba="0.85 0.15 0.15 1" contype="0" conaffinity="0"/></body>')
+                             f'<geom {payload_geom} quat="{_f(_AXIS_QUAT["y"])}" rgba="0.85 0.15 0.15 1" contype="0" conaffinity="0"/></body>')
         for j in kids.get(link.name, []) + [f for f in FINGER_JOINTS if f.parent == link.name]:
             lines += body(links[j.child], j, j.origin, indent + "  ")
         lines.append(f"{indent}</body>")
@@ -247,10 +248,12 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0) 
 
     world = []
     if scene:
-        world += ['    <geom name="floor" type="plane" size="2 2 0.05" rgba="0.93 0.93 0.95 1"/>',
-                  '    <light pos="0.3 -0.6 1.6" dir="-0.2 0.4 -1" diffuse="0.8 0.8 0.8"/>',
-                  '    <site name="mouth" pos="0.25 -0.40 0.42" size="0.02" rgba="0.2 0.8 0.3 0.8"/>',
-                  '    <site name="cup_spot" pos="0.40 0.20 0.06" size="0.02" rgba="0.9 0.6 0.1 0.8"/>']
+        world += [f'    <geom name="floor" type="plane" pos="0 0 {floor_z}" size="3 3 0.05" rgba="0.93 0.93 0.95 1"/>',
+                  '    <light pos="0.3 -0.6 1.6" dir="-0.2 0.4 -1" diffuse="0.8 0.8 0.8"/>']
+        if sites is None:  # the default "get my cup" scene
+            world += ['    <site name="mouth" pos="0.25 -0.40 0.42" size="0.02" rgba="0.2 0.8 0.3 0.8"/>',
+                      '    <site name="cup_spot" pos="0.40 0.20 0.06" size="0.02" rgba="0.9 0.6 0.1 0.8"/>']
+        world += [f'    {s}' for s in (sites or [])]
     world += body(links["base_link"], None, (0, 0, 0), "    ")
     acts = []
     for j in JOINTS:
