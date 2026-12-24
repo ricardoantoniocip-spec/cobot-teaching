@@ -6,6 +6,8 @@
 
 **Good to know:** the page shares 300 free credits a month with the rest of robotonic.eu (https://www.netlify.com/pricing/). When they run out, the whole site goes offline until the next month. Each deploy uses 15.
 
-**Still open:** which of the three voices to keep, and a test on a real phone with a real microphone.
+**Voice (24 Dec):** Ricardo tried it on his iPhone and chose voice 2 ("george"). The other two are off the page. He heard Kimmy only through the earpiece, so the page now closes the microphone and asks for the loud speaker before he talks.
+
+**Still open:** Ricardo checks the loud speaker on his iPhone; a test on an Android phone.
 
 **What would change it:** many visitors (then the paid Netlify plan), or people finding the recorded sentences too limited (then a paid live voice).

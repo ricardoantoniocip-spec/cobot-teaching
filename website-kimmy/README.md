@@ -15,7 +15,7 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 - We don't store or log what people say. `public/privacy.html` explains it to visitors.
 
 ## Going live (only after a yes)
-1. Put the recordings in `public/audio/`, with only the chosen voice. Then set `VOICES` in `app.js` to that one voice and remove the voice button.
+1. Put the recordings of the chosen voice (`VOICE` in `app.js`: george, "voice 2") in `public/audio/`.
 2. Run `sh website-assistive/build_site.sh OUT_DIR`. It puts the home page, the videos and Kimmy together; always deploy that whole folder.
 3. Remove `noindex` from `index.html`, and link the page from robotonic.eu.
 4. For the chat: set `KIMMY_CHAT=on` in Netlify. On credit plans Netlify supplies the Claude key itself (AI Gateway).
@@ -24,4 +24,4 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.eu, and every site on the account goes offline when they run out (https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/). One release costs 15 credits, 1 GB of traffic 20, and $1 of Claude 180.
 
 ## Tests
-`npm install`, then `npm test` (needs Playwright). Not tested: a real microphone, a real phone, the real chat service, Netlify itself.
+`npm install`, then `npm test` (needs Playwright). iPhones play sound through the quiet earpiece while the microphone is open, so `loud()` in `app.js` closes the microphone and asks for the loud speaker before he talks; the test checks the order, only a real iPhone shows the sound. Not tested: an Android phone, the real chat service, Netlify itself.

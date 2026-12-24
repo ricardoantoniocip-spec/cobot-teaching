@@ -25,7 +25,9 @@ const server = http.createServer((q, r) => {
     p.on("pageerror", e => errors.push(e.message));
     p.on("request", r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) outside.push(r.url()); });
     await p.addInitScript(() => {           // a stand-in microphone: __hear("words") is what the browser "understood"
-      window.SpeechRecognition = class { start() { window.__rec = this; this.on = true; } abort() { if (this.on) { this.on = false; setTimeout(() => this.onend?.()); } } static async available() { return "unavailable"; } };
+      window.__sound = []; Object.defineProperty(navigator, "audioSession", { value:{ type:"auto" } });
+      const play = Audio.prototype.play; Audio.prototype.play = function () { if (window.__rec) __sound.push(`play ${navigator.audioSession.type} ${__rec.open ? "open" : "closed"}`); return play.call(this); };
+      window.SpeechRecognition = class { start() { window.__rec = this; this.on = this.open = true; __sound.push("listen " + navigator.audioSession.type); } abort() { if (this.on) { this.on = false; setTimeout(() => { this.open = false; this.onend?.(); }, 150); } } static async available() { return "unavailable"; } };
       window.__hear = (t, final = true) => __rec.onresult({ resultIndex:0, results:[Object.assign([{ transcript:t }], { isFinal:final })] });
     });
     await p.goto(base + hash); await p.waitForFunction(() => window.__kim, null, { timeout:60000 });
@@ -66,15 +68,19 @@ const server = http.createServer((q, r) => {
   p = await open(); await p.click("#talkBtn"); await p.waitForSelector("#ask[open]"); assert.equal(await p.evaluate(() => !!window.__rec), false);
   if (SHOTS) await p.screenshot({ path:SHOTS + "/ask.png" });
   await p.click("#askYes"); await p.evaluate(() => __hear("hey Kimmy get me the banana")); await p.waitForTimeout(1500);
+  // iPhone: he only talks with the microphone closed and the sound on the loud speaker, and only listens after handing it back
+  await p.waitForFunction(() => __sound.some(s => s.startsWith("play"))); await quiet(p); await p.waitForFunction(() => __sound.at(-1).startsWith("listen"));
+  const sound = await p.evaluate(() => __sound); assert.ok(sound.includes("play playback closed"), "he talked: " + sound);
+  assert.deepEqual(sound.filter(s => !["listen auto", "play playback closed"].includes(s)), [], "sound and microphone take turns");
   await p.evaluate(() => { __rec.on = true; __hear("stop", false); }); assert.equal((await p.evaluate(() => __kim.state())).stopped, true);
   await p.close();
 
   // 2. every sentence he says has a recording that plays
-  if (fs.existsSync(ROOT + "/audio/paul.en.json")) {
+  if (fs.existsSync(ROOT + "/audio/george.en.json")) {
     p = await open("#nl"); await say(p, "Breng me het glas"); await p.waitForFunction(() => __kim.state().speaking); await quiet(p); await idle(p); await say(p, "wat zie je"); await p.waitForTimeout(300); await quiet(p);
     assert.deepEqual(await p.evaluate(() => __kim.missed), []);
     const all = require(ROOT + "/speech.js").allSpoken(), S = require(ROOT + "/speech.js");
-    for (const v of ["paul", "george", "michael"]) for (const [l, s] of all) { const f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); } }
+    for (const v of ["george"]) for (const [l, s] of all) { const f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); } }
     await p.close();
   }
 
