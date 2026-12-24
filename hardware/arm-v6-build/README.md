@@ -167,7 +167,7 @@ One STS3250 inside one RA-1 (1:7) drives a lever with weights on it. This tests 
 2. Fit the servo: push it up into `servo_cradle`, fix it with 4 × M2 × 6, then screw `sun` onto the horn (4 × M3 × 10 self-tapping). Bolt on `ring_housing` (6 × M3 × 40), the carrier, then `top_cap` with its 6810.
 3. Clamp the gearbox to a plywood board with the axis level, so the lever swings up and down like the shoulder.
 4. Lever: an aluminium flat bar, 30 × 5 × 400 mm. Drill 6 × 3.2 mm holes on a 32 mm circle, the first at 30°, at one end. That’s the RA-1 output pattern: 6 × Ø2.5 mm holes, 8 mm deep, on its Ø50 mm hub. Fix the bar with M3 self-tapping screws, no more than 8 mm into the hub. A paper template is fine, plus hanging holes at 100, 200 and 300 mm. Torque (N·m) = kg × 9.81 × metres from the axis. 1 kg at 300 mm = 2.9 N·m. The bar itself adds about 0.3 N·m.
-5. Glue the AS5600 magnet on the lever’s outer face, exactly on the axis. Hold the AS5600 board 1-3 mm from it on a bracket clamped to the board. Wire it to the ESP32 (I2C, 3.3 V).
+5. Glue the AS5600 magnet on the lever’s outer face, exactly on the axis. Hold the AS5600 board 1-3 mm from it on a bracket clamped to the board. Wire it to the ESP32 with 3.3 V, ground, and the AS5600’s analog OUT to GPIO32 (the elbow’s goes to GPIO33). Flash hardware/esp32/arm\_safety.
 
 ### Wiring checks before power
 
@@ -179,7 +179,7 @@ One STS3250 inside one RA-1 (1:7) drives a lever with weights on it. This tests 
 
 ### Tests
 
-Run from `product/arm`: `python -m robotonic_arm <command> --port COM6 --joints shoulder --ratio 7` (add `--box COM5` for the ESP32). Logs go to `product/arm/logs/`, each with a pass/fail summary. Command names are from [Write the arm start-up software](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArHi8Ja5ZzVjVk21QFZw7oRs) and may still change.
+Run from `product/arm`: `python -m robotonic_arm <command> --port COM6 --joints shoulder --ratio 7` --bench (add `--box COM5` for the ESP32). Logs go to `product/arm/logs/`, each with a pass/fail summary. Command names are from [Write the arm start-up software](#cmsg_01Hd4cw4g6Pjwn8Ck1JbJtArHi8Ja5ZzVjVk21QFZw7oRs) (final in PR 70, full table in product/arm/README.md). Add --fake to try any command at the desk first.
 
 | Test | Command | Load | Pass |
 | --- | --- | --- | --- |
@@ -278,10 +278,10 @@ Build the controller box electronics on the bench and prove every rail and every
 
 - [ ] Continuity: each fuse holder is in the right rail (12 A main, 8 A on 12 V, 8 A on 7.4 V, 3 A on 19 V, 2 A on 5 V).
 - [ ] No short: the meter beeper stays silent between every rail and ground, and between rails.
-- [ ] The relay sits on the 24 V line ahead of the 12 V and 7.4 V bucks. The ESP32 drives the relay module’s input from GPIO27, never the coil.
+- [ ] The relay sits on the 24 V line ahead of the 12 V and 7.4 V bucks. Pins as in hardware/esp32/arm\_safety (these replace the v4 diagram): relays on GPIO27 and GPIO4, relay read-back on GPIO18, rail sense on 36/39/35. The ESP32 drives the relay modules’ inputs, never a coil.
 - [ ] E-stop: contact 1 in series with the off-delay timer supply, contact 2 to GPIO34 with a 10 kΩ pull-up.
 - [ ] Hand-stop loop runs through the 3.5 mm plug. Pulling the plug opens it.
-- [ ] Servo bus on GPIO25/26 (not 16/17). The ESP32 is a WROOM.
+- [ ] The servo bus runs on the USB bus adapters, not the ESP32. The ESP32 is a WROOM.
 - [ ] Mean Well brick closed and as supplied, 6-pin Molex to the matching panel socket.
 
 ### Set the bucks first
@@ -298,9 +298,9 @@ Run `python -m robotonic_arm box-check --box COM5` with nothing on the servo bus
 | Rails with bulbs on | Drop under 0.3 V |
 | Power on with the e-stop pressed | Servo-rail bulbs stay off |
 | Release e-stop | Bulbs light only once the ESP32 enables the relay |
-| Press e-stop | ESP32 sees it on GPIO34 at once, bulbs go out 0.5 s later (phone slow-motion video: 0.4-0.6 s) |
+| Press e-stop | ESP32 sees it on GPIO34 at once, bulbs go out 0.4-0.8 s later (box-check’s relay read-back, plus a phone slow-motion video) |
 | Pull the hand-stop plug | Same as the e-stop |
-| Unplug the ESP32 USB while running (a hung ESP32) | Press e-stop: bulbs still go out within 0.6 s |
+| Unplug the ESP32 USB while running (a hung ESP32) | Heartbeat lost: bulbs go out within 0.4 s, and the e-stop still cuts them |
 | 15 min with bulbs on | Bucks and relay cool enough to hold a finger on (< 60 °C) |
 
 **Gate:** every row passes. This stop chain is what the qualified engineer must check before stage 6.
@@ -358,7 +358,7 @@ Build and test the three-finger gripper on the bench before it goes on the arm.
 | Test | Command / method | Pass |
 | --- | --- | --- |
 | Full travel | open to -6°, close to 55° | No rubbing, the thumb passes between the fingers |
-| Grip force | `bench grip-force`, fingertip on a kitchen scale | ≤ 15 N at the 0.5 N·m cap (the fingers were stress-tested at 15 N, factor only 2.0) |
+| Grip force | `bench grip-force` --joints grip, fingertip on a kitchen scale | ≤ 15 N at the 0.5 N·m cap (the fingers were stress-tested at 15 N, factor only 2.0) |
 | Real objects | by hand in the teach mode | Holds an 80 mm cup with 300 g of water, a fork, a phone |
 | Cycles | 200 open/close at the cap | No cracks or white marks at the finger roots |
 | Quick change | click on, press both buttons, off | Latches every time. All 5 pogo contacts read on the meter. |
