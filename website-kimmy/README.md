@@ -1,6 +1,6 @@
 # Kimmy on the website
 
-A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portuguese. **Not online.** It only goes live after Ricardo says yes.
+A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portuguese. **Live since 2026-12-24 at https://robotonic.eu/kimmy** (docs/decisions/2026-12-24-kimmy-on-website.md). The arm is CAD v7.2 with the three-finger gripper; after changing the arm or the table, run `node test/arm-clearance.cjs OUT_DIR`.
 
 ## How it works
 - `public/` is the whole page. It loads nothing from other sites, sets no cookies and works without any account.
@@ -16,7 +16,7 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 
 ## Going live (only after a yes)
 1. Put the recordings in `public/audio/`, with only the chosen voice. Then set `VOICES` in `app.js` to that one voice and remove the voice button.
-2. Copy `public/` to `website-assistive/kimmy/` and copy the function and `package.json` to the site's root.
+2. Run `sh website-assistive/build_site.sh OUT_DIR`. It puts the home page, the videos and Kimmy together; always deploy that whole folder.
 3. Remove `noindex` from `index.html`, and link the page from robotonic.eu.
 4. For the chat: set `KIMMY_CHAT=on` in Netlify. On credit plans Netlify supplies the Claude key itself (AI Gateway).
 5. Try it on a real iPhone and Android phone, with the microphone, in all three languages.
