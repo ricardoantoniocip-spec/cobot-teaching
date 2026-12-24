@@ -17,3 +17,7 @@ video_data/
 .obsidian/appearance.json
 .obsidian/hotkeys.json
 .trash/
+
+# Kimmy website: recorded voice packs (remake with website-kimmy/tools/make_voice.py)
+website-kimmy/public/audio/
+node_modules/
