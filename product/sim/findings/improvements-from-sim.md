@@ -171,3 +171,24 @@ camera 18%. Small gain, under the +10 mark. Mugs 41% vs 32%.
 **Next:** keep round-2 software as default; tell red things apart (shape words, ask when unsure);
 grip pads + firmer squeeze on the bench; near cups look from the side; re-learn the close-up
 look on Isaac or real pictures; Gemini only if we use depth; plates need another tool.
+
+## Round 3 (24 Dec, 20:30-21:30): fixes for the top failures
+
+Same object scenes as round 2 (seeds 1000+). MuJoCo on the cloud CPU, then 32 min of Isaac Sim (~$0.96). Grip stays at 0.5 N m at the servo: the CAD thread says that is the highest safe value (thumb gear crushes at +60%). Data: `findings/data/round3/`.
+
+| Change | Test | Result |
+|---|---|---|
+| Pick the right object: ask the detector with all object names at once, skip a box another name claims, ask the person when it's too close to call (`kitchen --smart-pick`) | MuJoCo v7.3, 150 scenes vs round 2 | Lifted 25 -> 42 (17% -> 28%). Wrong object 48 -> 11. Asked the person 14 times |
+| Slower lift, 5 -> 3 cm/s (`--lift-v 0.03`) | MuJoCo v7.4, 120 scenes | 28 -> 33 lifted |
+| v7.5 ribbed pads (thicker, smaller opening) | MuJoCo, 120 scenes, slow lift both | 34 vs 33: no harm. Sim can't judge pad grip: bench test |
+| Depth camera (Gemini 305): measure the object's height instead of assuming it (`--depth`) | MuJoCo v7.4, 120 scenes | Position error mug 17 -> 12 mm, banana 12 -> 9 mm, but lifted 28 -> 26: position wasn't the bottleneck |
+| Re-learn the close-up look (`lookrl --band`) | 4 of 5 rounds per band | Far band (43-50 cm) better on training tables; near band no better than before. Combined run: near mugs 1/6 both, far 4/18 both. Near mugs stay unsolved |
+| All four together (v7.5 pads, Gemini camera) | MuJoCo, same 120 scenes | **28 -> 39 lifted (23% -> 33%)**; without plates 29% -> 41%. Wrong object 17 -> 6 |
+| All fixes, Isaac Sim, Gemini camera | Isaac, 58 base vs 75 fixes | 34.5% -> 36.0%. Without bowls 33% -> 45%. Apple 45 -> 73%, slips while lifting 26% -> 12%, wrong object 9 -> 2. **Bowls 42% -> 0%: the shape check is unsure about bowls and asks every time** |
+
+What to do next:
+1. Keep smart pick, but treat bowl and plate as near-siblings (like cup and mug) so Kimmy stops asking about every bowl. Recheck in MuJoCo (free).
+2. Keep the slower lift. Do the pad bench test (mug, apple, banana x 10 lifts, v7.4 vs v7.5 pads).
+3. Depth: worth it for safety and for unknown objects, not for pick rate in these scenes. Still decide the Gemini 305 on that basis.
+4. Near mugs (<35 cm): a camera look doesn't fix them. Next idea: have the arm ask the person to slide the object out a little, or pick from the side with the wrist turned.
+5. Plates: leave for later (needs a different tool).

@@ -715,7 +715,7 @@ def r3_fixes():
         pb.LOOK_POLICY = json.loads(pol.read_text()) if on and "look" in args.r3_fixes else None
         out[label] = loop(f"R3_{label}", budget, lambda s: kt.trial(s, det, scene="normal", sim_cls=IsaacSim),
                           range(1000, 1600))
-        save(f"R3_{label}", out[label])
+        save(f"R3_rows_{label}", out[label])  # not "R3_fixes": run() saves the summary under that key
     return {k: {kk: v[kk] for kk in ("n", "lifted", "summary")} for k, v in out.items()}
 
 
