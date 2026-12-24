@@ -1,5 +1,8 @@
 # First week of real arm tests (SO-101)
 
+> Set aside on 24 Dec 2026: Ricardo wants the first week on the Kimmy arm instead, see [hardware/first-week-kimmy-arm.md](../first-week-kimmy-arm.md).
+> Kept as an optional way to test the cup software on the small arm.
+
 Written 23 Dec 2026 for the first week back at the desk after Madeira. Goal: move "get my red cup" from the twin
 to the real SO-101, safely, in small steps. Each step has a clear pass or fail. A fail is not a problem: write it
 down, it becomes a line in the redesign spec ([[notes/SO-101 tests|SO-101 tests]]).

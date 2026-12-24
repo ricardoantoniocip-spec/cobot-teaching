@@ -8,6 +8,8 @@ Up: [[Robotonic]] · Product: [[Assistive arm]] · Arm: [[Hardware]]
 Rule (Ricardo, 2026-11-29): test everything on the current SO-101 **before** redesigning the arm. Every failure becomes a line in the redesign spec.
 
 ## First week on the real arm
+Current plan (24 Dec 2026): [[hardware/first-week-kimmy-arm|First week on the Kimmy arm]]. The SO-101 plan below is optional.
+
 Step-by-step plan with pass/fail and shopping list: [[hardware/so101/first-week-real-tests|First week of real arm tests]] (23 Dec 2026).
 
 ## Proposed tests
