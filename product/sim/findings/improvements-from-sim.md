@@ -68,10 +68,16 @@ Report deck: https://claude.ai/artifact/AhkqDEPoKcoKcVGuGuBQTW
    The v7.2 grip only opens to ~72 mm, v7.3 opens to 75 deg (~120 mm). **Retest result: no change.**
    74-86 mm mugs, about 270 tries each: v7.2 slipped 30% (lifted 60%), v7.3 opened to 72.5 deg
    slipped 31% (lifted 57%). By width (v7.2 / v7.3): 72-75 mm 9% / 11%, 76-79 mm 26% / 23%,
-   80-83 mm 34% / 38%, 84-87 mm 35% / 33%. The fingers already got around the mug; squeeze and
-   friction are the limit.
-2. **Softer, grippier pads.** Slips and tips with small cups too. Silicone or TPU pads
-   with a ridge pattern would add friction; worth testing on the real arm.
+   80-83 mm 34% / 38%, 84-87 mm 35% / 33%.
+   **Correction (24 Dec 16:50): it isn't squeeze or friction.** Grip levers on v7.3, 100 tries each,
+   same scenes: servo cap 0.8 N m slipped 35%, 1.0 N m 35%, friction 0.5 28%, grip 15 mm lower 42%,
+   baseline 30%. None helps. About half of the "slips" were cups knocked over (tilt 90 deg, never
+   lifted) when the hand came in tilted 45 deg down: grips at 0 to -30 deg lifted 79-92%, at -45 deg
+   46% with 32% knocked over (wide mugs). In the 4-hour run, 86 of the 172 "slips" were knock-overs.
+   Fix: flatter approach (planner prefers -30 or flatter, more reach/wrist range near the base), or
+   finger shape that doesn't hit the mug side at 45 deg. pickbench now labels these separately.
+2. **Pads.** The sim already assumes friction 1.0 (silicone-like); 0.5 changed nothing here.
+   Still check real pad grip on the bench.
 3. **Approach low on the cup.** Tips happen when the fingers grip near the rim. Grip at
    about a third of the cup's height.
 
