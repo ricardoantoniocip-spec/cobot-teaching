@@ -50,7 +50,8 @@ Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
    pictures. Test the real camera with blue and green cups early; fine-tune the detector on
    our own pictures if they stay weak.
 3. **Camera upgrade options** (Ricardo's question, 24 Dec), cheapest first: a wider lens
-   (about 120 deg instead of about 70 deg) sees more of the table per look and helps close cups;
+   (120 deg instead of the current 100 deg, both diagonal seller figures: about 113 x 80 deg instead
+   of about 87 x 49 deg, so about 2x the table area per look) helps the scan and close cups;
    a second fixed camera on the base or a small mast that sees the whole table, so the scan needs
    no arm movement; a depth (stereo) camera that measures distance directly. Test the wider lens
    in sim first, it costs nothing.
