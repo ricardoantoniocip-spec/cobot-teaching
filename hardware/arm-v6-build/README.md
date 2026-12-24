@@ -323,6 +323,29 @@ Follow the order in the CAD’s Build it tab (also shown in the assembly video `
 
 **Gate:** before each servo’s pulley or pinion is bolted on, swing that joint by hand through its full range: shoulder -35° to 100°, elbow -140° to 38°, wrist ±100°, roll ±170°. Nothing rubs and no cable goes tight. Then tie the cables.
 
+### Wire gauge and strain relief
+
+Each wire must carry at least the current its fuse lets through. Sizes are for short runs of silicone wire inside the box and arm. They’re my proposal, for the engineer to confirm.
+
+| Circuit | Max current (fuse) | Wire | Note |
+| --- | --- | --- | --- |
+| 24 V inlet, main fuse, switch, relay, buck inputs | 12 A | 16 AWG (1.3 mm²) | The BOM says 18 AWG: buy 16 AWG for this run |
+| 12 V rail to the bus board | 8 A | 18 AWG (0.8 mm²) |  |
+| **12 V and ground up the arm** (3 × STS3250) | 8 A | 18 AWG pair | **Change:** the BOM’s 4-core 24 AWG cable is rated only about 2-3 A. Use 24 AWG for data only, plus a separate 18 AWG power pair. |
+| 7.4 V rail and up the arm (3 × STS3215) | 8 A | 18 AWG | Same: separate power pair |
+| 19 V Jetson | 3 A | 20 AWG | Only with a Jetson |
+| 5 V ESP32 and light ring | 2 A | 22 AWG |  |
+| Servo data, AS5600, e-stop sense, hand stop, ToF | < 0.1 A | 24-26 AWG, shielded for the bus |  |
+
+Strain relief:
+
+- A cable tie to a printed tie point on **both sides of every joint**, so the loop between them takes all the movement and the connectors take none.
+- Loops no tighter than 10 × the cable diameter. Spiral wrap wherever a cable passes a printed edge.
+- Cable glands or clamps where the 24 V lead, the 12-pin cable and the camera USB enter the box and the base.
+- After stage 6, run 1,000 full-range cycles, then check every loop for chafing.
+
+The arm cable change has been passed to the CAD thread.
+
 ## Stage 5: gripper alone
 
 Build and test the three-finger gripper on the bench before it goes on the arm.
@@ -339,6 +362,23 @@ Build and test the three-finger gripper on the bench before it goes on the arm.
 | Real objects | by hand in the teach mode | Holds an 80 mm cup with 300 g of water, a fork, a phone |
 | Cycles | 200 open/close at the cap | No cracks or white marks at the finger roots |
 | Quick change | click on, press both buttons, off | Latches every time. All 5 pogo contacts read on the meter. |
+
+## Safety tests with written results
+
+These come from the [standards gap list](https://github.com/ricardoantoniocip-spec/cobot-teaching/pull/68) (`docs/compliance/standards-gap-analysis.md`). Write the measured value and date in the Result column, and keep the log or video. Pass limits marked “proposal” are my reading of the standards from public summaries. The engineer or a test lab must confirm them.
+
+| # | Test | When | Method | Pass | Result |
+| --- | --- | --- | --- | --- | --- |
+| S1 | Power-off sag, 1 kg at full reach | Stage 6, **before anyone sits near the arm** | Arm stretched, 1 kg in the gripper, `bench sag --seconds 60` on every joint, ruler under the hand | Hand drops ≤ 50 mm in 60 s and never faster than 20 mm/s (proposal). Otherwise nobody sits in front of it. |  |
+| S2 | Stop time, button to standstill | Stage 6 | `bench stop` at full speed, arm stretched, plus a 240 fps phone video | Motion stops before the relay cuts at 0.5 s. Record the time and the hand travel. |  |
+| S3 | Relay weld fault | Stage 3, once the second relay is in the design (gap 4) | Power off, bridge one relay’s contacts with a wire to fake a weld, power on | Start-up self-test flags the stuck relay and refuses to enable. The e-stop still cuts the servo rails through the second relay. |  |
+| S4 | Force at the face marker | Stage 6 | Digital push-pull force gauge (about EUR 30-60) clamped at the mouth marker. The arm runs its slow-zone approach and touches it on purpose. | Peak force ≤ 65 N, the ISO/TS 15066 face value as a reference (proposal). Record the actual figure; lower is the aim. |  |
+| S5 | Tool speed in the slow zone | Stage 6 | Log the tool point from the twin and the encoders during the cup approach | ≤ 50 mm/s inside the slow zone (proposal, to fix in the software spec) |  |
+| S6 | Surface temperature after 1 h | Stage 6 | 1 h of repeated cup moves, then a kitchen IR thermometer on the servo cases, the base shell and the control box lid | Surfaces a hand may touch ≤ 48 °C, surfaces the user may rest on ≤ 43 °C (IEC 60601-1 values as I recall them, to confirm) |  |
+| S7 | Tip test, table clamp | Stage 6 | Arm stretched with 1 kg, push 50 N down then 25 N sideways at the hand with the luggage scale | Base doesn’t lift or slide |  |
+| S8 | Tip test, wheelchair bracket | Only with a seating technician present | Same pushes with the arm on the bracket, chair brakes on, then the chair on a 10° slope with the arm folded | Bracket doesn’t move, chair stays stable |  |
+
+**The stop chain and all wiring need a qualified engineer’s review before the first power-up near a person.**
 
 ## Engineer check (gate before stage 6)
 
