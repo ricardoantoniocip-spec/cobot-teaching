@@ -40,10 +40,12 @@ Proposed **class B**: a software failure could lead to injury that is not seriou
 | faster-whisper | Whisper small (CTranslate2) | Speech to text | A |
 | Qwen3-1.7B | GGUF, one quantisation (Q8_0 or Q4_K_M) | Chat, command choice | A |
 | Piper | voices en_GB alan, nl pim, pt_PT tugao | Kimmy's voice | A |
-| ESP32 Arduino core, Feetech servo library | to pin | Safety firmware | B |
+| ESP32 Arduino core | 3.0.7 | Safety firmware | B |
+| SparkFun VL53L5CX library | 1.0.3 | Wrist distance sensor | B |
+| pyserial | 3.5 | Laptop link to the safety box | B |
 
 Exact library versions and file hashes are recorded at the first Jetson install (see research/2026-12-23-jetson-ai-architecture.md, PR 66); any change needs a new test run. Each SOUP entry needs a pinned version, its known bugs that matter for safety, and a note on how a failure is caught.
 
 ## Not done yet
 
-Software requirements list, architecture document (the AI plan diagram is a start), unit and integration test plan for the ESP32 firmware, and the problem list.
+Safety requirements SR-01 to SR-14 now exist in product/arm/README.md (PR 70). Still to do: full software requirements list, architecture document (the AI plan diagram is a start), unit and integration test plan for the ESP32 firmware, and the problem list.
