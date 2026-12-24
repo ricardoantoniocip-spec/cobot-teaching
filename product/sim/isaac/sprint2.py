@@ -137,6 +137,8 @@ for a_ in ("wrist", "hand"):  # same exclusions as MuJoCo: the wrist/hand pieces
             UsdPhysics.FilteredPairsAPI.Apply(pa_).CreateFilteredPairsRel().AddTarget(b_.GetPath())
 pad = physics_material("/World/finger_pads", 1.5)  # MuJoCo finger geoms: friction 1.5
 n_pad = 0
+for link in (th, fi):  # bound on the link: the colliders below it inherit it (they can be instance proxies)
+    UsdShade.MaterialBindingAPI.Apply(link).Bind(pad, UsdShade.Tokens.strongerThanDescendants, "physics")
 for p in stage.Traverse():  # colliders may sit in their own scope: match the link name anywhere in the path
     sp = str(p.GetPath())
     if sp.startswith(robot_path) and ("/thumb" in sp or "/fingers" in sp) and p.HasAPI(UsdPhysics.CollisionAPI):
@@ -352,11 +354,11 @@ def lights(light):
         if stage.GetPrimAtPath(p):
             stage.RemovePrim(p)
     d = UsdLux.DistantLight.Define(stage, "/World/key")
-    d.CreateIntensityAttr(1500 * light[0])
+    d.CreateIntensityAttr(900 * light[0])
     d.CreateAngleAttr(1.0)
     ang = Gf.Rotation(Gf.Vec3d(0, 0, -1), Gf.Vec3d(-light[1], -light[2], -1.5).GetNormalized())
     UsdGeom.XformCommonAPI(d).SetRotate(Gf.Vec3f(*ang.Decompose(Gf.Vec3d.XAxis(), Gf.Vec3d.YAxis(), Gf.Vec3d.ZAxis())))
-    UsdLux.DomeLight.Define(stage, "/World/dome").CreateIntensityAttr(300 * light[0])
+    UsdLux.DomeLight.Define(stage, "/World/dome").CreateIntensityAttr(60 + 140 * light[0])
 
 
 def build_scene(objs, box, light, wood):
@@ -595,6 +597,9 @@ def loop(key, budget_min, one, seeds):
             log(key, s, "error", r["reason"])
         rows.append(r)
         save(key, {"done": False, "rows": rows})
+        if len(rows) >= 3 and all(x["result"] == "error" for x in rows[-3:]):
+            log(key, "3 errors in a row: stopping this test")
+            break
         if len(rows) <= 3 or len(rows) % 10 == 0:
             log(key, len(rows), "trials, last:", r.get("ask"), r["result"], r.get("reason", ""))
     ok = sum(r["result"] == "success" for r in rows)

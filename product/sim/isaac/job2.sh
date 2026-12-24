@@ -11,12 +11,10 @@ export ACCEPT_EULA=Y PRIVACY_CONSENT=Y OMNI_KIT_ACCEPT_EULA=YES HF_HOME=/tmp/hf
 FULL="$OUT/full_output.txt"
 {
   date -u; nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
-  $PY -m pip install mujoco opencv-python-headless "transformers==5.27.1" timm scipy pillow > "$OUT/pip1.txt" 2>&1; tail -3 "$OUT/pip1.txt"
-  # Isaac Sim keeps a torch build inside an extension; use it if there is one, else install from PyPI
-  TD=$(find /isaac-sim -path "*pip_prebundle/torch/__init__.py" 2>/dev/null | head -1)
-  echo "prebundled torch: $TD"
-  if [ -n "$TD" ]; then export PYTHONPATH="$(dirname "$(dirname "$TD")"):$PYTHONPATH"; fi
-  $PY -c "import torch" 2>/dev/null || { $PY -m pip install torch > "$OUT/pip2.txt" 2>&1; tail -5 "$OUT/pip2.txt"; }
+  # the image's home folder is read-only: install into /tmp and put it first on the path
+  export HOME=/tmp PYTHONUSERBASE=/tmp/pyuser PIP_USER=1
+  export PYTHONPATH="/tmp/pyuser/lib/python3.12/site-packages:$PYTHONPATH"
+  $PY -m pip install --user mujoco opencv-python-headless "transformers==5.27.1" timm torch > "$OUT/pip1.txt" 2>&1; tail -4 "$OUT/pip1.txt"
   $PY -c "import torch, transformers, mujoco, cv2; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'transformers', transformers.__version__, 'mujoco', mujoco.__version__)"
   date -u
 } > "$OUT/setup.txt" 2>&1
