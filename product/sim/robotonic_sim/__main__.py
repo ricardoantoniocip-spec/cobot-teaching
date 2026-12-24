@@ -31,6 +31,10 @@ def main(argv=None) -> int:
         from .pickbench import main as pb
 
         return pb(rest)
+    if cmd == "widemug":
+        from .widemug import main as wm
+
+        return wm(rest)
     if cmd == "lookrl":
         from .lookrl import main as lr
 
