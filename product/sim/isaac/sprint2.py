@@ -25,12 +25,15 @@ ap.add_argument("--out", type=Path, required=True)
 ap.add_argument("--only", default="", help="comma list of S1..S7")
 ap.add_argument("--minutes", type=float, default=110.0, help="stop starting new trials after this")
 ap.add_argument("--scale", type=float, default=1.0, help="share of each test's time budget (0.1 = short trial run)")
+ap.add_argument("--redo", default="", help="comma list of result keys to throw away and run again")
 ap.add_argument("--subframes", type=int, default=4, help="ray-tracing samples per camera picture")
 args = ap.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 (args.out / "pictures").mkdir(exist_ok=True)
 RESULTS = args.out / "results.json"
 results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+for _k in [k for k in args.redo.split(",") if k]:
+    results.pop(_k, None)
 T_START = time.time()
 SIM_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM_DIR))
@@ -543,7 +546,12 @@ class IsaacSim:
         for _ in range(2):
             self._tick(self.q, self.grip)
         world.step(render=True)
-        rep.orchestrator.step(rt_subframes=args.subframes)
+        try:  # by default a capture pauses the timeline, and then physics stops for the rest of the pick
+            rep.orchestrator.step(rt_subframes=args.subframes, pause_timeline=False)
+        except TypeError:
+            rep.orchestrator.step(rt_subframes=args.subframes)
+        if not world.is_playing():
+            world.play()
         img = np.asarray(_cam["rgb"].get_data())[:, :, :3]
         return img[:, :, ::-1].copy()
 
@@ -597,6 +605,8 @@ def loop(key, budget_min, one, seeds):
             log(key, s, "error", r["reason"])
         rows.append(r)
         save(key, {"done": False, "rows": rows})
+        if len(rows) == 15 and not any(x.get("lift_mm") for x in rows):
+            log(key, "WARNING: no object moved in 15 trials (physics not running?)")
         if len(rows) >= 3 and all(x["result"] == "error" for x in rows[-3:]):
             log(key, "3 errors in a row: stopping this test")
             break
