@@ -13,5 +13,5 @@ One static page: `index.html` (Inter from Google Fonts, system font on Apple dev
 A custom domain (for example robotonic.eu or .pt, if free) costs about EUR 10-15 per year; check availability before choosing.
 
 Rules: no employer mention, no invented customers, numbers or team. "Not a medical device" stays in the footer until certified.
-- `build_site.sh` takes these from project files, because *.mp4 is not in git: the demo (`kimmy/kimmy-demo-v7.2.mp4`), the assembly film (`arm-full-cad/v6/kimmy-arm-assembly.mp4`, still version 6) and the recordings of Kimmy's voice (`kimmy/website-voice.tar`).
+- `build_site.sh` takes these from project files, because *.mp4 is not in git: the demo (`kimmy/kimmy-demo-v7.2.mp4`) and the recordings of Kimmy's voice (`kimmy/website-voice.tar`).
 - `media/arm-design.jpg` (arm v7.2), `media/meet-kimmy.jpg` and the demo are made from the simulation page; scripts in project files `kimmy/simulator-src/website-media/`.
