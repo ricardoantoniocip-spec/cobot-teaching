@@ -176,6 +176,13 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 .render figcaption { background: #fafafa; color: #6e6e73; font-size: 14px; padding: 0 0 18px; }
 
 /* who + kimmy */
+.meet { position: relative; display: block; margin: clamp(32px, 5vw, 56px) auto 0; max-width: 980px; border-radius: 22px; overflow: hidden; background: #dfe3df; }
+.meet { text-decoration: none; }
+.meet img { display: block; width: 100%; height: auto; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.meet:hover img { transform: scale(1.02); }
+.meet .pill { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; min-height: 56px; padding: 0 34px; font-size: 20px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.meet:hover .pill { background: var(--teal-dark); }
+@media (max-width: 520px) { .meet .pill { position: static; translate: none; display: flex; justify-content: center; border-radius: 0; } }
 .who { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; text-align: left; }
 .who div { background: #fff; border-radius: 22px; padding: 28px 24px 30px; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
 .who div:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,.1); }
@@ -208,7 +215,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     </a>
     <nav aria-label="Sections">
       <a href="#who">Who it's for</a>
-      <a href="#kimmy">Kimmy</a>
+      <a href="#kimmy">Meet Kimmy</a>
       <a href="#demo">Demo</a>
       <a href="#safety">Safety</a>
       <a href="#design">Design</a>
@@ -226,6 +233,7 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       <h1 data-words>A helping arm.<br><span class="dim">When yours can't.</span></h1>
       <p class="sub rv">An affordable robotic arm you can talk to. Say "Hey Kimmy, get me the glass", and he brings it close.</p>
       <div class="links rv">
+        <a class="link" href="/kimmy/">Talk to Kimmy</a>
         <a class="link" href="#demo">Watch the demo</a>
         <a class="link" href="#contact">Get in touch</a>
       </div>
@@ -318,16 +326,19 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
   <section class="center kimmy" id="kimmy">
     <div class="wrap">
-      <p class="kick rv">Meet Kimmy</p>
-      <h2 class="big rv">"Hey Kimmy,<br>can you get me the glass?"</h2>
-      <p class="lede rv">Kimmy is the voice of the arm. Kimmy listens, answers out loud and does the task. <b>No buttons, no app, no typing.</b></p>
-      <div class="links rv"><a class="link" href="/kimmy/">Talk to Kimmy in the simulation</a></div>
+      <h2 class="big rv">Meet Kimmy.</h2>
+      <p class="lede rv">Kimmy is the voice of the arm. Say <b>"Hey Kimmy, can you get me the glass?"</b> and he answers out loud and does it. He's still a simulation, but you can talk to him today, right in your browser.</p>
+      <a class="meet rv" href="/kimmy/">
+        <img src="media/meet-kimmy.jpg" width="1280" height="720" alt="Kimmy, a white robot arm on a table, holding a red cup with a straw close to a person in a wheelchair">
+        <span class="pill">Talk to Kimmy</span>
+      </a>
+      <p class="small-note">Free, no account. Works best on a computer or in your phone's browser, with the sound on. English, Dutch and Portuguese.</p>
       <div class="kfeat">
         <div class="rv"><b>Talks back.</b><span>Kimmy says what he's about to do and tells you when he's done.</span></div>
-        <div class="rv"><b>Speaks your language.</b><span>English, Dutch and Portuguese to start, with more to come.</span></div>
-        <div class="rv"><b>Good company.</b><span>Kimmy asks how your day is going, chats back and keeps you company. Because a quiet day is long.</span></div>
+        <div class="rv"><b>Speaks your language.</b><span>English, Dutch and Portuguese to start. More languages later.</span></div>
+        <div class="rv"><b>Good company.</b><span>He asks how your day is going, chats back and keeps you company. Because a quiet day is long.</span></div>
       </div>
-      <p class="small-note">Kimmy works in our simulator today, tested with synthetic voices. Everyday commands and the stop word are designed to run on the arm itself, without the internet. Longer chats may use a secure online service.</p>
+      <p class="small-note">On the real arm, everyday commands and the stop word are designed to run on the device itself, without the internet. Longer chats may use a secure online service.</p>
     </div>
   </section>
 
@@ -336,11 +347,11 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       <h2 class="big rv">Just ask.</h2>
       <p class="lede rv">Ask Kimmy for your cup. He finds the right one, brings it close and puts it back when you're done.</p>
       <div class="video rv">
-        <video controls playsinline preload="none" poster="media/kimmy-poster.jpg" aria-label="Simulation of the Robotonic arm with the Kimmy voice assistant fetching and returning a red cup">
+        <video controls playsinline preload="none" poster="media/kimmy-poster.jpg" aria-label="Simulation of the Robotonic arm with the Kimmy voice assistant bringing a red cup to a person in a wheelchair and putting it back">
           <source src="media/kimmy-demo-simulation.mp4" type="video/mp4">
         </video>
       </div>
-      <span class="simtag">Simulation of our digital twin with synthetic voices. Not yet run on the real arm.</span>
+      <span class="simtag">Simulation with computer-made voices. The real arm has not been built yet.</span>
       <div class="facts rv">
         <div><b>Voice</b><span>plain spoken commands</span></div>
         <div><b>Asks</b><span>which cup, when it sees two</span></div>
@@ -391,30 +402,26 @@ footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     <div class="wrap">
       <h2 class="big rv">The arm we're designing.</h2>
       <p class="lede rv">Our own arm, drawn up in CAD from what the simulator taught us. <b>Light, low-cost and smart where it counts.</b> It sits on a table, with a wheelchair mount in the design.</p>
-      <figure class="render rv"><img src="media/arm-design.jpg" width="1280" height="960" alt="CAD render of the Robotonic assistive arm in two views: a white arm with belt-driven joints on a rounded base with a speaker grille and a yellow stop button, a three-finger hand with teal pads, a camera above the wrist, and a mounting plate for a wheelchair" loading="lazy"><figcaption>Prototype design, version 6, still under review. Not built yet.</figcaption></figure>
+      <figure class="render rv"><img src="media/arm-design.jpg" width="1600" height="1200" alt="CAD render of the Robotonic assistive arm: a white arm with covered belts and cables, a three-finger hand with teal pads, a camera above the wrist, a base with a speaker and a flat control box beside it" loading="lazy"><figcaption>Prototype design, version 7.2, December 2026. Still under review, not built yet.</figcaption></figure>
       <div class="specs">
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30h24M10 30V14l8-8 8 8v16"/><path d="M14 30v-8h8v8"/></svg><b>Mostly 3D printed.</b><span>Printed parts and simple belt drives keep the arm light and the cost down.</span></div>
-        <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the base runs vision, voice commands and safety offline.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="3"/><path d="M14 4v4M22 4v4M14 28v4M22 28v4M4 14h4M4 22h4M28 14h4M28 22h4"/><rect x="14" y="14" width="8" height="8"/></svg><b>AI on board.</b><span>A small computer in the control box runs vision, voice commands and safety offline.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="11" width="20" height="14" rx="3"/><path d="M25 16l6-3v10l-6-3"/><circle cx="15" cy="18" r="3"/></svg><b>Eyes at the wrist.</b><span>A camera above the gripper sees what the hand is reaching for.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 18a12 12 0 0 1 24 0"/><path d="M12 18a6 6 0 0 1 12 0"/><circle cx="18" cy="18" r="2"/><path d="M18 20v10"/></svg><b>Kimmy built in.</b><span>A microphone and speaker in the base, facing you, and a red mute switch. A stop word always works.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><circle cx="18" cy="18" r="6"/></svg><b>Big stop button.</b><span>A physical emergency stop on the base, separate from the software.</span></div>
         <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 30V20"/><path d="M18 20l-8-6v-8M18 20l8-6v-8M18 20V8"/></svg><b>Three-finger hand.</b><span>Two fingers and a thumb with soft pads, to hold a cup, a fork or a phone.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 12c8 0 8 12 16 12h8"/><path d="M4 8h10M22 28h10"/><circle cx="6" cy="12" r="2"/><circle cx="30" cy="24" r="2"/></svg><b>No loose wires.</b><span>Every cable runs inside the arm or under a cover, so nothing can snag.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5l11 4v8c0 7-5 11-11 14C12 28 7 24 7 17V9z"/><path d="M13 18l4 4 7-8"/></svg><b>Two safety cut-offs.</b><span>Designed so that if one fails, the other still stops the motors. Moving belts sit behind guards.</span></div>
+        <div><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 28l8-20 12 4"/><path d="M12 28h-8M16 8c4 4 4 10 0 14"/></svg><b>Springs share the load.</b><span>Springs at the shoulder and elbow carry part of the weight, so small motors are enough.</span></div>
       </div>
       <h3 class="subh rv">How it goes together.</h3>
-      <p class="lede rv">Twenty steps from base to hand, all from the CAD model. Most parts are printed and bolt together, so the arm is simple to build and repair.</p>
+      <p class="lede rv">Twenty steps from base to hand, all from the CAD model. Most parts are printed and bolt together, so the arm is simple to build and repair. This film shows version 6. Belt and cable covers were added later.</p>
       <div class="video rv">
         <video controls playsinline muted preload="none" poster="media/arm-assembly-poster.jpg" aria-label="Animation of the Robotonic prototype arm design being assembled in 20 steps, ending with the optional wheelchair mount">
           <source src="media/arm-assembly.mp4" type="video/mp4">
         </video>
       </div>
-      <h3 class="subh rv">Already moving, in simulation.</h3>
-      <p class="lede rv">We load the CAD parts into our simulator to test reach, speed and loads before we print anything. Here it brings a cup close to a face marker and back.</p>
-      <div class="video sim rv">
-        <video controls playsinline muted preload="none" poster="media/arm-v6-poster.jpg" aria-label="Simulation of the Robotonic CAD arm design picking up a red cup and bringing it towards a face marker">
-          <source src="media/arm-v6-simulation.mp4" type="video/mp4">
-        </video>
-      </div>
-      <span class="simtag">Design in progress. Simulation of the CAD model only. This arm has not been built yet.</span>
+      <span class="simtag">Design in progress. This arm has not been built yet.</span>
     </div>
   </section>
 

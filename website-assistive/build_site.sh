@@ -8,12 +8,21 @@ repo=$(cd "$(dirname "$0")/.." && pwd); out=$1; files=${2:-/mnt/project-files}
 mkdir -p "$out/public/media" "$out/netlify/functions"
 cp "$repo/website-assistive/index.html" "$out/public/"
 cp "$repo"/website-assistive/media/*.jpg "$out/public/media/"
-cp "$files/kimmy/kimmy-twin-demo-male-voice.mp4" "$out/public/media/kimmy-demo-simulation.mp4"
-cp "$files/arm-sim/new-arm-cad-cup-to-mouth-25degs.mp4" "$out/public/media/arm-v6-simulation.mp4"
+cp "$files/kimmy/kimmy-demo-v7.2.mp4" "$out/public/media/kimmy-demo-simulation.mp4"
 cp "$files/arm-full-cad/v6/kimmy-arm-assembly.mp4" "$out/public/media/arm-assembly.mp4"
 cp -r "$repo/website-kimmy/public" "$out/public/kimmy"
 rm -rf "$out/public/kimmy/audio"; mkdir "$out/public/kimmy/audio"
-for v in paul george michael; do for l in en nl pt; do cp "$files/kimmy/website-voice/$v.$l.mp3" "$files/kimmy/website-voice/$v.$l.json" "$out/public/kimmy/audio/"; done; done
+tar -xf "$files/kimmy/website-voice.tar" -C "$out/public/kimmy/audio"
+# The page plays sentences by byte position, so a pack must be exactly as long as its index says. (Loose .mp3 files copied
+# through the project folder get a tag added at the front, which shifts every sentence. That is why they travel in a tar.)
+python3 - "$out/public/kimmy/audio" <<'P'
+import json, pathlib, sys
+packs = sorted(pathlib.Path(sys.argv[1]).glob("*.json"))
+assert len(packs) == 9, "expected 9 voice packs"
+for f in packs:
+    index, size = json.loads(f.read_text()), f.with_suffix(".mp3").stat().st_size
+    assert max(a + n for a, n in index.values()) == size, f"{f.stem}: recordings and index don't match"
+P
 # the page may be opened as /kimmy, without the last slash
 sed -i 's#<meta charset="utf-8">#&<base href="/kimmy/">#' "$out/public/kimmy/index.html"
 sed 's#../../public/speech.js#../../public/kimmy/speech.js#' "$repo/website-kimmy/netlify/functions/kimmy.mts" > "$out/netlify/functions/kimmy.mts"

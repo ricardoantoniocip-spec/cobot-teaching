@@ -133,4 +133,5 @@ def main():
         print(f"{a.voice} {lang}: {len(index)} sentences, {len(pack)/1e6:.1f} MB, unclear: {len(unclear)}", *unclear, sep="\n  ", flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
