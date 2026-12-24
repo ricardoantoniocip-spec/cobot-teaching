@@ -54,7 +54,7 @@ NEN standards are the Dutch editions of the same EN, ISO and IEC standards (for 
 | 19 | Materials touching skin (ISO 10993-1) | Biological evaluation of user-contact parts | TPU pads, PETG-CF surfaces; cups are the user's own | Use materials with supplier biocompatibility data; supply no mouth-contact parts in version 1 | Fixed on paper (decision) | This thread |
 | 20 | Quality system (ISO 13485) | Document control, design control, suppliers, complaints | Git history and decision log only | [README.md](README.md) starts the design history file and document list | Fixed on paper (starter only) | This thread |
 | 21 | Service testing (IEC 62353) | Electrical safety test after repairs and periodically | No service procedure | Write after the lab test, using the lab's values | Needs an outside party | Later |
-| 22 | Cables and wiring (IEC 60601-1, IEC 60204-1) | Strain relief, wire gauge for the current, wear at moving joints | Planning diagram, "not a checked schematic" | Wire-gauge table and strain relief in the build book; engineer review | Needs an outside party | Build book, outside engineer |
+| 22 | Cables and wiring (IEC 60601-1, IEC 60204-1) | Strain relief, wire gauge for the current, wear at moving joints | Planning diagram, "not a checked schematic" | Wire-gauge table and strain relief in the build book (PR 67). Found: the 4-core 24 AWG arm cable carries 12 V servo power, so it needs separate 18 AWG power pairs; 24 V input run 16 AWG. Engineer review | Needs an outside party | Build book, outside engineer |
 
 ## What only an outside party can do
 
