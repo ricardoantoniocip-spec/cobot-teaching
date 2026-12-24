@@ -2,7 +2,8 @@
 
     pip install pocket-tts "tokenizers<0.23" faster-whisper librosa scipy      (also needs node and ffmpeg)
     python tools/make_voice.py --voice paul            # all languages; --check re-records unclear sentences,
-                                                       # --fix does that for a finished pack
+                                                       # --fix does that for a finished pack,
+                                                       # --new records only sentences that are not in it yet
 
 Reads the sentences from public/speech.js and writes, per voice and language, one pack of short MP3s
 (public/audio/<voice>.<lang>.mp3) and an index (public/audio/<voice>.<lang>.json: sentence id -> [start, length]).
@@ -82,6 +83,7 @@ def main():
     p.add_argument("--langs", default="en,nl,pt")
     p.add_argument("--check", action="store_true", help="listen back with Whisper and re-record unclear sentences")
     p.add_argument("--fix", action="store_true", help="keep the finished pack, listen to it and re-record only the unclear sentences")
+    p.add_argument("--new", action="store_true", help="keep the finished pack and record only sentences that are not in it yet")
     p.add_argument("--threads", type=int, default=2)
     a = p.parse_args()
     a.check |= a.fix
@@ -98,8 +100,8 @@ def main():
         state = model.get_state_for_audio_prompt(a.voice)
         rate, pack, index, unclear = model.sample_rate, bytearray(), {}, []
         name = ROOT / "audio" / f"{a.voice}.{lang}"
-        old = json.loads(name.with_suffix(name.suffix + ".json").read_text()) if a.fix else {}
-        kept = name.with_suffix(name.suffix + ".mp3").read_bytes() if a.fix else b""
+        old = json.loads(name.with_suffix(name.suffix + ".json").read_text()) if a.fix or a.new else {}
+        kept = name.with_suffix(name.suffix + ".mp3").read_bytes() if a.fix or a.new else b""
 
         def heard_wrong(say, audio, sr):
             heard = " ".join(s.text for s in ear.transcribe(librosa.resample(audio, orig_sr=sr, target_sr=16000), language=lang, beam_size=1)[0])
@@ -109,7 +111,7 @@ def main():
             say, best = spoken(lang, text), None
             if key in old:
                 was = kept[old[key][0] : sum(old[key])]
-                if heard_wrong(say, unmp3(was, rate), rate) < 0.25:
+                if a.new or heard_wrong(say, unmp3(was, rate), rate) < 0.25:
                     index[key] = [len(pack), len(was)]
                     pack += was
                     continue

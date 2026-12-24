@@ -762,6 +762,7 @@ const CHAT = [
   [/\b(bye|goodbye|doei|tot ziens|adeus|tchau|ate logo)\b/, "bye"],
   [/\b(ha ?ha|funny|grappig|engracad[oa])\b/, "laugh"],
   [/\b(good (boy|robot|job)|clever|smart|knap|slim van je|goed gedaan|muito bem|que esperto)\b/, "compliment"],
+  [/\b((i ?'?a?m|i feel|doing|feeling) (very |really |quite |pretty |also )?(good|fine|great|well|okay)|(met mij )?gaat (het )?(heel |wel )?goed|(goed|prima) (dank|hoor)|(estou|muito) bem)\b/, "good_to_hear"],
   [/\b(thanks|thank you|bedankt|dank je|obrigad[oa])\b/, "welcome"],
   [/^(hello|hi|hey|hallo|hoi|ola|oi|bom dia|boa tarde|goedemorgen|goedemiddag|good morning|good afternoon)( |$)/, "hello"],
   [/\b(my (wife|husband|son|daughter|grandson|granddaughter|grandchildren|children|kids|brother|sister)|mijn (vrouw|man|zoon|dochter|kleinzoon|kleindochter|kleinkinderen|kinderen|broer|zus)|(o meu|a minha|os meus) (mulher|marido|filho|filha|neto|neta|netos|filhos|irmao|irma))\b/, "family"],
@@ -832,17 +833,20 @@ const UI = {
   en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", room:"The room", you:"You",
     hint:"Kimmy is a robot in a simulation, not a person. Try one of these:",
     chips:["Hey Kimmy, can you get me the glass?", "Can you bring me the banana?", "Where is the water bottle?", "Turn around and look behind you", "Put it back, please", "Can you get me my glasses?", "What do you see?", "Tell me a joke", "I feel a bit lonely today", "Any messages for me?"],
-    askH:"Before you talk", askP:"Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details.", askYes:"Use the microphone", askNo:"I'd rather type",
+    askH:"Before you talk", opening:"Opening the microphone…", hearing:"I hear you…", again:"I didn't catch that. Please say it again.", earsOff:"I can't listen any more this month. Typing still works.", micLost:"I lost the microphone. Tap Talk to Kimmy to try again.", askOwn:"This page records each sentence you say. It goes through our web host to Google, which turns it into text. We don't keep your voice. Google says it keeps it for up to 55 days, only to check for misuse.",
+    askP:"Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details.", askYes:"Use the microphone", askNo:"I'd rather type",
     typeChat:"What you say or type here goes to an AI service (Claude) so Kimmy can answer. We don't store it. ", noMic:"This browser can't listen. Typing works, or open this page in Chrome, Edge or Safari.", denied:"The microphone is blocked for this page. Allow it in your browser's settings, or type instead.", noSound:"No sound? Turn the volume up, then tap here.", call:"(Simulation: the real arm would now ring someone. Nobody is being called.)", help:"Real help: call 112, or find a helpline at findahelpline.com." },
   nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", room:"De kamer", you:"Jij",
     hint:"Kimmy is een robot in een simulatie, geen mens. Probeer een van deze:",
     chips:["Hé Kimmy, kun je mijn glas pakken?", "Breng me de banaan", "Waar is de waterfles?", "Draai je om en kijk achter je", "Zet het maar terug", "Kun je mijn bril pakken?", "Wat zie je?", "Vertel een grap", "Ik voel me een beetje eenzaam", "Heb ik berichten?"],
-    askH:"Voordat je praat", askP:"Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
+    askH:"Voordat je praat", opening:"De microfoon gaat aan…", hearing:"Ik hoor je…", again:"Dat verstond ik niet. Zeg het nog eens.", earsOff:"Ik kan deze maand niet meer luisteren. Typen werkt nog wel.", micLost:"Ik ben de microfoon kwijt. Tik op Praat met Kimmy om het opnieuw te proberen.", askOwn:"Deze pagina neemt elke zin op die je zegt. Die gaat via onze webhost naar Google, die er tekst van maakt. Wij bewaren je stem niet. Google zegt de opname hooguit 55 dagen te bewaren, alleen om misbruik op te sporen.",
+    askP:"Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
     typeChat:"Wat je hier zegt of typt gaat naar een AI-dienst (Claude) zodat Kimmy kan antwoorden. Wij slaan het niet op. ", noMic:"Deze browser kan niet luisteren. Typen werkt, of open deze pagina in Chrome, Edge of Safari.", denied:"De microfoon is geblokkeerd voor deze pagina. Sta hem toe in je browser, of typ.", noSound:"Geen geluid? Zet het volume hoger en tik hier.", call:"(Simulatie: de echte arm zou nu iemand bellen. Er wordt niemand gebeld.)", help:"Echte hulp: bel 112, of praat met 113 (0800-0113, 113.nl)." },
   pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", room:"A sala", you:"Você",
     hint:"O Kimmy é um robô numa simulação, não uma pessoa. Experimente:",
     chips:["Olá Kimmy, pode trazer-me o copo?", "Traga-me a banana, por favor", "Onde está a garrafa de água?", "Vire-se e olhe para trás", "Pode pôr no lugar", "Traga-me os óculos", "O que vê?", "Conte uma piada", "Hoje sinto-me um pouco sozinho", "Tenho mensagens?"],
-    askH:"Antes de falar", askP:"O seu navegador transforma a voz em texto. Consoante o navegador, isso pode ser feito nos servidores da Google ou da Apple. Nós nunca recebemos nem guardamos a sua voz.", askLocal:"O seu navegador transforma a voz em texto neste aparelho. Nós nunca recebemos nem guardamos a sua voz.", askChat:" O texto segue depois para o Claude, um serviço de IA nos Estados Unidos, para o Kimmy poder responder. Não o guardamos. Não partilhe dados privados ou médicos.", askYes:"Usar o microfone", askNo:"Prefiro escrever",
+    askH:"Antes de falar", opening:"A ligar o microfone…", hearing:"Estou a ouvi-lo…", again:"Não percebi. Diga outra vez, por favor.", earsOff:"Este mês já não consigo ouvir mais. Pode continuar a escrever.", micLost:"Perdi o microfone. Toque em Falar com o Kimmy para tentar de novo.", askOwn:"Esta página grava cada frase que diz. A gravação passa pelo nosso alojamento web até à Google, que a transforma em texto. Nós não guardamos a sua voz. A Google diz que a guarda até 55 dias, só para detetar abusos.",
+    askP:"O seu navegador transforma a voz em texto. Consoante o navegador, isso pode ser feito nos servidores da Google ou da Apple. Nós nunca recebemos nem guardamos a sua voz.", askLocal:"O seu navegador transforma a voz em texto neste aparelho. Nós nunca recebemos nem guardamos a sua voz.", askChat:" O texto segue depois para o Claude, um serviço de IA nos Estados Unidos, para o Kimmy poder responder. Não o guardamos. Não partilhe dados privados ou médicos.", askYes:"Usar o microfone", askNo:"Prefiro escrever",
     typeChat:"O que diz ou escreve aqui segue para um serviço de IA (Claude) para o Kimmy poder responder. Não o guardamos. ", noMic:"Este navegador não consegue ouvir. Pode escrever, ou abrir esta página no Chrome, Edge ou Safari.", denied:"O microfone está bloqueado nesta página. Autorize-o no navegador, ou escreva.", noSound:"Sem som? Aumente o volume e toque aqui.", call:"(Simulação: o braço verdadeiro ligaria agora a alguém. Ninguém está a ser contactado.)", help:"Ajuda a sério: ligue 112, ou SNS 24: 808 24 24 24." },
 };
 const REC_LANG = { en:"en-GB", nl:"nl-NL", pt:"pt-PT" };
@@ -888,7 +892,7 @@ fetch("/api/kimmy").then(r => r.ok ? r.json() : null).then(v => { chatOn = !!(v 
 // ---------- Kimmy's voice: recorded sentences ----------
 // One file per language holds all sentences; the page asks only for the bytes of the sentence it needs.
 const VOICE = "george";                                  // chosen by Ricardo, 24 Dec 2026
-let ttsOn = true, speaking = false, chain = Promise.resolve();
+let ttsOn = true, speaking = false, chain = Promise.resolve(), waiting = 0, held = false;
 const packs = {}, clips = {};
 function loadPack(l) { const k = VOICE + "." + l; return packs[k] = packs[k] || fetch(`audio/${k}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({})); }
 async function clip(l, sentence) {
@@ -917,9 +921,13 @@ let cut = 0;                                             // goes up when he must
 function hush() { cut++; player.pause(); player.dispatchEvent(new Event("ended")); if (window.speechSynthesis) speechSynthesis.cancel(); }
 function play(url) {
   return new Promise(res => {
-    const done = ok => { player.onended = player.onerror = null; clearTimeout(t); res(ok); }, t = setTimeout(() => done(false), 20000);
-    player.onended = () => done(true); player.onerror = () => done(false);
-    player.src = url; player.play().catch(() => done(false));
+    let at = -1, still = 0;
+    const done = ok => { player.onended = player.onerror = null; clearInterval(t); res(ok); };
+    const go = () => { player.src = url; player.play().catch(e => { if (e.name !== "AbortError") done(false); }); };
+    const t = setInterval(() => {                          // a phone can refuse to start or freeze a sound without saying so: try once more, then go on
+      if (player.currentTime !== at) { at = player.currentTime; still = 0; } else if (++still === 5) go(); else if (still > 10) done(false);
+    }, 500);
+    player.onended = () => done(true); player.onerror = () => done(false); go();
   });
 }
 function browserVoice(t, l) {                            // only for a sentence that has no recording
@@ -947,15 +955,19 @@ async function speakOnce(t, l) {
 }
 function speakOut(t) {
   if (!ttsOn || !t) return;
-  const l = lang, asked = cut; clip(l, t);
+  const l = lang, asked = cut; clip(l, t); waiting++;
   chain = chain.then(async () => {
-    while (performance.now() < person.talkUntil) await sleep(60);      // let the person finish first
-    if (cut !== asked) return;
-    speaking = true; pauseListening(); setTalk("speaking");
-    for (const t0 = performance.now(); micOpen && performance.now() - t0 < 1000;) await sleep(20);
-    loud(true);
-    try { await speakOnce(t, l); } catch (e) {}
-    speaking = false; if (convo) loud(false); await sleep(250); resumeListening();
+    while (performance.now() < person.talkUntil || ears && ears.midSentence()) await sleep(60);      // let the person finish first
+    waiting--;
+    if (cut === asked) {
+      speaking = held = true; const closed = pauseListening(); setTalk("speaking"); await closed;
+      for (const t0 = performance.now(); micOpen && performance.now() - t0 < 1000;) await sleep(20);
+      loud(true);
+      try { await speakOnce(t, l); } catch (e) {}
+      speaking = false;
+    }
+    if (waiting || !held) return;                          // more to say: the microphone stays closed
+    held = false; if (convo) loud(false); await sleep(250); if (!speaking) resumeListening();
   });
 }
 function labels() {
@@ -965,19 +977,40 @@ function labels() {
 $("spk").addEventListener("click", () => { ttsOn = !ttsOn; labels(); if (ttsOn) speakOut(LINES.voice_on[lang]); else hush(); });
 $("soundBtn").addEventListener("click", () => { ttsOn = true; labels(); hush(); speakOut(LINES.voice_test[lang]); });
 
+// What happened with the microphone and the sound, on screen when the address ends in ?trace (for a phone we can't look inside).
+const TRACE = /[?&]trace\b/.test(location.search), t0 = performance.now(), traced = [];
+function trace(t) { traced.push(t); if (traced.length > 400) traced.shift(); if (TRACE) add("sys", "", ((performance.now() - t0)/1000).toFixed(1) + " " + t); }
+for (const ev of ["playing", "ended", "error"]) player.addEventListener(ev, e => trace("sound " + ev + (e.isTrusted ? "" : " (cut)")));
+
 // ---------- Hands-free conversation ----------
 // Tap once: Kimmy listens, answers out loud, listens again. He doesn't listen while he talks (so he can't hear himself);
 // the STOP button always works, and "stop" works whenever he is listening, without saying his name.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// iPhones and iPads (every browser there is Safari inside), and browsers without speech recognition, use our own ears (ears.js).
+const APPLE_TOUCH = /iP(hone|ad|od)/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+let ears = null, canHear = false;                        // canHear: our own speech-to-text is switched on
+fetch("/api/hear").then(r => r.ok ? r.json() : null).then(v => { canHear = !!(v && v.hear) && !!(navigator.mediaDevices && window.AudioWorkletNode); }).catch(() => {});
+const ownEars = () => canHear && (APPLE_TOUCH || !SR);
+function makeEars() {
+  return Ears({ lang:() => hear, trace,
+    onVoice:() => { personTalking(); setTalk("hearing"); },
+    onState:s => { if (convo && !speaking) setTalk(s); },
+    onText:t => { if (!convo) return; micFails = 0; note(""); lang = hear; handle(t); },
+    onFail:why => {
+      if (why === "net" && ++micFails < 3) { if (convo && !speaking) setTalk("listening"); return note(T("again")); }
+      stopTalk(); note(T(why === "denied" ? "denied" : why === "off" ? "earsOff" : "micLost"));
+    } });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && ears && convo) { stopTalk(); hush(); } });   // never listen in the background
 let convo = false, rec = null, recOn = false, micOpen = false, micFails = 0, agreed = false, local = false;   // local: this browser can listen on the device itself
 async function checkLocal() {                            // only after a tap on Talk: some Chromium builds fall over when asked
   const l = REC_LANG[hear]; local = false;
   try { if (SR && SR.available) local = await SR.available({ langs:[l], processLocally:true }) === "available"; } catch (e) {}
 }
 function setTalk(s) {
-  const b = $("talkBtn"); b.classList.toggle("listening", convo && s === "listening"); b.classList.toggle("speaking", s === "speaking");
-  b.textContent = s === "speaking" ? T("speaking") : convo ? T("listening") : T("talk");
+  const b = $("talkBtn"); b.classList.toggle("listening", convo && s !== "speaking"); b.classList.toggle("hearing", convo && s === "hearing"); b.classList.toggle("speaking", s === "speaking");
+  b.textContent = s === "speaking" ? T("speaking") : !convo ? T("talk") : s === "hearing" ? T("hearing") : s === "thinking" ? T("thinking") : s === "opening" ? T("opening") : T("listening");
 }
 function note(t) { const n = $("talkNote"); n.textContent = t || ""; n.classList.toggle("hidden", !t); }
 function heard(text) {
@@ -1004,17 +1037,20 @@ function makeRec() {
   r.onend = () => { recOn = micOpen = false; if (convo && !speaking) setTimeout(() => { if (convo && !speaking && !recOn) listen(); }, 300); };
   return r;
 }
-function listen() { loud(false); try { rec.lang = REC_LANG[hear]; if ("processLocally" in rec) rec.processLocally = local; rec.start(); recOn = micOpen = true; setTalk("listening"); } catch (e) {} }
-function pauseListening() { if (rec && recOn) { try { rec.abort(); } catch (e) {} recOn = false; } }
+function listen() {
+  loud(false); if (ears) { setTalk("opening"); ears.open(); return; }
+  try { rec.lang = REC_LANG[hear]; if ("processLocally" in rec) rec.processLocally = local; rec.start(); recOn = micOpen = true; setTalk("listening"); } catch (e) {}
+}
+function pauseListening() { if (ears) return ears.close(); if (rec && recOn) { try { rec.abort(); } catch (e) {} recOn = false; } }
 function resumeListening() { if (convo) listen(); else setTalk("off"); }
 function stopTalk() { convo = false; pauseListening(); setTalk("off"); }
-function startTalk() { note(""); micFails = 0; convo = true; rec = rec || makeRec(); listen(); setTalk("listening"); }
+function startTalk() { note(""); micFails = 0; convo = true; if (ownEars()) ears = ears || makeEars(); else { ears = null; rec = rec || makeRec(); } listen(); if (!ears) setTalk("listening"); }
 $("talkBtn").addEventListener("click", async () => {
   if (convo) return stopTalk();
-  if (!SR) { note(T("noMic")); $("say").focus(); return; }
+  if (!SR && !ownEars()) { note(T("noMic")); $("say").focus(); return; }
   if (agreed) return startTalk();
-  await Promise.race([checkLocal(), sleep(800)]);
-  $("askP").textContent = (local ? T("askLocal") : T("askP")) + (chatOn ? T("askChat") : ""); $("ask").showModal();
+  if (!ownEars()) await Promise.race([checkLocal(), sleep(800)]);
+  $("askP").textContent = (ownEars() ? T("askOwn") : local ? T("askLocal") : T("askP")) + (chatOn ? T("askChat") : ""); $("ask").showModal();
 });
 $("askYes").addEventListener("click", () => { agreed = true; $("ask").close(); startTalk(); });
 $("askNo").addEventListener("click", () => { $("ask").close(); $("say").focus(); });

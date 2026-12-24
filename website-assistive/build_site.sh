@@ -25,6 +25,7 @@ P
 # the page may be opened as /kimmy, without the last slash
 sed -i 's#<meta charset="utf-8">#&<base href="/kimmy/">#' "$out/public/kimmy/index.html"
 sed 's#../../public/speech.js#../../public/kimmy/speech.js#' "$repo/website-kimmy/netlify/functions/kimmy.mts" > "$out/netlify/functions/kimmy.mts"
+cp "$repo/website-kimmy/netlify/functions/hear.mts" "$out/netlify/functions/"
 cp "$repo/website-kimmy/package.json" "$repo/website-kimmy/package-lock.json" "$out/"
 cat > "$out/netlify.toml" <<'T'
 [build]
