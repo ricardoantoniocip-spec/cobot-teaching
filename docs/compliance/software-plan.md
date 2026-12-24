@@ -36,11 +36,13 @@ Proposed **class B**: a software failure could lead to injury that is not seriou
 | OpenCV (contrib) | 4.8+ | Camera, markers | A |
 | MediaPipe | 0.10.14+ | Arm tracking from video, not on the device | Tools only |
 | NumPy | 1.26+ | Everywhere | B |
-| Vosk | to pin | Stop word | B |
-| faster-whisper, Qwen3 1.7B (Ollama) | to pin | Speech, chat | A |
+| Vosk | vosk-model-small-en-us-0.15 plus small NL and PT models | Stop word | B |
+| faster-whisper | Whisper small (CTranslate2) | Speech to text | A |
+| Qwen3-1.7B | GGUF, one quantisation (Q8_0 or Q4_K_M) | Chat, command choice | A |
+| Piper | voices en_GB alan, nl pim, pt_PT tugao | Kimmy's voice | A |
 | ESP32 Arduino core, Feetech servo library | to pin | Safety firmware | B |
 
-Each SOUP entry needs a pinned version, its known bugs that matter for safety, and a note on how a failure is caught.
+Exact library versions and file hashes are recorded at the first Jetson install (see research/2026-12-23-jetson-ai-architecture.md, PR 66); any change needs a new test run. Each SOUP entry needs a pinned version, its known bugs that matter for safety, and a note on how a failure is caught.
 
 ## Not done yet
 
