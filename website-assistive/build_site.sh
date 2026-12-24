@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts together everything that is online at robotonic.eu: the home page, its videos, and Kimmy at /kimmy.
+# Puts together everything that is online at robotonic.eu: the home page, its video, and Kimmy at /kimmy.
 # Always deploy this whole folder: a deploy replaces the site, so anything left out disappears from it.
 #   sh website-assistive/build_site.sh OUT_DIR [PROJECT_FILES_DIR]
 set -eu
@@ -9,7 +9,6 @@ mkdir -p "$out/public/media" "$out/netlify/functions"
 cp "$repo/website-assistive/index.html" "$out/public/"
 cp "$repo"/website-assistive/media/*.jpg "$out/public/media/"
 cp "$files/kimmy/kimmy-demo-v7.2.mp4" "$out/public/media/kimmy-demo-simulation.mp4"
-cp "$files/arm-full-cad/v6/kimmy-arm-assembly.mp4" "$out/public/media/arm-assembly.mp4"
 cp -r "$repo/website-kimmy/public" "$out/public/kimmy"
 rm -rf "$out/public/kimmy/audio"; mkdir "$out/public/kimmy/audio"
 tar -xf "$files/kimmy/website-voice.tar" -C "$out/public/kimmy/audio"
