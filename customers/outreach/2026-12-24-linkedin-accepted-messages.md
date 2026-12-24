@@ -6,7 +6,7 @@ Drafted 2026-12-24. **NOT approved, nothing sent.** Proposed: Monday 4 January 2
 
 Thanks for connecting, Wendy. I found you through your research on social robots for people with dementia.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 Would you have 20 minutes for a call in January? I'd like to ask what makes a robot good company for an older person, and what doesn't work.
 
@@ -17,7 +17,7 @@ robotonic.eu
 
 Thanks for connecting, Liam. I know MND NSW lends equipment to people with MND.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 Would you, or someone in your equipment team, have 20 minutes for a call in January? I'd like to learn where people with MND get stuck with eating and drinking, and what equipment is missing.
 
@@ -28,7 +28,7 @@ robotonic.eu
 
 Thanks for connecting, Elyssia. I read about the trial of the companion robot Abi at Benetas.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 Would you have 20 minutes for a call in January? I'd like to ask what residents and staff really thought of having a robot around.
 
@@ -39,7 +39,7 @@ robotonic.eu
 
 Thanks for connecting, Holly. I saw that you lead on assistive technology at Kern Allied Health.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 Would you have 20 minutes for a call in January? I'd like to ask what your clients use now to eat and drink, and what would stop you recommending a robot arm.
 
@@ -50,7 +50,7 @@ robotonic.eu
 
 Thanks for connecting, Pete. I admire what Remarkable does for disability tech startups.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on the mistake you see most in young disability tech startups would already help a lot.
 
@@ -61,7 +61,7 @@ robotonic.eu
 
 Thanks for connecting, Samantha. You made a 3D-printed bionic arm that people can really get, and that's a path I'd love to learn from.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on what you wish you'd known when you started Open Bionics would already help a lot.
 
@@ -72,7 +72,7 @@ robotonic.eu
 
 Thanks for connecting, Ross. I read how you took Bioliberty from a student project to a real rehab product.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on what you wish you'd known when you started Bioliberty would already help a lot.
 
@@ -83,7 +83,7 @@ robotonic.eu
 
 Thanks for connecting, Cornel. I've been reading about .lumen and how you brought your glasses for blind people to market.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on what you wish you'd known when you started .lumen would already help a lot.
 
@@ -94,7 +94,7 @@ robotonic.eu
 
 Thanks for connecting, Alireza. I read about the bionic arm you're developing at Meablex.
 
-I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and the first real tests are planned for January.
+I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
 I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on what surprised you most in moving from research to a product would already help a lot.
 
