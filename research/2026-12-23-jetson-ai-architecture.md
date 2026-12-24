@@ -34,3 +34,16 @@ JetPack 7.2.1 supports the Orin family: Ubuntu 24.04, CUDA 13.2 ([NVIDIA](https:
 5. 1 hour in the closed base: heat and power
 
 Jetson dev kit price went from $249 to $399 in July 2026 ([Notebookcheck](https://www.notebookcheck.net/Nvidia-quietly-increases-Jetson-prices-by-up-to-101.1348323.0.html)).
+
+## Rules from the standards check (24 Dec 2026, see docs/compliance/standards-gap-analysis.md, PR #68)
+1. Cloud chat cannot move the arm: opt-in, text only; the bus refuses motion topics from the Cloud link.
+2. Mute silences chat and cloud only; stop word, button and ESP32 inputs always stay live.
+3. "Kimmy, call the nurse" is a help request, not an alarm: no guarantee or monitoring wording (an alarm system brings in IEC 60601-1-8 and a higher class).
+4. Kimmy says he is an AI (EU AI Act Art. 50), at power-on and when asked.
+5. Cybersecurity to IEC 81001-5-1: short threat model, signed updates that never install while the arm moves or holds something, SBOM per release, no camera images saved by default.
+6. Models pinned for the SOUP list (docs/compliance/software-plan.md); exact library versions and file hashes recorded at the first Jetson install, any change needs a new test run:
+   - Vosk: vosk-model-small-en-us-0.15 + small NL and PT models
+   - faster-whisper: Whisper small, CTranslate2 conversion
+   - Qwen3: Qwen3-1.7B GGUF, one quantisation (Q8_0 or Q4_K_M)
+   - OmDet-Turbo: omlab/omdet-turbo-swin-tiny-hf
+   - Piper voices: en_GB alan, nl pim, pt_PT tugao
