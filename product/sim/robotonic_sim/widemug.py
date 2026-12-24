@@ -69,7 +69,7 @@ def main(argv=None) -> int:
     ap.add_argument("--start-seed", type=int, default=800000)
     ap.add_argument("--out", type=Path, default=Path("widemug.jsonl"))
     ap.add_argument("--summary", action="store_true")
-    ap.add_argument("--only", choices=("old", "new"))
+    ap.add_argument("--only", choices=("old", "new"), help="run one grip per process: the CAD loads only once")
     ap.add_argument("--look", type=Path, help="learned look policy (lookrl) so more picks reach the cup")
     a = ap.parse_args(argv)
     if a.look:
@@ -77,6 +77,8 @@ def main(argv=None) -> int:
     if not a.summary:
         det = pickbench.make_detector("omdet")
         seeds = range(a.start_seed, a.start_seed + a.trials)
+        if a.only is None:
+            raise SystemExit("pass --only old or --only new (one CAD per process)")
         with a.out.open("a") as fh:
             if a.only != "new":
                 run(a.cad_old, a.open_old, seeds, det, "v7.2 (55 deg)", fh)

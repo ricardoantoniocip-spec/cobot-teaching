@@ -34,6 +34,12 @@ Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
    lift 1 cm first; if the cup moves or tips, put it down and re-grip. Covers most of the 7%
    slips and tips.
 
+6. **Scan the table when a conversation starts** (Ricardo's idea, 24 Dec). On "Hey Kimmy", sweep
+   the table once and keep a list of what is where. When asked for a cup he goes straight to its
+   last known place for the close-up, and re-scans only if it's gone. Should cut "not found"
+   (20%) and make the close-up start in the right spot. Still needs the close-up before gripping,
+   because things move.
+
 ## 2. Camera position and angle
 
 1. **The wrist limit (+/-100 deg) stops the camera pointing straight down** at cups that are
@@ -43,7 +49,12 @@ Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
    green 16%, blue 14%. Blue and green cups blend into the grey arm and dark table in the
    pictures. Test the real camera with blue and green cups early; fine-tune the detector on
    our own pictures if they stay weak.
-3. **The camera must never see the arm's own parts.** The first run was void because it saw a
+3. **Camera upgrade options** (Ricardo's question, 24 Dec), cheapest first: a wider lens
+   (about 120 deg instead of about 70 deg) sees more of the table per look and helps close cups;
+   a second fixed camera on the base or a small mast that sees the whole table, so the scan needs
+   no arm movement; a depth (stereo) camera that measures distance directly. Test the wider lens
+   in sim first, it costs nothing.
+4. **The camera must never see the arm's own parts.** The first run was void because it saw a
    red marker and blue arm parts and took them for cups. Keep the hand and arm parts in view
    matte grey/black, no red, blue or yellow parts in the camera's view.
 
