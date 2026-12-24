@@ -167,6 +167,25 @@ def find_kind(img, name, detector, cam, base_to_cam, height_m):
     return None, unsure
 
 
+def in_view(sim, cam, o) -> float:
+    """Share of the object's outline points (8 round its middle at half height, plus the top centre) inside the
+    picture: 1 = all of it in view, 0 = out of view. For finding why close-up looks lose the object."""
+    b2c = sim.base_to_cam()
+    c2b = np.linalg.inv(b2c)
+    h_img, w_img = sim.picture().shape[:2] if not hasattr(sim, "_hw") else sim._hw
+    pts = [(o.xy[0] + o.r * math.cos(a), o.xy[1] + o.r * math.sin(a), o.h / 2) for a in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+    pts.append((o.xy[0], o.xy[1], o.h))
+    ok = 0
+    for p in pts:
+        q = c2b @ np.array([*p, 1.0])
+        if q[2] <= 0.01:
+            continue
+        u = cam.matrix[0, 0] * q[0] / q[2] + cam.matrix[0, 2]
+        v = cam.matrix[1, 1] * q[1] / q[2] + cam.matrix[1, 2]
+        ok += 0 <= u < w_img and 0 <= v < h_img
+    return round(ok / len(pts), 2)
+
+
 def measured_height(sim, box, cam, b2c, rng) -> float | None:
     """Height of the object from the depth picture: back-project the inner part of the box, keep points above the
     table, take the 90th percentile of their height. None when too few points (too close, or nothing there)."""
@@ -218,13 +237,34 @@ def long_axis(img, box, base_to_cam) -> float | None:
     return math.atan2(d[1], d[0])
 
 
+# grip settings per kind; the defaults are round 3's hand-picked values. `griptrain` learns better ones.
+GRIP = {
+    "mug": {"h_frac": 0.55, "push": 0.0},
+    "cup": {"h_frac": 0.55, "push": 0.0},
+    "apple": {"h_frac": 0.5, "push": 0.0},
+    "banana": {"z": BANANA_Z, "roll_off": 0.0, "push": 0.0},
+    "bowl": {"inset": 0.012, "z_off": -0.015, "roll_off": 0.0},
+    "plate": {"inset": 0.012, "z_off": 0.0, "roll_off": 0.0},
+}
+
+
+def use_grip(path) -> None:
+    """Load learned grip settings (griptrain output: {kind: {"params": {...}}})."""
+    import json
+
+    for kind, v in json.loads(Path(path).read_text()).items():
+        if kind in GRIP and isinstance(v, dict) and "params" in v:
+            GRIP[kind].update(v["params"])
+
+
 def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
     """(pitch_deg, roll_rad, pre, grasp, how) candidates in order of preference for this kind of object."""
     radial = est2 / np.linalg.norm(est2)
     h = ASSUMED_H[kind]
+    gp = GRIP[kind]
     opts = []
     if kind in ("mug", "apple", "cup"):
-        g = np.array([*est2, (0.5 if kind == "apple" else 0.55) * h])
+        g = np.array([*(est2 + radial * gp["push"]), gp["h_frac"] * h])
         for pdeg in (0, -15, -30):
             p = math.radians(pdeg)
             along = np.array([*(radial * math.cos(p)), math.sin(p)])
@@ -238,16 +278,16 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
     elif kind == "banana":
         bearing = math.atan2(est2[1], est2[0])
         rel = 0.0 if img_axis is None else img_axis - bearing  # banana axis relative to the arm's bearing
-        roll = math.atan2(math.sin(rel), math.cos(rel)) + ROLL_ACROSS
+        roll = math.atan2(math.sin(rel), math.cos(rel)) + ROLL_ACROSS + gp["roll_off"]
         roll = math.atan2(math.sin(2 * roll), math.cos(2 * roll)) / 2  # a line has no direction: keep within ±90
-        g = np.array([*est2, BANANA_Z])
+        g = np.array([*(est2 + radial * gp["push"]), gp["z"]])
         for pdeg in (-90, -75, -60, -45):
             opts.append((pdeg, roll, g + [0, 0, 0.10], g, "above"))
     else:  # bowl / plate: pinch the near rim from above
-        rim = est2 - radial * (ASSUMED_R[kind] - 0.012)
-        g = np.array([*rim, h - 0.015 if kind == "bowl" else 0.010])
+        rim = est2 - radial * (ASSUMED_R[kind] - gp["inset"])
+        g = np.array([*rim, max(h + gp["z_off"], 0.004) if kind == "bowl" else max(0.010 + gp["z_off"], 0.004)])
         for pdeg in (-90, -75):
-            opts.append((pdeg, ROLL_ACROSS + math.pi / 2, g + [0, 0, 0.08], g, "rim"))
+            opts.append((pdeg, ROLL_ACROSS + math.pi / 2 + gp["roll_off"], g + [0, 0, 0.08], g, "rim"))
     return opts
 
 
@@ -265,6 +305,59 @@ def _snap(sim, tag, target):
     r.update_scene(sim.d, c)
     SNAP_DIR.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(SNAP_DIR / f"{tag}.jpg"), r.render()[:, :, ::-1])
+
+
+def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, t0: float | None = None) -> dict:
+    """Plan a grip from the position estimate (and banana axis), grip, lift 8 cm, judge. idx: which object the
+    estimate is nearest to (0 = the asked one)."""
+    t0 = time.perf_counter() if t0 is None else t0
+    plan = None
+    for pdeg, roll, pre, g, how in grip_options(target.kind, est2, axis):
+        pitch = math.radians(pdeg)
+        if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
+               for p in (pre + [0, 0, 0.10], pre, g, g + [0, 0, 0.08])):
+            plan = (pitch, roll, pre, g, how)
+            break
+    res["ik_ok"] = plan is not None
+    if plan is None:
+        res.update(result="fail", reason="IK: no grip pose in reach", seconds=round(time.perf_counter() - t0, 2))
+        return res
+    pitch, roll, pre, g, how = plan
+    res["grip"] = f"{how} {round(math.degrees(pitch))}"
+    sim.set_grip(pb.GRIP_OPEN, 0.2)
+    above = pre + [0, 0, 0.10]
+    sim.move(sim.ik.solve(*above, pitch, roll, q_prev=list(sim.q)))
+    sim.line(above, pre, pitch, roll, v=0.10)
+    sim.line(pre, g, pitch, roll, v=0.05)
+    _snap(sim, f"{seed}_a_at_grip", target)
+    sim.set_grip(pb.GRIP_CLOSED, 1.0)
+    _snap(sim, f"{seed}_b_closed", target)
+    tilt_max = 0.0
+    for k in range(8):  # lift in steps, watching the tilt (a full mug spills past ~15 deg)
+        sim.line(g + [0, 0, 0.01 * k], g + [0, 0, 0.01 * (k + 1)], pitch, roll, v=LIFT_V)
+        tilt_max = max(tilt_max, sim.cup_pose(0)[1])
+    sim.settle(1.0)
+    _snap(sim, f"{seed}_c_lifted", target)
+    pos, tilt = sim.cup_pose(0)
+    lifted = pos[2] - (target.h / 2 if target.kind == "cup" else 0.0)
+    res.update(lift_mm=round(lifted * 1000, 1), tilt_deg=round(tilt, 1), tilt_max_lift_deg=round(max(tilt_max, tilt), 1))
+    upright = target.kind in ("banana", "apple") or tilt < 25
+    if lifted >= 0.05 and upright:
+        res["result"] = "success"
+    else:
+        res["result"] = "fail"
+        if idx != 0:
+            res["reason"] = "detector picked the wrong object"
+        elif lifted < 0.01 and tilt >= 60 and target.kind in ("mug", "cup"):
+            res["reason"] = "knocked over"
+        elif lifted < 0.01:
+            res["reason"] = "fingers missed or slipped"
+        elif lifted < 0.05:
+            res["reason"] = "slipped while lifting"
+        else:
+            res["reason"] = "tipped in the fingers"
+    res["seconds"] = round(time.perf_counter() - t0, 2)
+    return res
 
 
 def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", sim_cls=None) -> dict:
@@ -329,6 +422,7 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
         if not pb._learned_look(sim, est, jitter=bool(j)):
             sim.look_from(est, jitter_mm=2.0 if j else 0.0, jitter_deg=0.5 if j else 0.0)
         f, img = detect()
+        res.setdefault("closeup", []).append([in_view(sim, cam, target), int(f is not None and f.xyz_mm is not None)])
         if f is not None and f.xyz_mm is not None:
             ests.append(np.array(f.xyz_mm[:2]) / 1000)
     if not ests:
@@ -360,53 +454,7 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
             axis = long_axis(img, f.box_px, sim.base_to_cam())
             res["banana_axis_err_deg"] = None if axis is None else round(
                 abs(math.degrees(math.atan2(math.sin(2 * (axis - target.yaw - math.pi / 2)), math.cos(2 * (axis - target.yaw - math.pi / 2))) / 2)), 1)
-    plan = None
-    for pdeg, roll, pre, g, how in grip_options(target.kind, est2, axis):
-        pitch = math.radians(pdeg)
-        if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
-               for p in (pre + [0, 0, 0.10], pre, g, g + [0, 0, 0.08])):
-            plan = (pitch, roll, pre, g, how)
-            break
-    res["ik_ok"] = plan is not None
-    if plan is None:
-        res.update(result="fail", reason="IK: no grip pose in reach", seconds=round(time.perf_counter() - t0, 2))
-        return res
-    pitch, roll, pre, g, how = plan
-    res["grip"] = f"{how} {round(math.degrees(pitch))}"
-    sim.set_grip(pb.GRIP_OPEN, 0.2)
-    above = pre + [0, 0, 0.10]
-    sim.move(sim.ik.solve(*above, pitch, roll, q_prev=list(sim.q)))
-    sim.line(above, pre, pitch, roll, v=0.10)
-    sim.line(pre, g, pitch, roll, v=0.05)
-    _snap(sim, f"{seed}_a_at_grip", target)
-    sim.set_grip(pb.GRIP_CLOSED, 1.0)
-    _snap(sim, f"{seed}_b_closed", target)
-    tilt_max = 0.0
-    for k in range(8):  # lift in steps, watching the tilt (a full mug spills past ~15 deg)
-        sim.line(g + [0, 0, 0.01 * k], g + [0, 0, 0.01 * (k + 1)], pitch, roll, v=LIFT_V)
-        tilt_max = max(tilt_max, sim.cup_pose(0)[1])
-    sim.settle(1.0)
-    _snap(sim, f"{seed}_c_lifted", target)
-    pos, tilt = sim.cup_pose(0)
-    lifted = pos[2] - (target.h / 2 if target.kind == "cup" else 0.0)
-    res.update(lift_mm=round(lifted * 1000, 1), tilt_deg=round(tilt, 1), tilt_max_lift_deg=round(max(tilt_max, tilt), 1))
-    upright = target.kind in ("banana", "apple") or tilt < 25
-    if lifted >= 0.05 and upright:
-        res["result"] = "success"
-    else:
-        res["result"] = "fail"
-        if idx != 0:
-            res["reason"] = "detector picked the wrong object"
-        elif lifted < 0.01 and tilt >= 60 and target.kind in ("mug", "cup"):
-            res["reason"] = "knocked over"
-        elif lifted < 0.01:
-            res["reason"] = "fingers missed or slipped"
-        elif lifted < 0.05:
-            res["reason"] = "slipped while lifting"
-        else:
-            res["reason"] = "tipped in the fingers"
-    res["seconds"] = round(time.perf_counter() - t0, 2)
-    return res
+    return grasp_and_lift(sim, target, est2, axis, idx, res, seed, t0)
 
 
 def summary(lines: list[dict]) -> dict:
@@ -451,6 +499,7 @@ def main(argv=None) -> int:
     ap.add_argument("--grip-servo-nm", type=float, help="grip servo torque cap (default 0.5 N m)")
     ap.add_argument("--lift-v", type=float, default=0.05, help="lift speed m/s")
     ap.add_argument("--depth", action="store_true", help="round 3: measure object height with the depth camera")
+    ap.add_argument("--grip", type=Path, help="learned grip settings from griptrain (json)")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
     a = ap.parse_args(argv)
@@ -470,6 +519,8 @@ def main(argv=None) -> int:
     if a.roll_across is not None:
         ROLL_ACROSS = math.radians(a.roll_across)
     pb.use_cad(a.cad)
+    if a.grip:
+        use_grip(a.grip)
     if a.look:
         pb.LOOK_POLICY = json.loads(a.look.read_text())
     pb.scene_xml = scene_xml

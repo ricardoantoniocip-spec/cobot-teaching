@@ -7,6 +7,7 @@
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
   isaac-export      bundle for the one-hour Isaac Sim test (targets, scenes, MuJoCo results)
   lookrl            learn where the wrist camera takes its second look (policy search)
+  griptrain         learn where/how to grip each kitchen object (cross-entropy search)
   kitchen           real objects (YCB mug, bowl, plate, banana, apple), a grip per object, hard scenes
   pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
   jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
@@ -36,6 +37,10 @@ def main(argv=None) -> int:
         from .kitchen import main as km
 
         return km(rest)
+    if cmd == "griptrain":
+        from .griptrain import main as gt
+
+        return gt(rest)
     if cmd == "widemug":
         from .widemug import main as wm
 
