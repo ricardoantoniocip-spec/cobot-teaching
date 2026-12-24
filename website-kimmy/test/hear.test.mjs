@@ -23,7 +23,12 @@ const json = async r => (await r).json();
 
 assert.deepEqual(await json(hear(new Request("https://site.test/api/hear"))), { hear: false });
 assert.deepEqual(await json(post()), { off: true });
-Object.assign(process.env, { KIMMY_CHAT: "on", GEMINI_API_KEY: "test", GOOGLE_GEMINI_BASE_URL: "https://gateway.test/", KIMMY_MONTHLY_SENTENCES: "6" });
+process.env.KIMMY_CHAT = "on";
+assert.equal((await post()).status, 503, "no key: the page may ask again"); assert.equal(calls, 0);
+setTimeout(() => { process.env.GEMINI_API_KEY = "test"; process.env.GOOGLE_GEMINI_BASE_URL = "https://gateway.test/"; }, 400);   // the key comes a moment later
+process.env.KIMMY_MONTHLY_SENTENCES = "7"; answer = { speech: true, text: "hi" };
+assert.deepEqual(await json(post()), { text: "hi" }); calls = 0;
+Object.assign(process.env, { GEMINI_API_KEY: "test", GOOGLE_GEMINI_BASE_URL: "https://gateway.test/", KIMMY_MONTHLY_SENTENCES: "7" });
 assert.deepEqual(await json(hear(new Request("https://site.test/api/hear"))), { hear: true });
 assert.equal((await post(wav(), "en", "https://other.test")).status, 403);
 assert.equal((await post(Buffer.alloc(5000))).status, 400);

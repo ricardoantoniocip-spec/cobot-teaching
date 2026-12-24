@@ -17,7 +17,8 @@ const WORDS: Record<string, string> = {
   pt: "Olá Kimmy, pare, copo vermelho, sumo, garrafa azul, água, caixa verde, comprimidos, banana, maçã, tigela, morangos, óculos, põe no lugar",
 };
 
-const isOn = () => process.env.KIMMY_CHAT === "on" && !!process.env.GEMINI_API_KEY && !!process.env.GOOGLE_GEMINI_BASE_URL;
+const isOn = () => process.env.KIMMY_CHAT === "on";
+const hasKey = () => !!process.env.GEMINI_API_KEY && !!process.env.GOOGLE_GEMINI_BASE_URL;
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 async function takeTicket(): Promise<boolean> {
@@ -42,6 +43,10 @@ export default async (req: Request) => {
   if (sound.length < 2000 || sound.toString("latin1", 0, 4) !== "RIFF" || sound.toString("latin1", 8, 12) !== "WAVE") return reply({ error: "sound" }, 400);
   const lang = url.searchParams.get("lang") ?? "";
   const language = Object.hasOwn(LANGS, lang) ? lang : "en";
+
+  // A freshly started function can get its first request before Netlify has handed it the Google key.
+  for (let i = 0; i < 10 && !hasKey(); i++) await new Promise((r) => setTimeout(r, 150));
+  if (!hasKey()) return reply({ error: "starting" }, 503);
 
   try {
     if (!(await takeTicket())) return reply({ off: true });

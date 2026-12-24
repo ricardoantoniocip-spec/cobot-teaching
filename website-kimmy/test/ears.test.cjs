@@ -5,7 +5,7 @@ const assert = require("node:assert"), http = require("node:http"), fs = require
 const { execFileSync } = require("node:child_process"), { chromium, devices } = require("playwright");
 const ROOT = path.join(__dirname, "../public");
 const TYPE = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".jpg":"image/jpeg", ".webp":"image/webp" };
-const SAID = ["Hey Kimmy", "How are you doing", "I'm good, thank you", "Tell me a joke", "ERROR", "What do you see", "", "I feel a bit lonely today", "Can you get me the banana", "Thank you Kimmy", "What do you see", "Tell me a joke"];
+const SAID = ["Hey Kimmy", "How are you doing", "I'm good, thank you", "Tell me a joke", "ERROR", "ERROR", "What do you see", "", "ERROR", "I feel a bit lonely today", "Can you get me the banana", "Thank you Kimmy", "What do you see", "Tell me a joke"];
 let turn = 0; const wavs = [];
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]), json = v => r.writeHead(200, { "content-type":"application/json" }).end(JSON.stringify(v));

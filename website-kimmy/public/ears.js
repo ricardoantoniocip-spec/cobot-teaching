@@ -87,8 +87,9 @@ const Ears = ({ lang, onText, onVoice, onState, onFail, trace = () => {} }) => {
   let line = Promise.resolve();                            // sentences come back in the order they were said
   function send(pieces, rate) {
     const body = wav(pieces, rate), l = lang(), t0 = performance.now(); pending++; onState("thinking");
-    const answer = fetch("/api/hear?lang=" + l, { method:"POST", headers:{ "content-type":"audio/wav" }, body, signal:AbortSignal.timeout(12000) })
+    const ask = () => fetch("/api/hear?lang=" + l, { method:"POST", headers:{ "content-type":"audio/wav" }, body, signal:AbortSignal.timeout(12000) })
       .then(r => r.json()).catch(() => ({ error:true }));
+    const answer = ask().then(async v => { if (!v.error) return v; trace("asking again"); await wait(300); return ask(); });
     line = line.then(async () => {
       const v = await answer; pending--; trace(`heard "${v.text || ""}" ${v.off ? "off " : v.error ? "error " : ""}${Math.round(performance.now() - t0)} ms`);
       if (v.off) return onFail("off");

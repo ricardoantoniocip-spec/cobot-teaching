@@ -22,6 +22,8 @@ A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portu
 4. For the chat: set `KIMMY_CHAT=on` in Netlify. On credit plans Netlify supplies the Claude key itself (AI Gateway).
 5. Try it on a real iPhone and Android phone, with the microphone, in all three languages.
 
+**24 Dec 2026: all 300 credits are used, no uploads until 20 January or a paid plan.** Live is the version from 7861de6. Waiting to go up: the retry for freshly started functions (`hear.mts`, `kimmy.mts`, `ears.js`). Without it, the first request to a new function sometimes says that listening or chat is off. Don't test against the live AI services meanwhile.
+
 Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.eu, and every site on the account goes offline when they run out (https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/). One release costs 15 credits, 1 GB of traffic 20, and $1 of Claude 180.
 
 ## Tests
