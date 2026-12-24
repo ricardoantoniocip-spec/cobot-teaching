@@ -38,6 +38,11 @@ CUP_H_ASSUMED = 0.095  # the program assumes every cup is 9.5 cm tall (real ones
 LOOK_PITCH = -math.radians(60)  # camera is 30 deg below the fingers: hand pitch -60 = camera straight down
 LOOK_Z = 0.33
 SCAN_DEG = (-30.0, 15.0, 60.0)
+SCAN_RADII = (0.30,)
+SCAN_MODE = "default"
+PLANNER: dict = {}  # e.g. {"pitches": (0, -15, -30), "last_resort": (-45,), "backs": (0.045,)}
+CAM_OVERRIDE: dict = {}  # {"fovy_deg": .., "aspect": ..} to try another lens  # --scan startup: a wider sweep, done once when a conversation starts
+STARTUP_SCAN = ((0.28, (-45.0, -10.0, 25.0, 60.0)), (0.42, (-45.0, -10.0, 25.0, 60.0)))
 GRIP_POSE_DEG = 38.5  # the CAD meshes are drawn at this grip angle = our joint zero
 GRIP_OPEN, GRIP_CLOSED = math.radians(55 - GRIP_POSE_DEG), math.radians(-6 - GRIP_POSE_DEG)  # full open / squeeze
 COLOURS = {"red": (0.85, 0.12, 0.10), "blue": (0.12, 0.30, 0.85), "green": (0.15, 0.65, 0.20),
@@ -99,6 +104,8 @@ def camera_xml() -> str:
     """The CAD wrist camera (lens and view direction from the export), in the hand frame."""
     global W, H, FOVY
     c = model.CAMERA
+    if c and CAM_OVERRIDE:
+        c = {**c, **CAM_OVERRIDE}
     if c:
         W, H = 640, int(round(640 / c["aspect"]))  # same shape as the real 1280x720 picture, half size
         FOVY = c["fovy_deg"]
@@ -333,8 +340,10 @@ def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: fl
 
     # 1. scan
     est = None
-    for k, a in enumerate(SCAN_DEG):
-        look = 0.30 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
+    poses = [(r, a) for r, angs in STARTUP_SCAN for a in angs] if SCAN_MODE == "startup" else \
+        [(r, a) for r in SCAN_RADII for a in SCAN_DEG]
+    for k, (rad, a) in enumerate(poses):
+        look = rad * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
         sim.look_from(look)
         f, img = detect()
         if f is not None and f.xyz_mm is not None:
@@ -374,8 +383,14 @@ def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: fl
     grasp = np.array([*est2, gz])
     plan = None
     # side grips (along the fingers), then from above (straight down onto the cup's upper part) for near cups
-    options = [(pdeg, back, "side") for back in (approach_back, 0.05) for pdeg in (0, -15, -30, -45)]
-    options += [(-90, 0.10, "above"), (-70, 0.10, "above")]
+    if PLANNER.get("pitches") is not None:  # planner variant: side pitches, then above, then last-resort pitches
+        backs = PLANNER.get("backs", (approach_back, 0.05))
+        options = [(pdeg, back, "side") for back in backs for pdeg in PLANNER["pitches"]]
+        options += [(-90, 0.10, "above"), (-70, 0.10, "above")]
+        options += [(pdeg, back, "side") for back in backs for pdeg in PLANNER.get("last_resort", ())]
+    else:
+        options = [(pdeg, back, "side") for back in (approach_back, 0.05) for pdeg in (0, -15, -30, -45)]
+        options += [(-90, 0.10, "above"), (-70, 0.10, "above")]
     for pdeg, back, how in options:
         pitch = math.radians(pdeg)
         if how == "side":
@@ -485,8 +500,15 @@ def main(argv=None) -> int:
     ap.add_argument("--pictures", type=Path, help="save the second-look picture of each trial here")
     ap.add_argument("--cad", type=Path)
     ap.add_argument("--look", type=Path, help="learned look policy JSON from lookrl (default: camera straight above)")
+    ap.add_argument("--scan", choices=("default", "startup"), default="default",
+                    help="startup = 8-look sweep at two distances, as done once when a conversation starts")
+    ap.add_argument("--fovy", type=float, help="try another lens: vertical view angle, degrees")
+    ap.add_argument("--aspect", type=float, help="picture width / height for --fovy (default 16:9)")
     a = ap.parse_args(argv)
-    global LOOK_POLICY
+    global LOOK_POLICY, SCAN_MODE
+    SCAN_MODE = a.scan
+    if a.fovy:
+        CAM_OVERRIDE.update(fovy_deg=a.fovy, aspect=a.aspect or 16 / 9)
     if a.look:
         LOOK_POLICY = json.loads(a.look.read_text())
     lines = [json.loads(x) for x in a.out.read_text().splitlines() if x.strip()] if a.out.exists() else []

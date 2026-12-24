@@ -96,9 +96,17 @@ def main(argv=None) -> int:
     ap.add_argument("--cup-friction", type=float, help="contact friction (MuJoCo takes the larger of cup and finger)")
     ap.add_argument("--grasp-frac", type=float, default=0.55, help="grip height as a share of 9.5 cm (0.55 = 52 mm)")
     ap.add_argument("--label", default="")
+    ap.add_argument("--pitches", help="planner variant: side grip pitches in order, e.g. 0,-15,-30")
+    ap.add_argument("--last-resort", default="", help="pitches tried only after the grips from above, e.g. -45")
+    ap.add_argument("--back", type=float, help="straight-in distance along the hand axis, m (now 0.08 then 0.05)")
     ap.add_argument("--look", type=Path, help="learned look policy (lookrl) so more picks reach the cup")
     a = ap.parse_args(argv)
     apply_levers(a.cap_servo, a.cup_friction)
+    if a.pitches:
+        pickbench.PLANNER.update(pitches=tuple(float(x) for x in a.pitches.split(",")),
+                                 last_resort=tuple(float(x) for x in a.last_resort.split(",") if x))
+        if a.back:
+            pickbench.PLANNER["backs"] = (a.back,)
     if a.look:
         pickbench.LOOK_POLICY = json.loads(a.look.read_text())
     if not a.summary:
