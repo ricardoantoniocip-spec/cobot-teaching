@@ -15,7 +15,29 @@ import numpy as np
 from . import pickbench, speedtest
 
 
-def run(cad: Path | None, open_deg: float, seeds, det, label, fh):
+def apply_levers(cap_servo_nm=None, cup_friction=None):
+    """Grip levers for the CAD thread: servo torque cap (joint cap = servo x 1.667) and cup friction."""
+    if cap_servo_nm is not None:
+        orig_init = pickbench.Sim.__init__
+
+        def init(self, *a, **k):
+            orig_init(self, *a, **k)
+            import mujoco
+            i = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_ACTUATOR, "grip")
+            cap = cap_servo_nm * 20 / 12  # 12T pinion on 20T thumb gear
+            self.m.actuator_forcerange[i] = (-cap, cap)
+
+        pickbench.Sim.__init__ = init
+    if cup_friction is not None:
+        orig_xml = pickbench.scene_xml
+
+        def xml(*a, **k):
+            return [x.replace('friction="1.0 0.02 0.002"', f'friction="{cup_friction} 0.02 0.002"') for x in orig_xml(*a, **k)]
+
+        pickbench.scene_xml = xml
+
+
+def run(cad: Path | None, open_deg: float, seeds, det, label, fh, grasp_frac: float = 0.55):
     speedtest.use_cad(cad)
     pickbench.GRIP_OPEN = math.radians(open_deg - pickbench.GRIP_POSE_DEG)
     orig = pickbench.make_scene
@@ -30,7 +52,7 @@ def run(cad: Path | None, open_deg: float, seeds, det, label, fh):
     try:
         for s in seeds:
             try:
-                r = pickbench.trial(s, det)
+                r = pickbench.trial(s, det, grasp_frac=grasp_frac)
             except Exception as e:
                 r = {"seed": s, "result": "error", "reason": str(e)}
             r["grip"] = label
@@ -70,8 +92,13 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=Path("widemug.jsonl"))
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--only", choices=("old", "new"), help="run one grip per process: the CAD loads only once")
+    ap.add_argument("--cap-servo", type=float, help="grip servo torque cap N m (now 0.5)")
+    ap.add_argument("--cup-friction", type=float, help="contact friction (MuJoCo takes the larger of cup and finger)")
+    ap.add_argument("--grasp-frac", type=float, default=0.55, help="grip height as a share of 9.5 cm (0.55 = 52 mm)")
+    ap.add_argument("--label", default="")
     ap.add_argument("--look", type=Path, help="learned look policy (lookrl) so more picks reach the cup")
     a = ap.parse_args(argv)
+    apply_levers(a.cap_servo, a.cup_friction)
     if a.look:
         pickbench.LOOK_POLICY = json.loads(a.look.read_text())
     if not a.summary:
@@ -81,9 +108,9 @@ def main(argv=None) -> int:
             raise SystemExit("pass --only old or --only new (one CAD per process)")
         with a.out.open("a") as fh:
             if a.only != "new":
-                run(a.cad_old, a.open_old, seeds, det, "v7.2 (55 deg)", fh)
+                run(a.cad_old, a.open_old, seeds, det, f"v7.2 (55 deg){a.label}", fh, a.grasp_frac)
             if a.only != "old":
-                run(a.cad_new, a.open_new, seeds, det, f"v7.3 ({a.open_new:g} deg)", fh)
+                run(a.cad_new, a.open_new, seeds, det, f"v7.3 ({a.open_new:g} deg){a.label}", fh, a.grasp_frac)
     rows = [json.loads(x) for x in a.out.read_text().splitlines() if x.strip()]
     print(json.dumps(summary(rows), indent=1))
     return 0
