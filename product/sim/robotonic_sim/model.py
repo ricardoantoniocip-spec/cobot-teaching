@@ -159,6 +159,29 @@ _AXIS_QUAT = {"x": (0.7071068, 0, 0.7071068, 0), "y": (0.7071068, 0.7071068, 0, 
 # ---------------------------------------------------------------------- URDF
 
 
+COLLISION_DIR: str | None = None  # set by isaac_export: write convex parts as STL files here (URDF collision)
+
+
+def _write_hull_stl(v, path) -> None:
+    import struct
+
+    import numpy as np
+    from scipy.spatial import ConvexHull
+
+    h = ConvexHull(v)
+    with open(path, "wb") as f:
+        f.write(b"convex part".ljust(80, b" ") + struct.pack("<I", len(h.simplices)))
+        c = v.mean(0)
+        for tri in h.simplices:
+            a, b, d = v[tri]
+            n = np.cross(b - a, d - a)
+            if np.dot(n, a - c) < 0:  # outward normal, counter-clockwise
+                b, d = d, b
+                n = -n
+            n = n / (np.linalg.norm(n) or 1)
+            f.write(struct.pack("<12fH", *n, *a, *b, *d, 0))
+
+
 def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
     """URDF with shapes, masses and limits. Isaac Sim's URDF importer and retarget.fastik both read it."""
     out = [f'<?xml version="1.0"?>\n<robot name="{name or MODEL_NAME}">']
@@ -172,7 +195,15 @@ def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
             o = f'<origin xyz="{_f(link.mesh_offset)}" rpy="0 0 0"/>'
             shape = f'<mesh filename="{link.mesh}"/>'
             out.append(f'    <visual>{o}<geometry>{shape}</geometry></visual>')
-            out.append(f'    <collision>{o}<geometry>{shape}</geometry></collision>')
+            if link.collision_parts and COLLISION_DIR:  # the same convex pieces MuJoCo uses, not one hull
+                from pathlib import Path as _P
+
+                for i, v in enumerate(link.collision_parts):
+                    fn = f"{_P(COLLISION_DIR).name}/{link.name}_c{i}.stl"
+                    _write_hull_stl(v, _P(COLLISION_DIR) / f"{link.name}_c{i}.stl")
+                    out.append(f'    <collision>{o}<geometry><mesh filename="{fn}"/></geometry></collision>')
+            else:
+                out.append(f'    <collision>{o}<geometry>{shape}</geometry></collision>')
         for g in ([] if link.mesh else link.geoms):
             rpy = _AXIS_RPY[g.axis] if g.kind == "cyl" else (0, 0, 0)
             shape = (f'<box size="{_f(g.size)}"/>' if g.kind == "box"
@@ -212,7 +243,7 @@ def to_urdf(payload_kg: float = 0.0, name: str | None = None) -> str:
 
 def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, sites: list | None = None,
             payload_geom: str = 'type="cylinder" size="0.035 0.045"', floor_z: float = 0.0,
-            collide: tuple = (), hand_extra: str = "") -> str:
+            collide: tuple = (), hand_extra: str = "", assets: list | None = None) -> str:
     """MuJoCo model: same bodies, position servos with the drive torque as force limit, optional table scene.
 
     The base is welded to the world (the real base must be clamped, see the CAD note)."""
@@ -280,6 +311,8 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
         acts.append(f'    <position name="{j.name}" joint="{j.name}" kp="{j.torque_nm / math.radians(5.0):.4g}" '
                     f'forcerange="{-j.torque_nm} {j.torque_nm}" forcelimited="true"/>')
     excl = ['    <exclude body1="thumb" body2="fingers"/>'] if collide else []
+    excl += [f'    <exclude body1="{a}" body2="{b}"/>' for a in ("wrist", "wrist_yoke") for b in ("thumb", "fingers")
+             if a in collide and b in collide]
     eq = [f'    <joint joint1="{j.name}" joint2="{j.mimic}" polycoef="0 1 0 0 0"/>' for j in FINGER_JOINTS if j.mimic]
     meshes = [f'    <mesh name="{lk.name}" file="{lk.mesh}"/>' for lk in LINKS + FINGER_LINKS if lk.mesh]
     for lk in LINKS + FINGER_LINKS:
@@ -292,7 +325,7 @@ def to_mjcf(payload_kg: float = 0.0, scene: bool = True, kp_scale: float = 1.0, 
         '  <option timestep="0.002" integrator="implicitfast"/>',
         '  <visual><global offwidth="1280" offheight="720"/><headlight ambient="0.4 0.4 0.4"/></visual>',
         '  <asset><texture type="skybox" builtin="gradient" rgb1="0.97 0.98 1" rgb2="0.80 0.84 0.90" width="64" height="64"/>',
-        *meshes, "  </asset>",
+        *meshes, *[f"    {a}" for a in (assets or [])], "  </asset>",
         "  <worldbody>", *world, "  </worldbody>",
         "  <actuator>", *acts, "  </actuator>",
         *(["  <equality>", *eq, "  </equality>"] if eq else []),

@@ -7,6 +7,7 @@
   check             MuJoCo, URDF and the fast IK agree on where the hand is (should be < 0.1 mm)
   isaac-export      bundle for the one-hour Isaac Sim test (targets, scenes, MuJoCo results)
   lookrl            learn where the wrist camera takes its second look (policy search)
+  kitchen           real objects (YCB mug, bowl, plate, banana, apple), a grip per object, hard scenes
   pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
   jobs              care home jobs (cup, phone, remote, bottle, shelf, floor...): which work, which fail and why
   speed             "get my cup" -> mouth marker -> put back: time per move, what limits it, peak torques
@@ -31,6 +32,10 @@ def main(argv=None) -> int:
         from .pickbench import main as pb
 
         return pb(rest)
+    if cmd == "kitchen":
+        from .kitchen import main as km
+
+        return km(rest)
     if cmd == "widemug":
         from .widemug import main as wm
 

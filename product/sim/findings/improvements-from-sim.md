@@ -76,7 +76,7 @@ Report deck: https://claude.ai/artifact/AhkqDEPoKcoKcVGuGuBQTW
    46% with 32% knocked over (wide mugs). In the 4-hour run, 86 of the 172 "slips" were knock-overs.
    Fix: flatter approach (planner prefers -30 or flatter, more reach/wrist range near the base), or
    finger shape that doesn't hit the mug side at 45 deg. pickbench now labels these separately.
-2. **Pads.** The sim already assumes friction 1.0 (silicone-like); 0.5 changed nothing here.
+2. **Pads.** The sim finger contact is friction 1.5 (MuJoCo takes the higher surface), so the "cup friction 0.5" run changed nothing and tested nothing. The sim is generous on grip; real printed fingers will slip more. Pads stay a must-test on the bench.
    Still check real pad grip on the bench.
 3. **Approach low on the cup.** Tips happen when the fingers grip near the rim. Grip at
    about a third of the cup's height.

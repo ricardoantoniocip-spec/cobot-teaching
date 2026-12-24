@@ -27,6 +27,7 @@ ELBOW_DEFAULT_CAP = 60.0  # deg/s: the export sets none (servo no-load ~64 deg/s
 
 
 FINGER_SLICES = 10
+HAND_SLICES = 8
 
 
 def read_stl(path: Path):
@@ -104,6 +105,8 @@ def load(export_dir: str | Path) -> None:
     for lk in fingers_links:  # convex pieces along the finger length, so contact follows the curved fingers
         lk.collision_parts = _slices(Path(lk.mesh), axis=0, n=FINGER_SLICES)
     model.LINKS[:] = [link(n) for n in ("base", "turret", "upper_arm", "forearm", "wrist_yoke", "tool")]
+    for lk in model.LINKS[-2:]:  # hand (with camera pod) and wrist yoke: convex pieces, so they can touch objects
+        lk.collision_parts = _slices(Path(lk.mesh), axis=0, n=HAND_SLICES)
     model.FINGER_LINKS[:] = fingers_links
     model.JOINTS[:] = new_joints
     model.FINGER_JOINTS[:] = fingers

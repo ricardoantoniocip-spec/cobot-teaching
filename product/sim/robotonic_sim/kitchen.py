@@ -1,0 +1,386 @@
+"""Kitchen bench: pick real everyday objects (YCB mug, bowl, plate, banana, apple) with the wrist camera.
+
+Same chain as pickbench (scan, look again, detector, IK, grip, lift) but with scanned objects instead of plain
+cylinders, a grip per kind of object, and harder scenes (dim or side light, clutter). The same object shapes go
+to Isaac Sim (isaac/sprint2.py), so both simulators can be compared on the same seeds.
+
+    python -m robotonic_sim.ycb_prep            # once: assets/ycb/*.npz
+    python -m robotonic_sim kitchen --trials 50 --out kitchen.jsonl [--scene clutter|dim|side|normal] [--kind mug]
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from . import pickbench as pb
+
+KINDS = ("mug", "bowl", "plate", "banana", "apple")
+ASSETS = Path(__file__).resolve().parents[1] / "assets" / "ycb"
+# what the program assumes about each kind (typical sizes, not the scanned object's exact size)
+ASSUMED_H = {"mug": 0.09, "bowl": 0.06, "plate": 0.025, "banana": 0.035, "apple": 0.075, "cup": pb.CUP_H_ASSUMED}
+ASSUMED_R = {"bowl": 0.08, "plate": 0.13}
+BANANA_Z = 0.02  # grip point (between the fingertips) above the table
+ROLL_ACROSS = 0.0  # wrist roll at which the fingers close across a long thing seen from above (set by test)
+SCENES = ("normal", "dim", "side", "clutter")
+SNAP_DIR: Path | None = None  # debug: overview pictures at each stage of a MuJoCo pick
+_MESH: dict = {}
+_CUP_SCENE_XML = pb.scene_xml
+
+
+@dataclass
+class Obj(pb.Cup):
+    kind: str = "cup"
+    yaw: float = 0.0
+
+
+def mesh(kind: str) -> dict:
+    if kind not in _MESH:
+        d = np.load(ASSETS / f"{kind}.npz")
+        hulls = np.split(d["hull_v"], np.cumsum(d["hull_n"])[:-1])
+        _MESH[kind] = {"v": d["v"], "f": d["f"], "uv": d["uv"], "hulls": hulls, "mass": float(d["mass"]),
+                       "r": float(np.max(np.hypot(d["v"][:, 0], d["v"][:, 1]))), "h": float(d["v"][:, 2].max())}
+    return _MESH[kind]
+
+
+def make_scene(rng: np.random.Generator, ask: str, scene: str = "normal"):
+    """The asked object first, then others (other kinds and coloured cups), no box."""
+    pool = [k for k in KINDS if k != ask] + ["cup"] * 2
+    n_other = int(rng.integers(4, 6)) if scene == "clutter" else int(rng.integers(1, 4))
+    kinds = [ask] + list(rng.permutation(pool))[:n_other]
+    colours = list(rng.permutation([c for c in pb.COLOURS if c != "white"]))
+    objs: list[Obj] = []
+    for k in kinds:
+        col = colours.pop() if k == "cup" else ""
+        for _ in range(300):
+            ang = math.radians(rng.uniform(-50, 70))
+            rad = rng.uniform(0.28, 0.46) if not objs else rng.uniform(0.22, 0.50)
+            xy = (rad * math.cos(ang), rad * math.sin(ang))
+            if k == "cup":
+                r, h, mass = rng.uniform(0.030, 0.042), rng.uniform(0.08, 0.11), rng.uniform(0.25, 0.40)
+            else:
+                m = mesh(k)
+                r, h, mass = m["r"], m["h"], m["mass"]
+            if all(math.dist(xy, o.xy) > r + o.r + 0.02 for o in objs):
+                objs.append(Obj(col, xy, r, h, mass, kind=k, yaw=float(rng.uniform(-math.pi, math.pi))))
+                break
+    if scene == "dim":
+        light = (rng.uniform(0.15, 0.25), rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8))
+    elif scene == "side":
+        a = rng.uniform(0, 2 * math.pi)
+        light = (1.0, 2.5 * math.cos(a), 2.5 * math.sin(a))  # low sun through a window: long shadows, glare
+    else:
+        light = (rng.uniform(0.5, 1.0), rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8))
+    wood = tuple(np.clip(np.array([0.78, 0.66, 0.52]) * rng.uniform(0.8, 1.15), 0, 1))
+    return objs, None, light, wood
+
+
+class SceneList(list):
+    assets: list
+
+
+def scene_xml(objs, box, light, wood):
+    """MuJoCo bodies cup0..: cups as cylinders, scanned objects as textured mesh + convex pieces for contact."""
+    out = SceneList(_CUP_SCENE_XML([], box, light, wood))  # light + table
+    out.assets = []
+    done = set()
+    for i, o in enumerate(objs):
+        q = f"{math.cos(o.yaw / 2):.5f} 0 0 {math.sin(o.yaw / 2):.5f}"
+        if o.kind == "cup":
+            rgb = pb.COLOURS[o.colour]
+            out.append(f'<body name="cup{i}" pos="{o.xy[0]:.4f} {o.xy[1]:.4f} {o.h / 2 + 0.0005:.4f}"><freejoint/>'
+                       f'<geom type="cylinder" size="{o.r:.4f} {o.h / 2:.4f}" mass="{o.mass:.3f}" rgba="{rgb[0]} {rgb[1]} {rgb[2]} 1" '
+                       'condim="4" friction="1.0 0.02 0.002" solref="0.004 1"/></body>')
+            continue
+        m = mesh(o.kind)
+        if o.kind not in done:
+            done.add(o.kind)
+            out.assets.append(f'<texture name="t_{o.kind}" type="2d" file="{ASSETS / (o.kind + ".png")}"/>')
+            out.assets.append(f'<material name="m_{o.kind}" texture="t_{o.kind}" specular="0.2" shininess="0.3"/>')
+            out.assets.append(f'<mesh name="{o.kind}_vis" vertex="{" ".join(f"{x:.5f}" for x in m["v"].ravel())}" '
+                              f'texcoord="{" ".join(f"{x:.4f}" for x in (m["uv"] * [1, -1] + [0, 1]).ravel())}" '
+                              f'face="{" ".join(str(x) for x in m["f"].ravel())}"/>')
+            for j, h in enumerate(m["hulls"]):
+                out.assets.append(f'<mesh name="{o.kind}_c{j}" vertex="{" ".join(f"{x:.5f}" for x in h.ravel())}"/>')
+        from scipy.spatial import ConvexHull
+
+        vols = np.array([ConvexHull(h).volume for h in m["hulls"]])
+        geoms = [f'<geom type="mesh" mesh="{o.kind}_vis" material="m_{o.kind}" contype="0" conaffinity="0" group="1" mass="0"/>']
+        geoms += [f'<geom type="mesh" mesh="{o.kind}_c{j}" mass="{o.mass * v / vols.sum():.5f}" rgba="0 0 0 0" group="3" '
+                  'condim="4" friction="1.0 0.02 0.002" solref="0.004 1"/>' for j, v in enumerate(vols)]
+        out.append(f'<body name="cup{i}" pos="{o.xy[0]:.4f} {o.xy[1]:.4f} 0.001" quat="{q}"><freejoint/>{"".join(geoms)}</body>')
+    return out
+
+
+def ask_name(o: Obj) -> str:
+    return f"{o.colour} cup" if o.kind == "cup" else o.kind
+
+
+def long_axis(img, box, base_to_cam) -> float | None:
+    """Bearing (rad, base frame) of the long axis of the object in the box, from the pixels that differ from the
+    box border (the table). Only meaningful when the camera looks down."""
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    crop = img[max(y0, 0):y1, max(x0, 0):x1].astype(np.int16)
+    if crop.shape[0] < 6 or crop.shape[1] < 6:
+        return None
+    border = np.concatenate([crop[0], crop[-1], crop[:, 0], crop[:, -1]])
+    ref = np.median(border, axis=0)
+    mask = np.abs(crop - ref).sum(axis=2) > 60
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 30:
+        return None
+    c = np.cov(np.vstack([xs - xs.mean(), ys - ys.mean()]))
+    w, v = np.linalg.eigh(c)
+    d_img = v[:, int(np.argmax(w))]  # (dx, dy) in pixels; camera x right, y down
+    r = np.asarray(base_to_cam)[:3, :3]
+    d = r[:, 0] * d_img[0] + r[:, 1] * d_img[1]
+    return math.atan2(d[1], d[0])
+
+
+def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
+    """(pitch_deg, roll_rad, pre, grasp, how) candidates in order of preference for this kind of object."""
+    radial = est2 / np.linalg.norm(est2)
+    h = ASSUMED_H[kind]
+    opts = []
+    if kind in ("mug", "apple", "cup"):
+        g = np.array([*est2, (0.5 if kind == "apple" else 0.55) * h])
+        for pdeg in (0, -15, -30):
+            p = math.radians(pdeg)
+            along = np.array([*(radial * math.cos(p)), math.sin(p)])
+            opts.append((pdeg, 0.0, g - along * 0.045, g, "side"))
+        for pdeg in (-90, -70):
+            gg = np.array([*est2, max(h - 0.03, 0.02)])
+            opts.append((pdeg, 0.0, gg + [0, 0, 0.10], gg, "above"))
+        p = math.radians(-45)
+        along = np.array([*(radial * math.cos(p)), math.sin(p)])
+        opts.append((-45, 0.0, g - along * 0.045, g, "side"))
+    elif kind == "banana":
+        bearing = math.atan2(est2[1], est2[0])
+        rel = 0.0 if img_axis is None else img_axis - bearing  # banana axis relative to the arm's bearing
+        roll = math.atan2(math.sin(rel), math.cos(rel)) + ROLL_ACROSS
+        roll = math.atan2(math.sin(2 * roll), math.cos(2 * roll)) / 2  # a line has no direction: keep within ±90
+        g = np.array([*est2, BANANA_Z])
+        for pdeg in (-90, -75, -60, -45):
+            opts.append((pdeg, roll, g + [0, 0, 0.10], g, "above"))
+    else:  # bowl / plate: pinch the near rim from above
+        rim = est2 - radial * (ASSUMED_R[kind] - 0.012)
+        g = np.array([*rim, h - 0.015 if kind == "bowl" else 0.010])
+        for pdeg in (-90, -75):
+            opts.append((pdeg, ROLL_ACROSS + math.pi / 2, g + [0, 0, 0.08], g, "rim"))
+    return opts
+
+
+def _snap(sim, tag, target):
+    if SNAP_DIR is None or not hasattr(sim, "m"):
+        return
+    import cv2
+    import mujoco
+
+    r = getattr(sim, "_ov", None) or mujoco.Renderer(sim.m, 480, 640)
+    sim._ov = r
+    c = mujoco.MjvCamera()
+    c.lookat[:] = [target.xy[0], target.xy[1], 0.04]
+    c.distance, c.elevation, c.azimuth = 0.45, -20, math.degrees(math.atan2(target.xy[1], target.xy[0])) + 90
+    r.update_scene(sim.d, c)
+    SNAP_DIR.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(SNAP_DIR / f"{tag}.jpg"), r.render()[:, :, ::-1])
+
+
+def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", sim_cls=None) -> dict:
+    """One pick. sim_cls: pickbench.Sim (MuJoCo) or the Isaac adapter; both have the same methods."""
+    from retarget.find import find_object
+
+    t0 = time.perf_counter()
+    rng = np.random.default_rng(seed)
+    ask = ask or KINDS[seed % len(KINDS)]
+    sc = make_scene(rng, ask, scene)
+    objs = sc[0]
+    target = objs[0]
+    name = ask_name(target)
+    sim = (sim_cls or pb.Sim)(sc, seed)
+    truth = np.array(target.xy)
+    res = {"seed": seed, "ask": name, "kind": target.kind, "scene": scene, "n_objects": len(objs),
+           "truth_mm": [round(v * 1000, 1) for v in truth], "dist_mm": round(float(np.hypot(*truth)) * 1000)}
+    cam = sim.intrinsics()
+    last = {}
+
+    def detect():
+        img = sim.picture()
+        f, _ = find_object(img, name, detector, cam=cam, base_to_cam=sim.base_to_cam(), height_m=ASSUMED_H[target.kind],
+                           cross_check=False)
+        last.update(img=img, f=f, b2c=sim.base_to_cam())
+        return f, img
+
+    def which(xy):
+        return int(np.argmin([math.dist(xy, o.xy) for o in objs]))
+
+    est = None
+    poses = [(r, a) for r, angs in pb.STARTUP_SCAN for a in angs]
+    for k, (rad, a) in enumerate(poses):
+        sim.look_from(rad * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]))
+        f, _ = detect()
+        if f is not None and f.xyz_mm is not None:
+            est = np.array(f.xyz_mm[:2]) / 1000
+            res["scan_look"] = k
+            break
+    if est is None:
+        res.update(result="fail", reason="not found in scan", seconds=round(time.perf_counter() - t0, 2))
+        return res
+    res["err1_mm"] = round(float(np.linalg.norm(est - truth)) * 1000, 1)
+    ests, axis = [], None
+    for j in range(3):
+        if not pb._learned_look(sim, est, jitter=bool(j)):
+            sim.look_from(est, jitter_mm=2.0 if j else 0.0, jitter_deg=0.5 if j else 0.0)
+        f, img = detect()
+        if f is not None and f.xyz_mm is not None:
+            ests.append(np.array(f.xyz_mm[:2]) / 1000)
+    if not ests:
+        from .lookrl import look_pose
+
+        for k, how in enumerate(("straight above", (0.32, -55.0, 0.08), (0.36, -65.0, 0.0))):
+            if how == "straight above":
+                sim.look_from(est)
+            elif look_pose(sim, est, how, jitter=False) is None:
+                continue
+            f, img = detect()
+            if f is not None and f.xyz_mm is not None:
+                ests.append(np.array(f.xyz_mm[:2]) / 1000)
+                res["relook"] = k + 1
+                break
+    if not ests:
+        res.update(result="fail", reason="lost on second look", seconds=round(time.perf_counter() - t0, 2))
+        return res
+    est2 = np.array(ests).mean(0)
+    res["err2_mm"] = round(float(np.linalg.norm(est2 - truth)) * 1000, 1)
+    idx = which(est2)
+    res["picked_object"] = "right" if idx == 0 else f"wrong ({ask_name(objs[idx])})"
+    if target.kind == "banana":  # lengthwise direction from a straight-down picture
+        sim.look_from(est2)
+        f, img = detect()
+        if f is not None:
+            axis = long_axis(img, f.box_px, sim.base_to_cam())
+            res["banana_axis_err_deg"] = None if axis is None else round(
+                abs(math.degrees(math.atan2(math.sin(2 * (axis - target.yaw - math.pi / 2)), math.cos(2 * (axis - target.yaw - math.pi / 2))) / 2)), 1)
+    plan = None
+    for pdeg, roll, pre, g, how in grip_options(target.kind, est2, axis):
+        pitch = math.radians(pdeg)
+        if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
+               for p in (pre + [0, 0, 0.10], pre, g, g + [0, 0, 0.08])):
+            plan = (pitch, roll, pre, g, how)
+            break
+    res["ik_ok"] = plan is not None
+    if plan is None:
+        res.update(result="fail", reason="IK: no grip pose in reach", seconds=round(time.perf_counter() - t0, 2))
+        return res
+    pitch, roll, pre, g, how = plan
+    res["grip"] = f"{how} {round(math.degrees(pitch))}"
+    sim.set_grip(pb.GRIP_OPEN, 0.2)
+    above = pre + [0, 0, 0.10]
+    sim.move(sim.ik.solve(*above, pitch, roll, q_prev=list(sim.q)))
+    sim.line(above, pre, pitch, roll, v=0.10)
+    sim.line(pre, g, pitch, roll, v=0.05)
+    _snap(sim, f"{seed}_a_at_grip", target)
+    sim.set_grip(pb.GRIP_CLOSED, 1.0)
+    _snap(sim, f"{seed}_b_closed", target)
+    tilt_max = 0.0
+    for k in range(8):  # lift in steps, watching the tilt (a full mug spills past ~15 deg)
+        sim.line(g + [0, 0, 0.01 * k], g + [0, 0, 0.01 * (k + 1)], pitch, roll, v=0.05)
+        tilt_max = max(tilt_max, sim.cup_pose(0)[1])
+    sim.settle(1.0)
+    _snap(sim, f"{seed}_c_lifted", target)
+    pos, tilt = sim.cup_pose(0)
+    lifted = pos[2] - (target.h / 2 if target.kind == "cup" else 0.0)
+    res.update(lift_mm=round(lifted * 1000, 1), tilt_deg=round(tilt, 1), tilt_max_lift_deg=round(max(tilt_max, tilt), 1))
+    upright = target.kind in ("banana", "apple") or tilt < 25
+    if lifted >= 0.05 and upright:
+        res["result"] = "success"
+    else:
+        res["result"] = "fail"
+        if idx != 0:
+            res["reason"] = "detector picked the wrong object"
+        elif lifted < 0.01 and tilt >= 60 and target.kind in ("mug", "cup"):
+            res["reason"] = "knocked over"
+        elif lifted < 0.01:
+            res["reason"] = "fingers missed or slipped"
+        elif lifted < 0.05:
+            res["reason"] = "slipped while lifting"
+        else:
+            res["reason"] = "tipped in the fingers"
+    res["seconds"] = round(time.perf_counter() - t0, 2)
+    return res
+
+
+def summary(lines: list[dict]) -> dict:
+    pct = lambda a, b: round(100 * a / b, 1) if b else None  # noqa: E731
+    out = {"trials": len(lines), "lifted_pct": pct(sum(r["result"] == "success" for r in lines), len(lines)),
+           "found_pct": pct(sum("err1_mm" in r for r in lines), len(lines))}
+    for key in ("kind", "scene"):
+        out[f"by_{key}"] = {}
+        for v in sorted({r[key] for r in lines}):
+            sub = [r for r in lines if r[key] == v]
+            out[f"by_{key}"][v] = {"n": len(sub), "found": pct(sum("err1_mm" in r for r in sub), len(sub)),
+                                   "lifted": pct(sum(r["result"] == "success" for r in sub), len(sub))}
+    near = [r for r in lines if r["dist_mm"] < 350]
+    out["near_lt_35cm_lifted_pct"] = pct(sum(r["result"] == "success" for r in near), len(near))
+    mugs = [r for r in lines if r["kind"] == "mug" and r["result"] == "success"]
+    out["mug_tilt_max_deg_median"] = float(np.median([r["tilt_max_lift_deg"] for r in mugs])) if mugs else None
+    reasons: dict = {}
+    for r in lines:
+        if r["result"] != "success":
+            reasons[r.get("reason", "?")] = reasons.get(r.get("reason", "?"), 0) + 1
+    out["failures"] = dict(sorted(reasons.items(), key=lambda kv: -kv[1]))
+    return out
+
+
+def main(argv=None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="python -m robotonic_sim kitchen", description=__doc__)
+    ap.add_argument("--trials", type=int, default=10)
+    ap.add_argument("--start-seed", type=int, default=0)
+    ap.add_argument("--scene", choices=SCENES + ("mix", "hard"), default="normal",
+                    help="mix = all four by seed; hard = dim / side light / clutter by seed (as Isaac S7)")
+    ap.add_argument("--fovy", type=float, help="try another lens: vertical view angle, degrees")
+    ap.add_argument("--aspect", type=float, help="picture width / height for --fovy")
+    ap.add_argument("--kind", choices=KINDS)
+    ap.add_argument("--out", type=Path, default=Path("kitchen.jsonl"))
+    ap.add_argument("--cad", type=Path)
+    ap.add_argument("--look", type=Path)
+    ap.add_argument("--roll-across", type=float, help="degrees (test which wrist roll closes across a banana)")
+    ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
+    a = ap.parse_args(argv)
+    global SNAP_DIR
+    SNAP_DIR = a.snap
+    if a.summary:
+        print(json.dumps(summary([json.loads(x) for x in a.out.read_text().splitlines() if x.strip()]), indent=1))
+        return 0
+    global ROLL_ACROSS
+    if a.roll_across is not None:
+        ROLL_ACROSS = math.radians(a.roll_across)
+    pb.use_cad(a.cad)
+    if a.look:
+        pb.LOOK_POLICY = json.loads(a.look.read_text())
+    pb.scene_xml = scene_xml
+    if a.fovy:
+        pb.CAM_OVERRIDE.update({"fovy_deg": a.fovy, **({"aspect": a.aspect} if a.aspect else {})})
+    det = pb.make_detector("omdet")
+    with a.out.open("a") as fh:
+        for s in range(a.start_seed, a.start_seed + a.trials):
+            sc = SCENES[s % 4] if a.scene == "mix" else ("dim", "side", "clutter")[s % 3] if a.scene == "hard" else a.scene
+            r = trial(s, det, ask=a.kind, scene=sc)
+            fh.write(json.dumps(r) + "\n")
+            fh.flush()
+            print(s, r["ask"], sc, r["result"], r.get("reason", ""), flush=True)
+    print(json.dumps(summary([json.loads(x) for x in a.out.read_text().splitlines() if x.strip()]), indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

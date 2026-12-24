@@ -84,6 +84,7 @@ def pick_tasks(n: int, start_seed: int = 500000) -> list[dict]:
     from . import pickbench
 
     det = pickbench.make_detector("colour")  # targets only; the camera test is T7
+    pickbench.PLANNER.update(pickbench.V2_PLANNER)  # sprint 2: flatter grips first, -45 deg last
     out = []
     orig_step, orig_tp, orig_tpk = pickbench.Sim.step, pickbench.Sim._teleport, pickbench.Sim._teleport_keep_cups
     for seed in range(start_seed, start_seed + n):
@@ -167,6 +168,8 @@ def main(argv=None) -> int:
             shutil.copy(link.mesh, meshes / Path(link.mesh).name)
             keep[link.name] = link.mesh
             link.mesh = f"meshes/{Path(link.mesh).name}"  # relative in the URDF
+    (arm / "collision").mkdir(exist_ok=True)
+    model.COLLISION_DIR = str(arm / "collision")
     try:
         (arm / "robotonic_arm.urdf").write_text(model.to_urdf())
         (arm / "robotonic_arm_1kg.urdf").write_text(model.to_urdf(payload_kg=1.0))
@@ -176,6 +179,13 @@ def main(argv=None) -> int:
                 link.mesh = keep[link.name]
     ik = speedtest._ik()
     tasks = [sweep_task(), hold_task(ik), speed_task(ik)] + job_tasks(ik)
+    spring, model.SHOULDER_SPRING_NM = model.SHOULDER_SPRING_NM, 0.0  # same hold without the balance spring (S1)
+    try:
+        t = hold_task(ik)
+    finally:
+        model.SHOULDER_SPRING_NM = spring
+    t["name"] = "stretched_hold_1kg_nospring"
+    tasks.append(t)
     for t in tasks:
         (out / "tasks" / f"{t['name']}.json").write_text(json.dumps(t, default=float))
     picks = pick_tasks(a.picks)

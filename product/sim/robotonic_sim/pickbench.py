@@ -40,6 +40,9 @@ LOOK_Z = 0.33
 SCAN_DEG = (-30.0, 15.0, 60.0)
 SCAN_RADII = (0.30,)
 SCAN_MODE = "default"
+COLLIDE = ("thumb", "fingers", "hand", "wrist")  # 24 Dec: hand + wrist touch objects too (was fingers only)
+RELOOK = False
+V2_PLANNER = {"pitches": (0, -15, -30), "last_resort": (-45,), "backs": (0.045,)}
 PLANNER: dict = {}  # e.g. {"pitches": (0, -15, -30), "last_resort": (-45,), "backs": (0.045,)}
 CAM_OVERRIDE: dict = {}  # {"fovy_deg": .., "aspect": ..} to try another lens  # --scan startup: a wider sweep, done once when a conversation starts
 STARTUP_SCAN = ((0.28, (-45.0, -10.0, 25.0, 60.0)), (0.42, (-45.0, -10.0, 25.0, 60.0)))
@@ -124,8 +127,9 @@ class Sim:
         self.mj = mujoco
         cups, box, light, wood = scene
         self.cups = cups
-        xml = model.to_mjcf(payload_kg=0.0, sites=scene_xml(cups, box, light, wood), floor_z=-0.04,
-                            collide=("thumb", "fingers"), hand_extra=camera_xml())
+        sites = scene_xml(cups, box, light, wood)
+        xml = model.to_mjcf(payload_kg=0.0, sites=sites, floor_z=-0.04, collide=COLLIDE, hand_extra=camera_xml(),
+                            assets=getattr(sites, "assets", None))
         self.m = mujoco.MjModel.from_xml_string(xml)
         self.d = mujoco.MjData(self.m)
         self.ik = _ik()
@@ -367,6 +371,19 @@ def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: fl
             import cv2
 
             cv2.imwrite(str(save_pictures / f"seed{seed}.jpg"), img)
+    if not ests and RELOOK:  # look again from other angles before giving up (24 Dec lesson)
+        from .lookrl import look_pose
+
+        for k, how in enumerate(("straight above", (0.32, -55.0, 0.08), (0.36, -65.0, 0.0))):
+            if how == "straight above":
+                sim.look_from(est)
+            elif look_pose(sim, est, how, jitter=False) is None:
+                continue
+            f, img = detect()
+            if f is not None and f.xyz_mm is not None:
+                ests.append(np.array(f.xyz_mm[:2]) / 1000)
+                res["relook"] = k + 1
+                break
     if not ests:
         res.update(result="fail", reason="lost on second look", seconds=round(time.perf_counter() - t0, 2))
         return res
@@ -502,11 +519,20 @@ def main(argv=None) -> int:
     ap.add_argument("--look", type=Path, help="learned look policy JSON from lookrl (default: camera straight above)")
     ap.add_argument("--scan", choices=("default", "startup"), default="default",
                     help="startup = 8-look sweep at two distances, as done once when a conversation starts")
+    ap.add_argument("--v2", action="store_true", help="Kimmy v2 behaviour: start-up scan, look again, flatter grips")
+    ap.add_argument("--fingers-only", action="store_true", help="old contact model: only the fingers touch objects")
     ap.add_argument("--fovy", type=float, help="try another lens: vertical view angle, degrees")
     ap.add_argument("--aspect", type=float, help="picture width / height for --fovy (default 16:9)")
     a = ap.parse_args(argv)
     global LOOK_POLICY, SCAN_MODE
     SCAN_MODE = a.scan
+    global RELOOK
+    if a.v2:  # all 24 Dec lessons: start-up scan, look again, flatter grips first
+        SCAN_MODE, RELOOK = "startup", True
+        PLANNER.update(V2_PLANNER)
+    if a.fingers_only:
+        global COLLIDE
+        COLLIDE = ("thumb", "fingers")
     if a.fovy:
         CAM_OVERRIDE.update(fovy_deg=a.fovy, aspect=a.aspect or 16 / 9)
     if a.look:
