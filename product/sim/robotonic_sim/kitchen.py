@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -123,6 +124,16 @@ def scene_xml(objs, box, light, wood):
     return out
 
 
+# widest size seen on the table (mm) that each name can have; a mug's handle counts. Banana: any size.
+SIZE_MM = {"cup": (45, 115), "mug": (55, 135), "apple": (50, 105), "bowl": (120, 220), "plate": (190, 330)}
+SIZE_CHECK = True
+
+
+def fits(label: str, width_mm: float) -> bool:
+    lo, hi = SIZE_MM.get(label, (0, 1e9))
+    return lo <= width_mm <= hi
+
+
 def find_kind(img, name, detector, cam, base_to_cam, height_m):
     """Smart pick: one detector run with all object names. Take the asked name's best box that no other name
     claims more strongly. Returns (Found or None, unsure: bool)."""
@@ -134,15 +145,23 @@ def find_kind(img, name, detector, cam, base_to_cam, height_m):
     mine = sorted([d for d in dets if d.label == name.lower()], key=lambda d: -d.score)
     unsure = False
     for d in mine:
+        c, size, method, _ = locate(d.box, cam, base_to_cam, 0.0, height_m)
+        width = max(size[0], size[1])
+        # the detector often calls a bowl a cup. When the measured width fits the asked object, a rival name counts
+        # only if the width fits it too. Widths from slanted views can be far off: if the width fits nothing asked,
+        # every rival counts (round 3 rule)
+        sized = SIZE_CHECK and fits(d.label, width)
         rival = max((o.score for o in dets if o.label != d.label and not ({o.label, d.label} <= {"mug", "cup"})
-                     and iou(o.box, d.box) > 0.5), default=0.0)
+                     and iou(o.box, d.box) > 0.5 and (not sized or fits(o.label, width))), default=0.0)
+        if os.environ.get("SMART_DEBUG"):
+            print("  dbg", name, round(d.score, 2), "w", width, [(o.label, round(o.score, 2), round(iou(o.box, d.box), 2)) for o in dets
+                                                    if o is not d and iou(o.box, d.box) > 0.3], flush=True)
         if rival > d.score + 0.02:
             continue  # this box is more likely something else
         if rival > d.score - 0.05 or d.score < 0.25:
             unsure = True  # too close to call: the real Kimmy asks "is this the one?"
             continue
         f = Found(name=name, score=d.score, box_px=d.box)
-        c, size, method, _ = locate(d.box, cam, base_to_cam, 0.0, height_m)
         f.xyz_mm = [float(v) * 1000 for v in c]
         return f, False
     return None, unsure

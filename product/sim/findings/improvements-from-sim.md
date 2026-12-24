@@ -187,7 +187,7 @@ Same object scenes as round 2 (seeds 1000+). MuJoCo on the cloud CPU, then 32 mi
 | All fixes, Isaac Sim, Gemini camera | Isaac, 58 base vs 75 fixes | 34.5% -> 36.0%. Without bowls 33% -> 45%. Apple 45 -> 73%, slips while lifting 26% -> 12%, wrong object 9 -> 2. **Bowls 42% -> 0%: the shape check is unsure about bowls and asks every time** |
 
 What to do next:
-1. Keep smart pick, but treat bowl and plate as near-siblings (like cup and mug) so Kimmy stops asking about every bowl. Recheck in MuJoCo (free).
+1. DONE (bowl fix, MuJoCo, same 150 scenes): the detector calls a bowl a "cup" more strongly than "bowl". Now, when the measured width fits the asked object (bowl 120-220 mm; measured 160, real 159), a rival name only counts if the width fits it too. Asks about bowls 14 -> 0, bowls reaching the right bowl 2 -> 26 of 30, wrong picks 11 -> 13 (two bowls taken for the plate), apples unchanged. Bowls then slip in MuJoCo (0/30); Isaac lifted 42% of bowls in round 2, so check there next time credit is used. A first version applied the size rule to every box and lost 3 apples (widths from slanted views were 200+ mm), so the rule only applies when the width fits the asked object.
 2. Keep the slower lift. Do the pad bench test (mug, apple, banana x 10 lifts, v7.4 vs v7.5 pads).
 3. Depth: worth it for safety and for unknown objects, not for pick rate in these scenes. Still decide the Gemini 305 on that basis.
 4. Near mugs (<35 cm): a camera look doesn't fix them. Next idea: have the arm ask the person to slide the object out a little, or pick from the side with the wrist turned.
