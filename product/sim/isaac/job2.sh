@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sprint 2 (TEST_PLAN_2.md) on a rented L40S (Hugging Face Jobs, image nvcr.io/nvidia/isaac-sim:6.3.0).
-# Usage: job2.sh trial|sprint [extra sprint2.py args]. Results: /work/results/sprint2-<mode>/ (private bucket).
+# Usage: job2.sh trial|sprint|r3 [extra sprint2.py args]. Results: /work/results/sprint2-<mode>/ (private bucket).
 MODE=${1:-trial}
 shift
 OUT=/work/results/sprint2-$MODE
@@ -20,6 +20,8 @@ FULL="$OUT/full_output.txt"
 } > "$OUT/setup.txt" 2>&1
 if [ "$MODE" = trial ]; then
   timeout 1500 $PY "$SRC/sprint2.py" --bundle "$SRC/bundle2" --cad "$SRC/../cad/sim-export-v7.3" --out "$OUT" --scale 0.1 --minutes 14 "$@" > "$FULL" 2>&1
+elif [ "$MODE" = r3 ]; then
+  timeout 2400 $PY "$SRC/sprint2.py" --bundle "$SRC/bundle2" --cad "$SRC/../cad/sim-export-v7.3" --out "$OUT" --only R3 --minutes 28 "$@" > "$FULL" 2>&1
 else
   timeout 7500 $PY "$SRC/sprint2.py" --bundle "$SRC/bundle2" --cad "$SRC/../cad/sim-export-v7.3" --out "$OUT" --minutes 115 "$@" > "$FULL" 2>&1
 fi

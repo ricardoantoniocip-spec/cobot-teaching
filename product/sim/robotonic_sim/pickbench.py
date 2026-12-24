@@ -215,6 +215,14 @@ class Sim:
         rgb = self.renderer.render()
         return rgb[:, :, ::-1].copy()  # BGR like a webcam
 
+    def depth(self) -> np.ndarray:
+        """Depth picture (m along the camera axis), like the Gemini 305's depth stream aligned to colour."""
+        self.renderer.enable_depth_rendering()
+        self.renderer.update_scene(self.d, camera=self.cam, scene_option=self.view)
+        z = self.renderer.render().copy()
+        self.renderer.disable_depth_rendering()
+        return z
+
     def base_to_cam(self) -> np.ndarray:
         """OpenCV camera pose (x right, y down, z forward) in the base frame."""
         t = np.eye(4)

@@ -26,6 +26,8 @@ ap.add_argument("--only", default="", help="comma list of S1..S7")
 ap.add_argument("--minutes", type=float, default=110.0, help="stop starting new trials after this")
 ap.add_argument("--scale", type=float, default=1.0, help="share of each test's time budget (0.1 = short trial run)")
 ap.add_argument("--redo", default="", help="comma list of result keys to throw away and run again")
+ap.add_argument("--r3-fixes", default="pick,depth,slow,look", help="round 3 fixes to switch on in R3_fixes")
+ap.add_argument("--r3-look", default="look_policy_v72.json", help="look policy file in robotonic_sim/ for R3_fixes")
 ap.add_argument("--subframes", type=int, default=4, help="ray-tracing samples per camera picture")
 args = ap.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
@@ -534,6 +536,8 @@ class IsaacSim:
             _cam["rp"] = rep.create.render_product(str(cam.GetPath()), (W, H))
             _cam["rgb"] = rep.AnnotatorRegistry.get_annotator("rgb")
             _cam["rgb"].attach(_cam["rp"])
+            _cam["depth"] = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
+            _cam["depth"].attach(_cam["rp"])
             _cam["wh"] = (W, H)
         cam = _cam["cam"]
         f = (H / 2) / math.tan(math.radians(pb.FOVY) / 2)
@@ -555,7 +559,12 @@ class IsaacSim:
         if not world.is_playing():
             world.play()
         img = np.asarray(_cam["rgb"].get_data())[:, :, :3]
+        self._depth = np.asarray(_cam["depth"].get_data(), dtype=np.float32).reshape(H, W)
         return img[:, :, ::-1].copy()
+
+    def depth(self):
+        """Depth (m along the camera axis) from the last picture: the depth runs right after picture()."""
+        return np.nan_to_num(self._depth, nan=0.0, posinf=0.0)
 
     def look_from(self, xy, jitter_mm: float = 0.0, jitter_deg: float = 0.0):
         hand = np.array([xy[0], xy[1], pb.LOOK_Z])
@@ -677,6 +686,39 @@ def s6_camera():
     return {k: {kk: v[kk] for kk in ("n", "lifted", "summary")} for k, v in out.items()}
 
 
+GEMINI_V74 = {"pos": (0.04647, 0.0, 0.08621), "right": (0.0, -1.0, 0.0), "up": (0.7071, 0.0, 0.7071), "fovy_deg": 68.0,
+              "aspect": 1.5899}
+
+
+def use_camera(over, pitch):
+    """Switch the wrist camera (MuJoCo kinematic model that places the Isaac camera, and the bench's camera)."""
+    global KM, KD, K_CAM
+    model.CAMERA = {**BASE_CAMERA, **over}
+    pb.LOOK_PITCH = pitch
+    cam_xml = pb.camera_xml()
+    KM = mujoco.MjModel.from_xml_string(model.to_mjcf(scene=False, hand_extra=cam_xml))
+    KD = mujoco.MjData(KM)
+    K_CAM = KM.camera("wrist").id
+
+
+def r3_fixes():
+    """Round 3: Gemini 305 camera (v7.4), same object scenes, without and with the round 3 fixes
+    (shape check + ask when unsure, depth for height, slower lift, learned look)."""
+    det = detector()
+    out = {}
+    pol = SIM_DIR / "robotonic_sim" / args.r3_look
+    use_camera(GEMINI_V74, -math.radians(45))
+    for label, on, budget in (("base", False, 10), ("fixes", True, 16)):
+        kt.SMART_PICK = on and "pick" in args.r3_fixes
+        kt.USE_DEPTH = on and "depth" in args.r3_fixes
+        kt.LIFT_V = 0.03 if on and "slow" in args.r3_fixes else 0.05
+        pb.LOOK_POLICY = json.loads(pol.read_text()) if on and "look" in args.r3_fixes else None
+        out[label] = loop(f"R3_{label}", budget, lambda s: kt.trial(s, det, scene="normal", sim_cls=IsaacSim),
+                          range(1000, 1600))
+        save(f"R3_{label}", out[label])
+    return {k: {kk: v[kk] for kk in ("n", "lifted", "summary")} for k, v in out.items()}
+
+
 def s7_hard():
     pb.LOOK_POLICY = json.loads((SIM_DIR / "robotonic_sim" / "look_policy_v72.json").read_text())
     det = detector()
@@ -696,7 +738,8 @@ def s0_pictures():
     return out
 
 
-plan = [("S0_pictures", s0_pictures), ("S1_spring", s1_spring), ("S2_replay", s2_replay), ("S3_cups", s3_cups),
+BASE_CAMERA = dict(model.CAMERA)
+plan = [("R3_fixes", r3_fixes), ("S0_pictures", s0_pictures), ("S1_spring", s1_spring), ("S2_replay", s2_replay), ("S3_cups", s3_cups),
         ("S4_objects", s4_objects), ("S7_hard", s7_hard), ("S6_camera", s6_camera)]
 for key, fn in plan:
     if want(key.split("_")[0]) and minutes_left() > 3:

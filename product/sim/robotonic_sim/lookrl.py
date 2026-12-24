@@ -93,16 +93,18 @@ def main(argv=None) -> int:
     ap.add_argument("--test", type=int, default=20, help="held-out tables per band for the final check")
     ap.add_argument("--detector", default="omdet")
     ap.add_argument("--out", type=Path, default=Path("look_policy.json"))
+    ap.add_argument("--band", help="learn only this band, e.g. 0.25-0.32")
+    ap.add_argument("--cad", type=Path)
     a = ap.parse_args(argv)
     from .speedtest import use_cad
 
-    print("model:", "CAD export" if use_cad() else "box stand-in", flush=True)
+    print("model:", "CAD export" if use_cad(a.cad) else "box stand-in", flush=True)
     det = pickbench.make_detector(a.detector)
     rng = np.random.default_rng(1)
     policy = json.loads(a.out.read_text()) if a.out.exists() else {}
     for b in BANDS:
         key = f"{b[0]:.2f}-{b[1]:.2f}"
-        if key in policy and policy[key].get("done"):
+        if (key in policy and policy[key].get("done")) or (a.band and key != a.band):
             continue
         t0 = time.time()
         mean, std = START.copy(), (HIGH - LOW) / 4

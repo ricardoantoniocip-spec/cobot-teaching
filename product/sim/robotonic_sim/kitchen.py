@@ -29,7 +29,12 @@ ASSUMED_R = {"bowl": 0.08, "plate": 0.13}
 BANANA_Z = 0.02  # grip point (between the fingertips) above the table
 ROLL_ACROSS = 0.0  # wrist roll at which the fingers close across a long thing seen from above (set by test)
 SCENES = ("normal", "dim", "side", "clutter")
-SNAP_DIR: Path | None = None  # debug: overview pictures at each stage of a MuJoCo pick
+SNAP_DIR: Path | None = None
+SMART_PICK = False
+LIFT_V = 0.05
+USE_DEPTH = False  # round 3: measure the object's height with the depth camera instead of assuming it
+DEPTH_NOISE = 0.01  # 1% of range per pixel, an assumption (not a Gemini 305 datasheet value)  # round 3: ask the detector with every object name at once, skip boxes that look like another thing
+ASK_NAMES = ["mug", "cup", "bowl", "plate", "banana", "apple"]  # debug: overview pictures at each stage of a MuJoCo pick
 _MESH: dict = {}
 _CUP_SCENE_XML = pb.scene_xml
 
@@ -116,6 +121,57 @@ def scene_xml(objs, box, light, wood):
                   'condim="4" friction="1.0 0.02 0.002" solref="0.004 1"/>' for j, v in enumerate(vols)]
         out.append(f'<body name="cup{i}" pos="{o.xy[0]:.4f} {o.xy[1]:.4f} 0.001" quat="{q}"><freejoint/>{"".join(geoms)}</body>')
     return out
+
+
+def find_kind(img, name, detector, cam, base_to_cam, height_m):
+    """Smart pick: one detector run with all object names. Take the asked name's best box that no other name
+    claims more strongly. Returns (Found or None, unsure: bool)."""
+    from retarget.find import Found, locate
+    from retarget.objects import iou
+
+    names = [name] + [n for n in ASK_NAMES if n not in name]
+    dets = detector.find(img, names, min_score=0.2)
+    mine = sorted([d for d in dets if d.label == name.lower()], key=lambda d: -d.score)
+    unsure = False
+    for d in mine:
+        rival = max((o.score for o in dets if o.label != d.label and not ({o.label, d.label} <= {"mug", "cup"})
+                     and iou(o.box, d.box) > 0.5), default=0.0)
+        if rival > d.score + 0.02:
+            continue  # this box is more likely something else
+        if rival > d.score - 0.05 or d.score < 0.25:
+            unsure = True  # too close to call: the real Kimmy asks "is this the one?"
+            continue
+        f = Found(name=name, score=d.score, box_px=d.box)
+        c, size, method, _ = locate(d.box, cam, base_to_cam, 0.0, height_m)
+        f.xyz_mm = [float(v) * 1000 for v in c]
+        return f, False
+    return None, unsure
+
+
+def measured_height(sim, box, cam, b2c, rng) -> float | None:
+    """Height of the object from the depth picture: back-project the inner part of the box, keep points above the
+    table, take the 90th percentile of their height. None when too few points (too close, or nothing there)."""
+    z = sim.depth()
+    h_img, w_img = z.shape
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    hw, hh = (x1 - x0) * 0.35, (y1 - y0) * 0.35
+    u0, u1 = int(max(0, cx - hw)), int(min(w_img, cx + hw))
+    v0, v1 = int(max(0, cy - hh)), int(min(h_img, cy + hh))
+    if u1 - u0 < 3 or v1 - v0 < 3:
+        return None
+    zz = z[v0:v1, u0:u1].astype(np.float64)
+    zz = zz * (1 + DEPTH_NOISE * rng.standard_normal(zz.shape))
+    uu, vv = np.meshgrid(np.arange(u0, u1) + 0.5, np.arange(v0, v1) + 0.5)
+    k = cam.matrix
+    pts = np.stack([(uu - k[0, 2]) / k[0, 0] * zz, (vv - k[1, 2]) / k[1, 1] * zz, zz, np.ones_like(zz)], -1).reshape(-1, 4)
+    pts = pts[(zz.reshape(-1) > 0.03) & (zz.reshape(-1) < 1.5)]
+    pb_ = (b2c @ pts.T).T
+    up = pb_[:, 2][pb_[:, 2] > 0.006]
+    if len(up) < 15:
+        return None
+    h = float(np.percentile(up, 90))
+    return h if h < 0.15 else None  # taller than any object here: the box holds something else (arm, background)
 
 
 def ask_name(o: Obj) -> str:
@@ -209,11 +265,26 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
            "truth_mm": [round(v * 1000, 1) for v in truth], "dist_mm": round(float(np.hypot(*truth)) * 1000)}
     cam = sim.intrinsics()
     last = {}
+    depth_rng = np.random.default_rng(seed + 77)
 
     def detect():
         img = sim.picture()
-        f, _ = find_object(img, name, detector, cam=cam, base_to_cam=sim.base_to_cam(), height_m=ASSUMED_H[target.kind],
-                           cross_check=False)
+        if SMART_PICK:
+            f, unsure = find_kind(img, name, detector, cam, sim.base_to_cam(), ASSUMED_H[target.kind])
+            if unsure:
+                last["unsure"] = last.get("unsure", 0) + 1
+        else:
+            f, _ = find_object(img, name, detector, cam=cam, base_to_cam=sim.base_to_cam(), height_m=ASSUMED_H[target.kind],
+                               cross_check=False)
+        if USE_DEPTH and f is not None:
+            from retarget.find import locate
+
+            b2c = sim.base_to_cam()
+            h = measured_height(sim, f.box_px, cam, b2c, depth_rng)
+            if h is not None:
+                c, *_ = locate(f.box_px, cam, b2c, 0.0, h)
+                f.xyz_mm = [float(v) * 1000 for v in c]
+                last.setdefault("heights", []).append(round(h * 1000, 1))
         last.update(img=img, f=f, b2c=sim.base_to_cam())
         return f, img
 
@@ -230,7 +301,8 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
             res["scan_look"] = k
             break
     if est is None:
-        res.update(result="fail", reason="not found in scan", seconds=round(time.perf_counter() - t0, 2))
+        why = "asked the person (unsure which one)" if last.get("unsure") else "not found in scan"
+        res.update(result="fail", reason=why, seconds=round(time.perf_counter() - t0, 2))
         return res
     res["err1_mm"] = round(float(np.linalg.norm(est - truth)) * 1000, 1)
     ests, axis = [], None
@@ -258,6 +330,8 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
         return res
     est2 = np.array(ests).mean(0)
     res["err2_mm"] = round(float(np.linalg.norm(est2 - truth)) * 1000, 1)
+    if last.get("heights"):
+        res["depth_h_mm"] = last["heights"][-1]
     idx = which(est2)
     res["picked_object"] = "right" if idx == 0 else f"wrong ({ask_name(objs[idx])})"
     if target.kind == "banana":  # lengthwise direction from a straight-down picture
@@ -290,7 +364,7 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
     _snap(sim, f"{seed}_b_closed", target)
     tilt_max = 0.0
     for k in range(8):  # lift in steps, watching the tilt (a full mug spills past ~15 deg)
-        sim.line(g + [0, 0, 0.01 * k], g + [0, 0, 0.01 * (k + 1)], pitch, roll, v=0.05)
+        sim.line(g + [0, 0, 0.01 * k], g + [0, 0, 0.01 * (k + 1)], pitch, roll, v=LIFT_V)
         tilt_max = max(tilt_max, sim.cup_pose(0)[1])
     sim.settle(1.0)
     _snap(sim, f"{seed}_c_lifted", target)
@@ -354,11 +428,22 @@ def main(argv=None) -> int:
     ap.add_argument("--look", type=Path)
     ap.add_argument("--roll-across", type=float, help="degrees (test which wrist roll closes across a banana)")
     ap.add_argument("--look-pitch", type=float, help="hand pitch (deg) that points the camera straight down (v7.4: -45)")
+    ap.add_argument("--smart-pick", action="store_true", help="round 3: all names at once, skip contested boxes, ask when unsure")
+    ap.add_argument("--grip-servo-nm", type=float, help="grip servo torque cap (default 0.5 N m)")
+    ap.add_argument("--lift-v", type=float, default=0.05, help="lift speed m/s")
+    ap.add_argument("--depth", action="store_true", help="round 3: measure object height with the depth camera")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
     a = ap.parse_args(argv)
-    global SNAP_DIR
+    global SNAP_DIR, SMART_PICK, LIFT_V, USE_DEPTH
+    USE_DEPTH = a.depth
     SNAP_DIR = a.snap
+    SMART_PICK = a.smart_pick
+    LIFT_V = a.lift_v
+    if a.grip_servo_nm:
+        from .widemug import apply_levers
+
+        apply_levers(cap_servo_nm=a.grip_servo_nm)
     if a.summary:
         print(json.dumps(summary([json.loads(x) for x in a.out.read_text().splitlines() if x.strip()]), indent=1))
         return 0
