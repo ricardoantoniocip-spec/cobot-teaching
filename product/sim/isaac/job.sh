@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entry point for the Isaac Sim test on a rented L40S (Hugging Face Jobs, image nvcr.io/nvidia/isaac-sim:5.1.0).
+# Entry point for the Isaac Sim test on a rented L40S (Hugging Face Jobs, image nvcr.io/nvidia/isaac-sim:6.3.0).
 # Results go to /work (a private bucket mounted read-write). Usage: job.sh smoke|full|diag [extra args]
 # The job log only shows its last lines, so the full output goes to a file and a short digest is printed last.
 MODE=${1:-smoke}
@@ -19,7 +19,7 @@ FULL="$OUT/full_output.txt"
 } > "$OUT/env.txt" 2>&1
 if [ "$MODE" = diag ]; then
   :
-elif [ "$MODE" = smoke ]; then
+elif [ "${MODE#smoke}" != "$MODE" ]; then
   timeout 900 $PY "$SRC/run_isaac_tests.py" --bundle "$SRC/bundle" --out "$OUT" --smoke "$@" > "$FULL" 2>&1
 else
   timeout 4200 $PY "$SRC/run_isaac_tests.py" --bundle "$SRC/bundle" --out "$OUT" "$@" > "$FULL" 2>&1

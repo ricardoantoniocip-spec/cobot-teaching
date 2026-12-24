@@ -30,12 +30,12 @@ T8 (marketing renders) is left out of the hour. It can be added if time is left 
   - the scenes
   - MuJoCo's results
   - MuJoCo's own camera pictures
-- `isaac/run_isaac_tests.py`: the Isaac script (Isaac Sim 5.1, headless).
+- `isaac/run_isaac_tests.py`: the Isaac script (Isaac Sim 6.3, headless; 5.1 crashed on the rented card's 620 driver).
 - `isaac/detect_pictures.py`: the OmDet step for T7 afterwards.
 
 ## How it runs
 
-1. **Smoke check** (about 15 min, about $0.45): download the Isaac Sim 5.1 container, import the arm, run 1 s of physics and take 1 picture. If an Isaac API name differs, it gets fixed here, cheaply, and not in the paid hour.
+1. **Smoke check** (about 15 min, about $0.45): download the Isaac Sim 6.3 container, import the arm, run 1 s of physics and take 1 picture. If an Isaac API name differs, it gets fixed here, cheaply, and not in the paid hour.
 2. **Test hour** (time limit 75 min): T1–T7 in one job.
 3. **Afterwards** (free): OmDet on the pictures, a comparison table, and a short report.
 
@@ -74,7 +74,7 @@ Claude's link to Hugging Face expires today at about 17:00. If the go comes late
 
 ## Start command (for Claude)
 
-Hugging Face job, flavour `l40sx1`, image `nvcr.io/nvidia/isaac-sim:5.1.0`, volume `hf://datasets/ricardocipriano/robotonic-isaac-test:/work:rw`, timeout 20 min (smoke) or 75 min (full):
+Hugging Face job, flavour `l40sx1`, image `nvcr.io/nvidia/isaac-sim:6.3.0`, volume `hf://datasets/ricardocipriano/robotonic-isaac-test:/work:rw`, timeout 20 min (smoke) or 75 min (full):
 
 ```
 /bin/sh -c 'cd /tmp && /isaac-sim/kit/python/bin/python3 -c "import io,tarfile,urllib.request as u;tarfile.open(fileobj=io.BytesIO(u.urlopen(\"https://codeload.github.com/ricardoantoniocip-spec/cobot-teaching/tar.gz/refs/heads/claude/project-thread-wi34oe\").read())).extractall(\"/tmp/src\")" && sh /tmp/src/*/product/sim/isaac/job.sh smoke'

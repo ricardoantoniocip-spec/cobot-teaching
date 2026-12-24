@@ -1,4 +1,4 @@
-"""Isaac Sim test hour for the v7.2 arm (TEST_PLAN.md). Runs headless inside the Isaac Sim 5.1 container:
+"""Isaac Sim test hour for the v7.2 arm (TEST_PLAN.md). Runs headless inside the Isaac Sim 6.3 container:
 
     /isaac-sim/python.sh run_isaac_tests.py --bundle /work/bundle --out /work/results [--smoke] [--only T6,T7]
 
@@ -97,29 +97,62 @@ stage = omni.usd.get_context().get_stage()
 world.scene.add_default_ground_plane(z_position=-0.75)
 
 t0 = time.time()
-status, cfg = omni.kit.commands.execute("URDFCreateImportConfig")
-for k, v in dict(merge_fixed_joints=False, fix_base=True, make_default_prim=False, import_inertia_tensor=True,
-                 self_collision=True, distance_scale=1.0, convex_decomp=True, create_physics_scene=False,
-                 collision_from_visuals=False).items():
-    try:
-        setattr(cfg, k, v)
-    except Exception as e:  # attribute renamed in this version
-        log("config", k, "not set:", e)
-try:
-    from isaacsim.asset.importer.urdf import _urdf
+root = None
+try:  # Isaac Sim 6.x importer: URDF -> USD file, then referenced into the stage
+    from isaacsim.asset.importer.urdf import URDFImporter, URDFImporterConfig
 
-    cfg.default_drive_type = _urdf.UrdfJointTargetType.JOINT_DRIVE_POSITION
-except Exception as e:
-    log("drive type not set:", e)
-status, root = omni.kit.commands.execute("URDFParseAndImportFile", urdf_path=str(URDF), import_config=cfg,
-                                         get_articulation_root=True)
-log("imported", status, root)
-robot_path = "/" + root.strip("/").split("/")[0] if root else "/robotonic_arm_cad"
+    usd_file = str(args.out / "robotonic_arm.usd")
+    kw = dict(urdf_path=str(URDF), usd_path=usd_file, merge_mesh=False, allow_self_collision=True)
+    try:
+        cfg = URDFImporterConfig(**kw)
+    except TypeError:
+        cfg = URDFImporterConfig(urdf_path=str(URDF), usd_path=usd_file)
+    out_path = URDFImporter(cfg).import_urdf()
+    log("importer 6.x wrote", out_path)
+    arm_prim = stage.DefinePrim("/World/arm", "Xform")
+    arm_prim.GetReferences().AddReference(str(out_path or usd_file))
+    for _ in range(2):
+        app.update()
+    for p in stage.Traverse():
+        if str(p.GetPath()).startswith("/World/arm") and p.HasAPI(UsdPhysics.ArticulationRootAPI):
+            root = str(p.GetPath())
+            break
+    log("articulation root", root)
+    base = next((p for p in stage.Traverse() if str(p.GetPath()).startswith("/World/arm") and p.GetName() == "base_link"), None)
+    has_fix = any(p.IsA(UsdPhysics.FixedJoint) and UsdPhysics.FixedJoint(p).GetBody0Rel().GetTargets() == []
+                  for p in stage.Traverse() if str(p.GetPath()).startswith("/World/arm"))
+    if base is not None and not has_fix:
+        fj = UsdPhysics.FixedJoint.Define(stage, "/World/arm_fixed_to_table")
+        fj.CreateBody1Rel().SetTargets([base.GetPath()])
+        log("fixed base_link to the world")
+    if root is None and base is not None:
+        UsdPhysics.ArticulationRootAPI.Apply(base.GetParent() if base.GetParent() else base)
+        root = str(base.GetParent().GetPath())
+        log("added articulation root at", root)
+except ImportError:  # Isaac Sim 4.x/5.x importer commands
+    status, cfg = omni.kit.commands.execute("URDFCreateImportConfig")
+    for k, v in dict(merge_fixed_joints=False, fix_base=True, make_default_prim=False, import_inertia_tensor=True,
+                     self_collision=True, distance_scale=1.0, convex_decomp=True, create_physics_scene=False,
+                     collision_from_visuals=False).items():
+        try:
+            setattr(cfg, k, v)
+        except Exception as e:  # attribute renamed in this version
+            log("config", k, "not set:", e)
+    try:
+        from isaacsim.asset.importer.urdf import _urdf
+
+        cfg.default_drive_type = _urdf.UrdfJointTargetType.JOINT_DRIVE_POSITION
+    except Exception as e:
+        log("drive type not set:", e)
+    status, root = omni.kit.commands.execute("URDFParseAndImportFile", urdf_path=str(URDF), import_config=cfg,
+                                             get_articulation_root=True)
+    log("imported", status, root)
+robot_path = "/World/arm" if stage.GetPrimAtPath("/World/arm") else ("/" + root.strip("/").split("/")[0] if root else "/robotonic_arm_cad")
 
 
 def find_prim(name):
     for p in stage.Traverse():
-        if p.GetName() == name:
+        if p.GetName() == name and str(p.GetPath()).startswith(robot_path):
             return p
     return None
 
