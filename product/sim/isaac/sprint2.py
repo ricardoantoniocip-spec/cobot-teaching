@@ -462,6 +462,8 @@ class IsaacSim:
 
     # motion
     def _tick(self, q, grip):
+        if not world.is_playing():
+            world.play()
         full = art.get_joint_positions().copy()
         full[idx] = q[:5]
         full[grip_idx] = grip
