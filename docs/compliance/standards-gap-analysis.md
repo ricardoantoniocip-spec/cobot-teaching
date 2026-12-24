@@ -11,6 +11,8 @@
 
 Nothing is "compliant" until it has been tested. Today the arm exists only as CAD and simulation.
 
+**Update, CAD v7 (24 Dec, version 1798073218-d159), all untested:** medical supply Mean Well RPS-400-24-C (2 x MOPP, IEC 60601-1; 250 W with convection only, close to the 260 W rail maximum, so keep software power caps or add a fan; does not fit the box yet) behind a filtered medical inlet (gaps 2, 11); box and lid in V-0 flame-retardant PC (gap 3); two force-guided relays in series with mirror-contact read-back and an ISO 13850 e-stop (gap 4); elbow balance spring, cord route not drawn (gap 5); belt guards, finger gaps not yet measured (gap 6); clamp-sense switch (gap 7); sealed lid and membranes, aim IPX2 (gap 9); label recess (gap 17); mute to the ESP32, chat only (gap 14); 18 AWG power pairs and 16 AWG 24 V input (gap 22).
+
 ## Which standards apply
 
 NEN standards are the Dutch editions of the same EN, ISO and IEC standards (for example NEN-EN-IEC 60601-1). The only Dutch-only ones that matter are NEN 3140 (safe operation of electrical installations, for care homes' own maintenance) and NEN 1010 (building wiring, not our product). The full list, with editions and stages, is in the safety plan: https://claude.ai/artifact/9Aacy6dJtxfKSL1V9xJYbo
