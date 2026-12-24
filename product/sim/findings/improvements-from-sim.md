@@ -4,17 +4,20 @@ Running list, started 24 Dec 2026. Source: the 4-hour cup-pick run on arm v7.2 i
 (wrist camera + OmDet-Turbo detector + FastIK), the look-learning run, and the Isaac Sim test hour.
 All numbers are from simulation, not the real arm. Biggest effect first in each group.
 
-Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
+Final (11:57-15:57 UTC): 3,396 tries, 27.6% lifted. Found in scan 80%, right cup 95%, median
+position error 3.7 mm, repeat spread 0.7 mm, IK ok 90%, lifted 69% when right cup + IK ok.
+Learned look on the same 300 scenes: 23.7% -> 41.0% lifted (lost on close-up 109 -> 31).
+Report deck: https://claude.ai/artifact/AhkqDEPoKcoKcVGuGuBQTW
 
 | Why a try failed | Tries | Share |
 |---|---|---|
-| Lost the cup on the second (close-up) look | 917 | 34% |
-| Didn't see the cup in the first scan | 537 | 20% |
-| Fingers missed the cup (position error) | 145 | 5% |
-| Cup slipped out of the fingers | 133 | 5% |
-| No grip pose in reach (IK) | 122 | 5% |
-| Picked the wrong cup | 51 | 2% |
-| Cup tipped in the fingers | 48 | 2% |
+| Lost the cup on the second (close-up) look | 1,129 | 33% |
+| Didn't see the cup in the first scan | 692 | 20% |
+| Fingers missed the cup (position error) | 188 | 6% |
+| Cup slipped out of the fingers | 172 | 5% |
+| No grip pose in reach (IK) | 158 | 5% |
+| Cup tipped in the fingers | 62 | 2% |
+| Picked the wrong cup | 57 | 2% |
 
 ## 1. How Kimmy behaves when looking (biggest effect)
 
@@ -62,7 +65,7 @@ Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
 ## 3. Gripper design
 
 1. **Wide mugs slip.** Slips cluster at 74-84 mm mugs (cup radius 37-42 mm = 117 of 133 slips).
-   The v7.2 grip only opens to ~72 mm. v7.3 opens to 75 deg (~120 mm). Retest of 74-86 mm mugs on
+   The v7.2 grip only opens to ~72 mm, v7.3 opens to 75 deg (~120 mm). Retest of 74-86 mm mugs on
    v7.3 runs after the cup run (result below when done).
 2. **Softer, grippier pads.** Slips and tips with small cups too. Silicone or TPU pads
    with a ridge pattern would add friction; worth testing on the real arm.
