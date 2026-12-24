@@ -303,7 +303,7 @@ def run(key, fn):
         r = {"done": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc()[-2000:]}
     r["wall_s"] = round(time.time() - t, 1)
     save(key, r)
-    log(key, json.dumps({k: v for k, v in r.items() if k != "trace"})[:600])
+    log(key, json.dumps({k: v for k, v in r.items() if k != "trace"}, default=float)[:600])
 
 
 # ------------------------------------------------------------------ smoke check
@@ -341,6 +341,7 @@ def bind(prim, mat):
 def build_table(scene_path, wood, cups, box, physics):
     """Table top at z=0 (0.6 m around the base), cups and a box. physics: rigid cups with mass and friction."""
     if stage.GetPrimAtPath(scene_path):
+        world.stop()  # deleting bodies while the simulation runs invalidates every physics view (arm included)
         stage.RemovePrim(scene_path)
     UsdGeom.Xform.Define(stage, scene_path)
     top = UsdGeom.Cube.Define(stage, scene_path + "/table")
@@ -414,8 +415,12 @@ def render_shot(shot, subframes=None):
     UsdGeom.Xformable(cam).ClearXformOpOrder()
     UsdGeom.Xformable(cam).AddTransformOp().Set(Gf.Matrix4d(T.T.tolist()))
     put(np.array(shot["q"]), shot.get("grip"))
+    rebuilt = stage.GetPrimAtPath("/World/scene").IsValid()
     build_table("/World/scene", shot["wood"], shot["cups"], shot["box"], physics=False)
     lights(shot["light"])
+    if rebuilt:
+        reset()
+    put(np.array(shot["q"]), shot.get("grip"))
     for _ in range(3):
         world.step(render=True)
     rep.orchestrator.step(rt_subframes=subframes or args.subframes)
@@ -515,8 +520,9 @@ def t6_picks():
         tilt = math.degrees(math.acos(max(-1, min(1, up_z))))
         lift = tf[2] - p["cups"][0]["h"] / 2
         ok = lift >= 0.05 and tilt < 20
-        rows.append({"seed": p["seed"], "isaac": "success" if ok else "fail", "lift_mm": round(lift * 1000, 1),
-                     "tilt_deg": round(tilt, 1), "mujoco": p["mujoco"]["result"],
+        rows.append({"seed": p["seed"], "isaac": "success" if ok else "fail", "lift_mm": round(float(lift) * 1000, 1),
+                     "tilt_deg": round(float(tilt), 1), "grip_end": round(float(art.get_joint_positions()[grip_idx[0]]), 3) if grip_idx else None,
+                     "arm_err_deg": round(math.degrees(float(np.max(np.abs(art.get_joint_positions()[idx] - np.array(p["targets"][-1][:5]))))), 2), "mujoco": p["mujoco"]["result"],
                      "mujoco_reason": p["mujoco"].get("reason"), "cup_r_mm": round(p["cups"][0]["r"] * 1000)})
         save("T6_picks_partial", rows)
     n = len(rows)
