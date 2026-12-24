@@ -40,6 +40,11 @@ const server = http.createServer((q, r) => {
   const open = async () => { await p.goto(base); await p.waitForFunction(() => window.__kim, null, { timeout:60000 }); await p.evaluate(() => __kim.speed(12)); };
   await open(); await p.click(`#langs [data-l=${LANG}]`);
   if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}.png` });
+  const shown = () => p.evaluate(() => ["pipFrame", "pipLabel", "swap", "overlay"].filter(i => document.getElementById(i).offsetParent)); assert.equal((await shown()).length, 4);
+  await p.tap("#camBtn"); assert.deepEqual(await shown(), [], "his camera can be put away"); await p.waitForTimeout(500); if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}-nocam.png` });
+  await open(); assert.deepEqual(await shown(), [], "and stays away on the next visit"); await p.evaluate(() => __kim.handle("show me the banana")); await p.waitForFunction(() => !__kim.state().busy && !__kim.state().speaking, null, { timeout:60000 });
+  assert.deepEqual(await shown(), []); assert.match(await p.textContent("#log"), /banan/); assert.doesNotMatch(await p.textContent("#log"), /now big|nu groot|grande/);
+  await p.tap("#camBtn"); assert.equal((await shown()).length, 4); await open(); await p.click(`#langs [data-l=${LANG}]`);
   await p.tap("#talkBtn"); await p.waitForSelector("#ask[open]"); assert.match(await p.textContent("#askP"), /\d+ MB/);
   if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}-ask.png` });
   let t0 = Date.now(); await p.tap("#askYes");

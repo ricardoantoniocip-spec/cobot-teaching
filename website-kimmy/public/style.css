@@ -19,6 +19,7 @@ main { flex:1; min-height:0; display:flex; flex-direction:column; }
 #pipLabel, #status { pointer-events:none; }
 #status { left:12px; bottom:10px; } #status:empty { display:none; }
 #swap { left:12px; top:12px; min-height:44px; border:0; padding:0 14px; font-weight:500; }
+#camBtn { position:absolute; right:12px; top:12px; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.92); font-size:18px; font-weight:500; } #camBtn.off { width:auto; padding:0 14px; border-radius:8px; font-size:14px; }
 #loading { position:absolute; inset:0; display:grid; place-items:center; padding:20px; text-align:center; background:var(--soft); color:var(--muted); }
 #panel { flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; gap:10px; padding:14px 16px calc(64px + env(safe-area-inset-bottom)); }   /* room for the "Powered by Netlify" badge of the free plan, so it covers no button */
 #talkRow { display:flex; gap:10px; }

@@ -66,5 +66,37 @@
  [
   "const pick = a =>",
   "// No rule fits and there is no chat service: a fitting general answer is friendlier than \"I didn't get that\".\nconst smallTalk = p => p.split(\" \").length < 2 ? \"sorry\"\n  : /^(can|could|will|would) you |^(kun|kan|wil) (je|jij) |^(podes|pode|consegues|consegue) /.test(p) ? \"cant_do\"\n  : /^(what|who|where|when|why|which|how|is|are|do|does|did|wat|wie|waar|wanneer|waarom|welke|hoe|is|zijn|heb|heeft|o que|quem|onde|quando|porque|qual|quais|como|quanto|quantos)\\b/.test(p) ? \"dont_know\"\n  : /^(i|i'm|i've|my|we|our|yesterday|today|tomorrow|last|ik|mijn|we|wij|gisteren|vandaag|morgen|eu|o meu|a minha|os meus|as minhas|nos|ontem|hoje|amanha|fui|estive|estou|tenho|gosto|vou|falei)\\b/.test(p) && p.split(\" \").length > 3 ? \"tell_more\" : \"sorry\";\nconst pick = a =>"
+ ],
+ [
+  "return \"Looking at the table. The camera view is now big.\";",
+  "return \"Looking at the table.\" + (noCam ? \"\" : \" The camera view is now big.\");"
+ ],
+ [
+  "return `Looking at the ${o.key}. The camera view is now big.`;",
+  "return `Looking at the ${o.key}.` + (noCam ? \"\" : \" The camera view is now big.\");"
+ ],
+ [
+  "cam:\"His camera\",",
+  "cam:\"His camera\", camOn:\"Show his camera\", camOff:\"Hide his camera\","
+ ],
+ [
+  "cam:\"Zijn camera\",",
+  "cam:\"Zijn camera\", camOn:\"Toon zijn camera\", camOff:\"Verberg zijn camera\","
+ ],
+ [
+  "cam:\"A câmara dele\",",
+  "cam:\"A câmara dele\", camOn:\"Mostrar a câmara dele\", camOff:\"Esconder a câmara dele\","
+ ],
+ [
+  "$(\"pipLabel\").textContent = bigCam ? T(\"room\") : T(\"cam\");\n",
+  "$(\"pipLabel\").textContent = bigCam ? T(\"room\") : T(\"cam\");\n  for (const id of [\"swap\", \"pipFrame\", \"pipLabel\", \"overlay\"]) $(id).classList.toggle(\"hidden\", noCam);\n  const b = $(\"camBtn\"); b.classList.toggle(\"hidden\", bigCam); b.classList.toggle(\"off\", noCam); b.textContent = noCam ? T(\"camOn\") : \"✕\"; b.setAttribute(\"aria-label\", noCam ? T(\"camOn\") : T(\"camOff\"));\n"
+ ],
+ [
+  "let bigCam = false;\nfunction toggleView() { bigCam",
+  "let bigCam = false, noCam = false;                         // noCam: the visitor put his camera picture away\ntry { noCam = localStorage.getItem(\"kimmy-no-camera\") === \"1\"; } catch (e) {}\n$(\"camBtn\").addEventListener(\"click\", () => { noCam = !noCam; try { localStorage.setItem(\"kimmy-no-camera\", noCam ? \"1\" : \"0\"); } catch (e) {} labels(); });\nfunction toggleView() { if (noCam) return; bigCam"
+ ],
+ [
+  "  const py = h - pip.y - pip.h;\n",
+  "  if (noCam) return renderer.setScissorTest(false);\n  const py = h - pip.y - pip.h;\n"
  ]
 ]

@@ -582,7 +582,7 @@ function taskPutBack() {
 }
 function goReady() { toTuck(25, 0, "Going home"); moveJ({ roll:0, grip:REST }, "Going home"); call(() => setStatus(T("idle"))); }
 function taskLook(o) {
-  if (!o) { toTuck(holding ? holding.pitch : 25, 0, "Looking at the table"); call(() => { if (!bigCam) toggleView(); setStatus("Looking"); }); return "Looking at the table. The camera view is now big."; }
+  if (!o) { toTuck(holding ? holding.pitch : 25, 0, "Looking at the table"); call(() => { if (!bigCam) toggleView(); setStatus("Looking"); }); return "Looking at the table." + (noCam ? "" : " The camera view is now big."); }
   if (holding === o) return `I'm holding the ${o.key}.`;
   if (holding) return no(`My hand is full. Say "put it back" first.`);
   if (!o.seen) { search(o, () => taskLook(o)); return `I can't see the ${o.key} from here. I'll turn around and look.`; }
@@ -590,7 +590,7 @@ function taskLook(o) {
   if (!s || !pathClear(s, Object.assign({}, q, tuck(25), { yaw }))) return no(`I can't get a good view of that.`);
   toTuck(25, yaw, `Looking at the ${o.key}`); moveJ(s, `Looking at the ${o.key}`);
   call(() => { setStatus("Looking"); if (!bigCam) toggleView(); });
-  return `Looking at the ${o.key}. The camera view is now big.`;
+  return `Looking at the ${o.key}.` + (noCam ? "" : " The camera view is now big.");
 }
 function taskTurn(deg) {
   const t = Math.max(LIM.yaw[0], Math.min(LIM.yaw[1], q.yaw + deg));
@@ -838,19 +838,19 @@ async function handle(text) {
 
 // ---------- Page ----------
 const UI = {
-  en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", room:"The room", you:"You",
+  en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", camOn:"Show his camera", camOff:"Hide his camera", room:"The room", you:"You",
     hint:"Kimmy is a robot in a simulation, not a person. Try one of these:",
     chips:["Hey Kimmy, can you get me the glass?", "Can you bring me the banana?", "Where is the water bottle?", "Turn around and look behind you", "Put it back, please", "Can you get me my glasses?", "What do you see?", "Tell me a joke", "I feel a bit lonely today", "Any messages for me?"],
     askH:"Before you talk", opening:"Opening the microphone…", hearing:"I hear you…", again:"I didn't catch that. Please say it again.", earsOff:"I can't listen any more this month. Typing still works.", micLost:"I lost the microphone. Tap Talk to Kimmy to try again.", askOwn:"This page records each sentence you say. It goes through our web host to Google, which turns it into text. We don't keep your voice. Google says it keeps it for up to 55 days, only to check for misuse.",
     askP:"Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details.", askYes:"Use the microphone", askNo:"I'd rather type",
     typeChat:"What you say or type here goes to an AI service (Claude) so Kimmy can answer. We don't store it. ", noMic:"This browser can't listen. Typing works, or open this page in Chrome, Edge or Safari.", denied:"The microphone is blocked for this page. Allow it in your browser's settings, or type instead.", noSound:"No sound? Turn the volume up, then tap here.", call:"(Simulation: the real arm would now ring someone. Nobody is being called.)", help:"Real help: call 112, or find a helpline at findahelpline.com." },
-  nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", room:"De kamer", you:"Jij",
+  nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", camOn:"Toon zijn camera", camOff:"Verberg zijn camera", room:"De kamer", you:"Jij",
     hint:"Kimmy is een robot in een simulatie, geen mens. Probeer een van deze:",
     chips:["Hé Kimmy, kun je mijn glas pakken?", "Breng me de banaan", "Waar is de waterfles?", "Draai je om en kijk achter je", "Zet het maar terug", "Kun je mijn bril pakken?", "Wat zie je?", "Vertel een grap", "Ik voel me een beetje eenzaam", "Heb ik berichten?"],
     askH:"Voordat je praat", opening:"De microfoon gaat aan…", hearing:"Ik hoor je…", again:"Dat verstond ik niet. Zeg het nog eens.", earsOff:"Ik kan deze maand niet meer luisteren. Typen werkt nog wel.", micLost:"Ik ben de microfoon kwijt. Tik op Praat met Kimmy om het opnieuw te proberen.", askOwn:"Deze pagina neemt elke zin op die je zegt. Die gaat via onze webhost naar Google, die er tekst van maakt. Wij bewaren je stem niet. Google zegt de opname hooguit 55 dagen te bewaren, alleen om misbruik op te sporen.",
     askP:"Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
     typeChat:"Wat je hier zegt of typt gaat naar een AI-dienst (Claude) zodat Kimmy kan antwoorden. Wij slaan het niet op. ", noMic:"Deze browser kan niet luisteren. Typen werkt, of open deze pagina in Chrome, Edge of Safari.", denied:"De microfoon is geblokkeerd voor deze pagina. Sta hem toe in je browser, of typ.", noSound:"Geen geluid? Zet het volume hoger en tik hier.", call:"(Simulatie: de echte arm zou nu iemand bellen. Er wordt niemand gebeld.)", help:"Echte hulp: bel 112, of praat met 113 (0800-0113, 113.nl)." },
-  pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", room:"A sala", you:"Você",
+  pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", camOn:"Mostrar a câmara dele", camOff:"Esconder a câmara dele", room:"A sala", you:"Você",
     hint:"O Kimmy é um robô numa simulação, não uma pessoa. Experimente:",
     chips:["Olá Kimmy, pode trazer-me o copo?", "Traga-me a banana, por favor", "Onde está a garrafa de água?", "Vire-se e olhe para trás", "Pode pôr no lugar", "Traga-me os óculos", "O que vê?", "Conte uma piada", "Hoje sinto-me um pouco sozinho", "Tenho mensagens?"],
     askH:"Antes de falar", opening:"A ligar o microfone…", hearing:"Estou a ouvi-lo…", again:"Não percebi. Diga outra vez, por favor.", earsOff:"Este mês já não consigo ouvir mais. Pode continuar a escrever.", micLost:"Perdi o microfone. Toque em Falar com o Kimmy para tentar de novo.", askOwn:"Esta página grava cada frase que diz. A gravação passa pelo nosso alojamento web até à Google, que a transforma em texto. Nós não guardamos a sua voz. A Google diz que a guarda até 55 dias, só para detetar abusos.",
@@ -981,6 +981,8 @@ function speakOut(t) {
 function labels() {
   $("spk").textContent = ttsOn ? "🔊" : "🔈"; $("spk").setAttribute("aria-pressed", String(ttsOn));
   $("swap").textContent = bigCam ? T("small") : T("big"); $("pipLabel").textContent = bigCam ? T("room") : T("cam");
+  for (const id of ["swap", "pipFrame", "pipLabel", "overlay"]) $(id).classList.toggle("hidden", noCam);
+  const b = $("camBtn"); b.classList.toggle("hidden", bigCam); b.classList.toggle("off", noCam); b.textContent = noCam ? T("camOn") : "✕"; b.setAttribute("aria-label", noCam ? T("camOn") : T("camOff"));
 }
 $("spk").addEventListener("click", () => { ttsOn = !ttsOn; labels(); if (ttsOn) speakOut(LINES.voice_on[lang]); else hush(); });
 $("soundBtn").addEventListener("click", () => { ttsOn = true; labels(); hush(); speakOut(LINES.voice_test[lang]); });
@@ -1066,8 +1068,10 @@ $("askYes").addEventListener("click", () => { agreed = true; $("ask").close(); s
 $("askNo").addEventListener("click", () => { $("ask").close(); $("say").focus(); });
 
 // ---------- Views ----------
-let bigCam = false;
-function toggleView() { bigCam = !bigCam; labels(); }
+let bigCam = false, noCam = false;                         // noCam: the visitor put his camera picture away
+try { noCam = localStorage.getItem("kimmy-no-camera") === "1"; } catch (e) {}
+$("camBtn").addEventListener("click", () => { noCam = !noCam; try { localStorage.setItem("kimmy-no-camera", noCam ? "1" : "0"); } catch (e) {} labels(); });
+function toggleView() { if (noCam) return; bigCam = !bigCam; labels(); }
 $("swap").addEventListener("click", toggleView);
 const ov = $("overlay"), octx = ov.getContext("2d");
 
@@ -1129,6 +1133,7 @@ function render() {
     view.aspect = w/h; view.updateProjectionMatrix();
     renderer.setViewport(0,0,w,h); renderer.setScissor(0,0,w,h); renderer.render(scene, view);
   }
+  if (noCam) return renderer.setScissorTest(false);
   const py = h - pip.y - pip.h;
   renderer.setViewport(pip.x, py, pip.w, pip.h); renderer.setScissor(pip.x, py, pip.w, pip.h); renderer.render(scene, bigCam ? view : eyeCam);
   renderer.setScissorTest(false);

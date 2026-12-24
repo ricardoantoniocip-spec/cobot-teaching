@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Kimmy">
 <meta property="og:title" content="Talk to Kimmy"><meta property="og:description" content="Ask Robotonic's helping arm for a drink, a banana or your glasses, in a simulation.">
 <link rel="stylesheet" href="style.css">
-<style>#panel { padding-bottom:calc(14px + env(safe-area-inset-bottom)); } #talkBtn:disabled { background:#5f5f64; }</style>
+<style>#panel { padding-bottom:calc(14px + env(safe-area-inset-bottom)); } #camBtn { position:absolute; right:12px; top:12px; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.92); font-size:18px; font-weight:500; } #camBtn.off { width:auto; padding:0 14px; border-radius:8px; font-size:14px; }
+#talkBtn:disabled { background:#5f5f64; }</style>
 </head>
 <body>
 <header>
@@ -26,6 +27,7 @@
     <canvas id="overlay"></canvas>
     <div id="pipFrame"></div><div id="pipLabel"></div>
     <button id="swap"></button>
+    <button id="camBtn"></button>
     <div id="status"></div>
     <div id="loading">Setting the table…</div>
   </div>
