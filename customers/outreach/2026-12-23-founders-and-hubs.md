@@ -14,7 +14,7 @@ Checked for duplicates against every file in `customers/` on 2026-12-23. Tinybot
 - **Hubs by email** (shared Robotonic mailbox, max 2 a day from this thread, 10:40 Amsterdam, after the interview batch at 10:20):
   - Mon 4 Jan: Startup Madeira (info@startupmadeira.eu), UPTEC (geral@uptec.up.pt)
   - Tue 5 Jan: Cicada Innovations (info@cicadainnovations.com)
-- **Hubs by website form** (his laptop Chrome, 2 a day): 6 Jan Remarkable, MedTech Actuator; 7 Jan HighTechXL, YES!Delft; 8 Jan NLrobotics, Odense Robotics; 11 Jan HealthQ UP, ANDHealth; 12 Jan Australian Cobotics Centre, EIT Health.
+- **Hubs by website form** (his laptop Chrome, 2 a day): 4 Jan Remarkable at ~11:45, same day as the LinkedIn message to Pete Horsley (Ricardo, 24 Dec); 6 Jan MedTech Actuator, HighTechXL; 7 Jan YES!Delft, NLrobotics; 8 Jan Odense Robotics, HealthQ UP; 11 Jan ANDHealth, Australian Cobotics Centre; 12 Jan EIT Health.
 - The "Send on" column in the table below is the old plan; the dates above win.
 
 ## The list (24)
