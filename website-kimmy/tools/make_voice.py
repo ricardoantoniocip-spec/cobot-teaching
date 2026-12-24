@@ -5,7 +5,7 @@
                                                        # --fix does that for a finished pack
 
 Reads the sentences from public/speech.js and writes, per voice and language, one pack of short MP3s
-(public/audio/<voice>.<lang>.bin) and an index (public/audio/<voice>.<lang>.json: sentence id -> [start, length]).
+(public/audio/<voice>.<lang>.mp3) and an index (public/audio/<voice>.<lang>.json: sentence id -> [start, length]).
 Model weights CC BY 4.0 (Kyutai); voices paul, george and michael come from the VCTK corpus, CC BY 4.0.
 """
 import argparse, json, re, subprocess, unicodedata
@@ -99,7 +99,7 @@ def main():
         rate, pack, index, unclear = model.sample_rate, bytearray(), {}, []
         name = ROOT / "audio" / f"{a.voice}.{lang}"
         old = json.loads(name.with_suffix(name.suffix + ".json").read_text()) if a.fix else {}
-        kept = name.with_suffix(name.suffix + ".bin").read_bytes() if a.fix else b""
+        kept = name.with_suffix(name.suffix + ".mp3").read_bytes() if a.fix else b""
 
         def heard_wrong(say, audio, sr):
             heard = " ".join(s.text for s in ear.transcribe(librosa.resample(audio, orig_sr=sr, target_sr=16000), language=lang, beam_size=1)[0])
@@ -128,7 +128,7 @@ def main():
             data = mp3(best[1], rate)
             index[key] = [len(pack), len(data)]
             pack += data
-        name.with_suffix(name.suffix + ".bin").write_bytes(pack)
+        name.with_suffix(name.suffix + ".mp3").write_bytes(pack)
         name.with_suffix(name.suffix + ".json").write_text(json.dumps(index, separators=(",", ":")))
         print(f"{a.voice} {lang}: {len(index)} sentences, {len(pack)/1e6:.1f} MB, unclear: {len(unclear)}", *unclear, sep="\n  ", flush=True)
 

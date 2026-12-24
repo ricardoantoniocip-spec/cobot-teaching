@@ -893,7 +893,7 @@ async function clip(l, sentence) {
 const whole = {};                                        // voice files we got in one piece
 async function bytes(k, from, n) {
   if (!whole[k]) {
-    const r = await fetch(`audio/${k}.bin`, { headers:{ Range:`bytes=${from}-${from + n - 1}` } });
+    const r = await fetch(`audio/${k}.mp3`, { headers:{ Range:`bytes=${from}-${from + n - 1}` } });
     if (!r.ok) throw 0;
     if (r.status === 206) return r.arrayBuffer();
     whole[k] = r.arrayBuffer();                          // a server that ignores ranges sent everything: keep it
