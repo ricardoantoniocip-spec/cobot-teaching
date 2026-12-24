@@ -65,8 +65,11 @@ Report deck: https://claude.ai/artifact/AhkqDEPoKcoKcVGuGuBQTW
 ## 3. Gripper design
 
 1. **Wide mugs slip.** Slips cluster at 74-84 mm mugs (cup radius 37-42 mm = 117 of 133 slips).
-   The v7.2 grip only opens to ~72 mm, v7.3 opens to 75 deg (~120 mm). Retest of 74-86 mm mugs on
-   v7.3 runs after the cup run (result below when done).
+   The v7.2 grip only opens to ~72 mm, v7.3 opens to 75 deg (~120 mm). **Retest result: no change.**
+   74-86 mm mugs, about 270 tries each: v7.2 slipped 30% (lifted 60%), v7.3 opened to 72.5 deg
+   slipped 31% (lifted 57%). By width (v7.2 / v7.3): 72-75 mm 9% / 11%, 76-79 mm 26% / 23%,
+   80-83 mm 34% / 38%, 84-87 mm 35% / 33%. The fingers already got around the mug; squeeze and
+   friction are the limit.
 2. **Softer, grippier pads.** Slips and tips with small cups too. Silicone or TPU pads
    with a ridge pattern would add friction; worth testing on the real arm.
 3. **Approach low on the cup.** Tips happen when the fingers grip near the rim. Grip at
