@@ -66,6 +66,30 @@ Snapshot at 14:35 UTC: 2,690 tries, 737 lifted (27%).
 3. **Sim before every hardware change.** The same bench (`python -m robotonic_sim pickbench`)
    runs on each new CAD export, so we see the effect of a design change in a few hours.
 
-## Isaac Sim test hour
+## Isaac Sim test hour (NVIDIA Isaac Sim 6.3, L40S GPU, about 61 min, about $1.90)
 
-(Filled in when part 2 ends.)
+| Test | Pass mark | Result | Pass? |
+|---|---|---|---|
+| T1 masses | within 1% | 6.495 kg in both | yes |
+| T2 joints follow | lag 5 deg or less | worst 8.1 deg | no |
+| T3 1 kg stretched hold | torque within 15% of MuJoCo | elbow and wrist within 3%, shoulder +35% | no (shoulder) |
+| T4 cup to mouth | hand within 20 mm | 17.8 mm (MuJoCo 14.2), 35 s in both | yes |
+| T5 7 care jobs | same verdict as MuJoCo | 6 of 7 agree, all under motor rating | no (1 job) |
+| T6 54 cup picks | success within 15 points | Isaac 4, MuJoCo 35 | no |
+| T7 camera pictures | found 90%+, median 5 mm or less | found 22 of 32 (69%), median 0.5 mm; same shots in MuJoCo: 13 of 32 (41%) | no |
+
+What it tells us:
+1. **The two simulators agree on the elbow and wrist, not the shoulder.** Isaac needs 35-120%
+   more shoulder torque in every job. Most likely the balance spring is modelled differently.
+   Even so every joint stays under its rating. Check on the bench: measure shoulder torque
+   holding 1 kg stretched (CAD estimate 6.1 N m with springs).
+2. **Isaac knocks cups over where MuJoCo lifts them.** In most failed Isaac picks the arm
+   was on target (0.2 deg error) but the cup fell over (tilted 90 deg) as the fingers came in.
+   Most likely Isaac wraps each finger in one convex shape that fills the gap between thumb and
+   finger, so the "fingers" hit the cup. Not proven. Next time: split the finger meshes
+   (convex decomposition) before blaming the gripper. Real-arm test decides.
+3. **The detector finds cups more often in realistic pictures** (69% vs 41% in MuJoCo's flat
+   pictures, same shots). So the MuJoCo cup-pick numbers are probably pessimistic on finding cups.
+   Still under the 90% mark: points 1.2-1.3 above stay.
+
+Pictures: project files arm-sim/isaac-test/pictures/ (grid + 32 wrist-camera pictures).
