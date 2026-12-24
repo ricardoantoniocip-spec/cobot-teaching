@@ -25,7 +25,7 @@ This is a day-by-day start on the [build book](https://claude.ai/artifact/XGnvSe
 1. `git pull` in `C:\dev\cobot-teaching`, turn the `teach` venv on, go to `product\arm`, run `pip install -r requirements.txt`.
 2. Practise with no hardware: `python -m robotonic_arm startup --fake --joints shoulder --ratio 7 --bench`. **Pass:** `ALL 7 STEPS PASSED`.
 3. Same options with `bench ratio`, `bench backlash` and `bench stop` instead of `startup`. **Pass:** each ends in `PASS`.
-4. Unplug the SO-101 and measure one of its STS3215 servos with calipers. **Pass:** within 0.3 mm of 45.2 x 24.7 x 35 mm, shaft 12.5 mm off the body centre, horn holes on a 13.9 mm circle. **Fail:** send me the sizes before you print the cradle.
+4. Unplug the SO-101, take out its gripper servo (easiest to reach) and measure it with calipers. **Pass:** within 0.3 mm of 45.2 x 24.7 x 35 mm, shaft 12.5 mm off the body centre, horn holes on a 13.9 mm circle. **Fail:** send me the sizes before you print the cradle.
 
 ## Day 2 (evening, 1 h + printing): gear fit in PLA
 
@@ -42,7 +42,7 @@ This is a day-by-day start on the [build book](https://claude.ai/artifact/XGnvSe
 ## Day 4 (evening, 1 h + printing): print the housing
 
 1. Print `ring_housing`, `carrier_lower`, `carrier_upper`, `top_cap` and `servo_cradle` in PETG: 4 walls, 40 % infill. Spread them over two nights if needed.
-2. Test-fit the STS3215 in the cradle. **Pass:** it slides in by hand and its 4 screw holes line up.
+2. Test-fit the servo from day 1 in the cradle, then put it back in the SO-101. **Pass:** it slides in by hand and its 4 screw holes line up.
 
 ## Day 5 (Saturday, 3 h): hole test and bench rig
 
