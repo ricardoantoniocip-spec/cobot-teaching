@@ -117,3 +117,57 @@ What it tells us:
    Still under the 90% mark: points 1.2-1.3 above stay.
 
 Pictures: project files arm-sim/isaac-test/pictures/ (grid + 32 wrist-camera pictures).
+
+## Round 2 (24 Dec evening): lessons applied, real objects, 2-hour Isaac sprint
+
+Test plan: isaac/TEST_PLAN_2.md (pass marks set before the runs). Data: findings/data/round2/.
+
+**Changes and what each did (MuJoCo, same scenes):**
+- Start-up scan of the table: 65 → 82 lifted of 150, found 77% → 99%. Keep.
+- Flatter grips first, 45° tilt only as last resort: 28 → 37 of 100, knock-overs 12 → 5. Keep.
+- Look again from other angles before giving up: in the totals below. Keep.
+- Hand, camera pod and wrist now solid in both sims (was fingers only): 37 → 35 of 100.
+  The old MuJoCo numbers were only a little optimistic; slips turn into knock-overs.
+- 120° lens with today's learned look: 65 → 50 of 150 (loses the cup up close). Drop.
+- Wrist ±120° as a joint limit (v7.4, near mugs): 7 vs 5 of about 37. Not worth a new roll housing.
+- **All software fixes together, cups, v7.3: 53% lifted (130 of 244), was 28% this morning.**
+
+**Near mugs (under 35 cm):** about 5 of 35 lifted in v7.3 and v7.4 alike. About 20 of 37 lose the
+cup on the close-up look: the camera can't get straight above a cup that close to the base.
+Software fix next: look from the side for near cups.
+
+**Simulators agree now (Isaac):**
+- S1 shoulder: without the spring Isaac and MuJoCo agree within 6% (10.9 vs 11.6 N m). Isaac's
+  "measured" joint torque includes the balance spring's share, which explains round 1's "+35%".
+  Read correctly, the motor's part is 5.8 N m in Isaac vs about 6.5 in MuJoCo.
+- S2 MuJoCo picks replayed in Isaac: 30 vs 29 of 39 lifted, 34 of 39 same outcome. PASS
+  (round 1: 4 vs 35). The fix was giving both sims the same convex hand pieces.
+- S3 whole loop in Isaac (Isaac camera, detector on GPU, same program): 40% (71 of 178) vs MuJoCo
+  53% on the same scenes. Just under the 45% mark. Isaac loses more cups on the close-up look
+  (53 vs about 28): the learned look poses were learned on MuJoCo pictures.
+
+**Real objects (YCB mug, bowl, plate, banana, apple), MuJoCo 350 scenes:** 23% lifted. Apple 49%,
+mug 43%, banana 21%, bowl 0%, plate 0%. Main fails: fingers miss or slip (98), no grip pose in
+reach (70), slipped while lifting (55), detector picked the wrong red object (46: YCB mug, bowl,
+plate and apple are all red). Dim light 22%, side light 20%, clutter 14%. Full mug tilt while
+lifting: median 13° (spill limit about 15°).
+
+**Camera, MuJoCo, same 110 scenes, plain look:** Gemini 305 on the v7.4 mount 21% vs today's
+camera 18%. Small gain, under the +10 mark. Mugs 41% vs 32%.
+
+**Isaac sprint, the rest (about 111 min on an L40S, round 2 total about $4.40):**
+- S4 real objects, whole loop in Isaac, 228 scenes: 34% lifted. Banana 53%, bowl 44% (rim
+  pinch), apple 40%, mug 33%, plate 0%. Found 100%. Wrong red object 50, slipped while lifting 36.
+  Isaac lifts bowls and bananas that MuJoCo drops: thin and curved contact differs between the
+  sims, so the bench decides those.
+- S5 near objects (under 35 cm) in Isaac: 35%. Near cups stay about 15% (MuJoCo).
+- S7 dim light 27%, side light 32%, clutter 16%: 25% overall, a 9-point drop. PASS.
+- S6 camera, plain look: today's camera 37% (20 of 54) vs Gemini 305 on the v7.4 mount 35%
+  (21 of 60). With MuJoCo (21% vs 18%): the wider colour view alone changes nothing.
+  The Gemini's value would be its depth, which this test didn't use.
+- S8 full mug tilt while lifting: median 10° (Isaac), 13° (MuJoCo). PASS.
+- Test plan 2: 5 of 8 pass (S1 on the corrected reading, S2, S7, S8, S4 half).
+
+**Next:** keep round-2 software as default; tell red things apart (shape words, ask when unsure);
+grip pads + firmer squeeze on the bench; near cups look from the side; re-learn the close-up
+look on Isaac or real pictures; Gemini only if we use depth; plates need another tool.
