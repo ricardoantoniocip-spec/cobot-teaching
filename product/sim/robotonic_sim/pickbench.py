@@ -419,6 +419,8 @@ def trial(seed: int, detector, save_pictures: Path | None = None, grasp_frac: fl
             res["reason"] = "detector picked the wrong cup"
         elif lifted < 0.01 and res["err2_mm"] > target.r * 1000:
             res["reason"] = "position error: fingers missed the cup"
+        elif lifted < 0.01 and tilt >= 60:
+            res["reason"] = "cup knocked over by the fingers"  # fell on its side while the hand came in or closed
         elif lifted < 0.05:
             res["reason"] = "cup slipped out of the fingers"
         else:
