@@ -69,11 +69,13 @@ Product words to use: Marita "Jeva", Claude "Navel in care homes", Alona "Robody
 
 ### C. Hubs and programmes (email or form)
 
+(Sentence on stage corrected 2026-12-24, approved by Ricardo on the decision card.)
+
 Subject: New assistive robotics founder, asking for advice
 
 > Hello [Name / team],
 >
-> I'm Ricardo Cipriano, a production engineer in Eindhoven. I'm starting Robotonic, a low-cost assistive robot arm with a voice assistant, for people who can't use their arms, at home and in care homes. Right now I work on it part time: the arm is designed and tested in simulation, and the first real tests and interviews start in January.
+> I'm Ricardo Cipriano, a production engineer in Eindhoven. I'm starting Robotonic, a low-cost assistive robot arm with a voice assistant, for people who can't use their arms, at home and in care homes. Right now I work on it part time. So far it only runs in simulation, and I'm starting to build the first real one in January, alongside interviews with care homes.
 >
 > I'm not applying yet. I'd like to learn how founders in assistive and medical hardware use [programme], and whether it would fit someone at my stage later. Could someone from your team spare 15 minutes for a call, or point me to a founder in your network who built hardware for people with disability?
 >
