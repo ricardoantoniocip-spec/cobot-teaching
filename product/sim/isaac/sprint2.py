@@ -638,12 +638,22 @@ def s6_camera():
     det = detector()
     out = {}
     base = dict(model.CAMERA)
-    for label, over in (("today_100diag", {}), ("gemini305", {"fovy_deg": 68.0, "aspect": 1.59})):
+    # v7.4 camera block (CAD thread, 24 Dec): Gemini 305 colour 94 x 68 deg, tilted 45 deg down, pod further back
+    gem = {"pos": (0.04647, 0.0, 0.08621), "right": (0.0, -1.0, 0.0), "up": (0.7071, 0.0, 0.7071), "fovy_deg": 68.0,
+           "aspect": 1.5899}
+    pitch0 = pb.LOOK_PITCH
+    for label, over, pitch in (("today_v73", {}, pitch0), ("gemini305_v74", gem, -math.radians(45))):
         model.CAMERA = {**base, **over}
-        pb.camera_xml()
+        pb.LOOK_PITCH = pitch  # hand pitch that points this camera straight down
+        cam_xml = pb.camera_xml()
+        global KM, KD, K_CAM
+        KM = mujoco.MjModel.from_xml_string(model.to_mjcf(scene=False, hand_extra=cam_xml))
+        KD = mujoco.MjData(KM)
+        K_CAM = KM.camera("wrist").id
         out[label] = loop(f"S6_{label}", 10, lambda s: kt.trial(s, det, scene="normal", sim_cls=IsaacSim), range(2000, 2300))
         save(f"S6_{label}", out[label])
     model.CAMERA = base
+    pb.LOOK_PITCH = pitch0
     pb.camera_xml()
     return {k: {kk: v[kk] for kk in ("n", "lifted", "summary")} for k, v in out.items()}
 

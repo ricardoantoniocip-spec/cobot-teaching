@@ -353,6 +353,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cad", type=Path)
     ap.add_argument("--look", type=Path)
     ap.add_argument("--roll-across", type=float, help="degrees (test which wrist roll closes across a banana)")
+    ap.add_argument("--look-pitch", type=float, help="hand pitch (deg) that points the camera straight down (v7.4: -45)")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
     a = ap.parse_args(argv)
@@ -368,6 +369,8 @@ def main(argv=None) -> int:
     if a.look:
         pb.LOOK_POLICY = json.loads(a.look.read_text())
     pb.scene_xml = scene_xml
+    if a.look_pitch is not None:
+        pb.LOOK_PITCH = math.radians(a.look_pitch)
     if a.fovy:
         pb.CAM_OVERRIDE.update({"fovy_deg": a.fovy, **({"aspect": a.aspect} if a.aspect else {})})
     det = pb.make_detector("omdet")
