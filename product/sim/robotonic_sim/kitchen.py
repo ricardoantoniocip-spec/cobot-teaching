@@ -32,6 +32,7 @@ ROLL_ACROSS = 0.0  # wrist roll at which the fingers close across a long thing s
 SCENES = ("normal", "dim", "side", "clutter")
 SNAP_DIR: Path | None = None
 SMART_PICK = False
+GRIP_PLANNER = None  # aigrip: f(sim, kind, est2, axis, name) -> grip options, replacing grip_options (AI-planned grips)
 LIFT_V = 0.05
 USE_DEPTH = False  # round 3: measure the object's height with the depth camera instead of assuming it
 DEPTH_NOISE = 0.01  # 1% of range per pixel, an assumption (not a Gemini 305 datasheet value)  # round 3: ask the detector with every object name at once, skip boxes that look like another thing
@@ -342,7 +343,9 @@ def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, 
     estimate is nearest to (0 = the asked one)."""
     t0 = time.perf_counter() if t0 is None else t0
     plan = None
-    for pdeg, roll, pre, g, how in grip_options(target.kind, est2, axis):
+    opts = (GRIP_PLANNER(sim, target.kind, est2, axis, ask_name(target)) if GRIP_PLANNER
+            else grip_options(target.kind, est2, axis))
+    for pdeg, roll, pre, g, how in opts:
         pitch = math.radians(pdeg)
         if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
                for p in (pre + [0, 0, 0.10], pre, g, g + [0, 0, 0.08])):

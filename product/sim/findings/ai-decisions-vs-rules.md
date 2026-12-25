@@ -111,3 +111,28 @@ python -m robotonic_sim decide compare findings/data/ai/{rules,qwen3-4b-q4}.json
 ```
 
 The scan pictures with numbered boxes (`boards/`) are in the project files under `ai-decisions/boards/`, not in the repo.
+
+# Part 2: can the AI plan the grip for something new? (25 Dec, afternoon)
+
+The test is `python -m robotonic_sim aigrip` (`robotonic_sim/aigrip.py`, data in `findings/data/aigrip/`). It uses the same 100 fair tables (seeds 1000-1099, 20 each of mug, bowl, plate, banana and apple), the v7.5 hand with today's thumb, and a gentle 0.5 N·m grip.
+
+Each object is treated as **new**. Its name is hidden, and the arm measures it instead. It looks straight down, then the colour and depth pictures give its width, length, height, long-axis direction, whether the top is open, and whether it fits between the fingers. The measurements were good: mug 85×101×84 mm, bowl 136×149×57, plate 163×243×30, banana 58×170×41, apple 65×67×75. The local model (Qwen3 4B) then chooses in words the approach, the hand pitch, the grip height or edge inset and which way the fingers close, giving 3 options in order. The fast IK turns these into joint angles and checks reach, and the safety layer is unchanged. The AI never sends joint angles.
+
+| Planner | Lifted / 100 | Mug | Bowl | Plate | Banana | Apple |
+|---|---|---|---|---|---|---|
+| Trained grips (knows the name) | **32** | 8 | 0 | 0 | 6 | 18 |
+| Plain fallback: generic cup grip at the measured height, no AI | **29** | 6 | 0 | 0 | 7 | 16 |
+| AI designs the grip from the measurements (Qwen3 4B) | 14 | 1 | 0 | 1 | 1 | 11 |
+| AI picks which trained grip fits the shape (Qwen3 4B) | 19 | 3 | 0 | 0 | 6 | 10 |
+
+**The small local model can't plan grips.** It lifted half as many as the plain fallback grip with no AI at all. It used nearly the same pitch every time (-45 side or -75 rim) and pinched mugs by the rim even when told they fit in the hand. Its "OK?" sentences asked the person to choose between technical options ("rim, side or side_rim?"), which is no use to a user.
+
+**Allowing it to reason first** took ~9 minutes per answer on this CPU and ran out of room before answering, so it was dropped. On a Jetson that is still far too slow.
+
+**Picking a trained grip by shape** was worse too (19). The model put 19 of 20 mugs and all plates in the "open container" skill and 17 of 20 apples in "long thin". Only bowls and bananas were matched right.
+
+What this means:
+1. For an unknown object, the **plain fallback grip plus the measured height** is the best local option today, at 29 vs 32 for the trained grips. It's a few lines of code and needs no AI.
+2. Planning a grip needs more reasoning than a 4B model has. That job fits the **cloud model** (text-only: the measurements, never pictures), with the fast IK and the safety layer unchanged. It goes into the paid test Ricardo is asked about. It would cost about the same as the decision test (~600 input tokens per plan).
+3. When the AI chose (an object or a grip), Kimmy says one plain sentence and waits for a yes ("I'll lift it from the side, OK?"). The sentence should come from a template filled from the plan, not the model's free text.
+4. The grip itself is still the main limit (32% even when the arm knows the name). The new hooked thumb from the sim thread (bowls 0 -> 32/60) is the kind of hardware change that moves this. The AI doesn't.

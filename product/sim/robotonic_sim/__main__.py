@@ -8,6 +8,7 @@
   isaac-export      bundle for the one-hour Isaac Sim test (targets, scenes, MuJoCo results)
   lookrl            learn where the wrist camera takes its second look (policy search)
   griptrain         learn where/how to grip each kitchen object (cross-entropy search)
+  aigrip            AI plans the grip for things it wasn't trained on (no name, only measurements)
   decide            AI against rules: what to pick, ask or say it isn't there (local LLM / VLM)
   kitchen           real objects (YCB mug, bowl, plate, banana, apple), a grip per object, hard scenes
   pickbench         cup picks with wrist camera + detector + IK + finger contact; success rates (--hours 4)
@@ -34,6 +35,10 @@ def main(argv=None) -> int:
         from .pickbench import main as pb
 
         return pb(rest)
+    if cmd == "aigrip":
+        from .aigrip import main as ag
+
+        return ag(rest)
     if cmd == "decide":
         from .decide import main as dm
 
