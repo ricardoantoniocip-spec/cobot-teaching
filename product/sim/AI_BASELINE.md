@@ -43,3 +43,7 @@ Top failures now: slips while lifting, fingers missing (banana), IK out of reach
 | Grip and lift | `kitchen.grasp_and_lift` | Close, lift 8 cm in steps at 3 cm/s |
 
 `kitchen.trial(seed, detector, sim_cls=...)` runs one whole pick. To try an AI policy, replace one of the functions above and keep everything else the same. Stop and safety limits stay rule-based.
+
+## Result (25 Dec 2026)
+
+The AI-against-rules test is in `robotonic_sim/decide.py`, with results in `findings/ai-decisions-vs-rules.md`. On 150 tables, the hybrid (rules for known jobs, local Qwen3 4B when the rules don't understand) was right 91% of the time, against 80% for rules alone. It lifted 24 of 150 requests, against 11 for rules alone. Pictures added almost nothing beyond the text list.
