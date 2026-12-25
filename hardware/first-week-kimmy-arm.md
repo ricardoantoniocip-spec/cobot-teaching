@@ -1,6 +1,6 @@
 # First week on the Kimmy arm (v7)
 
-24 Dec 2026. Goal of week 1: one printed shoulder gearbox that turns smoothly by hand, with the software practised at the desk. The full arm can't move yet, because it hasn't been built and its shoulder servo has not been ordered.
+25 Dec 2026. Goal of week 1: one printed shoulder gearbox that turns smoothly by hand, with the software practised at the desk. The full arm can't move yet, because it hasn't been built and its shoulder servo has not been ordered.
 
 This is a day-by-day start on the [build book](https://claude.ai/artifact/XGnvSeiJ8U7PSZ6tXmMkR4), stage 0 and the first part of stage 1A. The build book stays the master for every later stage.
 
@@ -13,6 +13,23 @@ This is a day-by-day start on the [build book](https://claude.ai/artifact/XGnvSe
 - 12 V goes to STS3250 servos only. It damages an STS3215.
 - Mains wiring is for a qualified electrician.
 - The whole arm gets no power before a qualified engineer has checked it.
+
+## Your laptop runs the arm (the Jetson comes later)
+
+All computing runs on your Windows laptop until the arm works. The Jetson is a later purchase, and nothing up to and including the red cup test needs it. Each device plugs into the laptop by USB:
+
+| Device | Laptop port | Needed from | Do you have it? |
+|---|---|---|---|
+| Servo adapter for the 12 V servos | USB, shows as a COM port | First powered day | Buy one, EUR 5.75 |
+| ESP32 (angle sensor now, stop box later) | USB, shows as a COM port | Stage 1A tests | Yes. Your Freenove board should do for the bench tests with its camera taken off (not tested). The stop box in stage 3 needs an ESP32 WROOM board |
+| Servo adapter for the 7.4 V servos | USB, shows as a COM port | Stage 4 | Yes, the one on your SO-101 |
+| Wrist camera | USB, works as a webcam | Stage 7 | Not yet |
+| Microphone and speaker board | USB | Stage 7 | Not yet; the laptop's own mic and speaker do for first tests |
+
+- **Ports:** similar HP Pavilion Gaming 15 models have [three USB ports](https://support.hp.com/ee-en/document/c07953709), one of them USB-C. Count yours. Three are enough until stage 7. The full arm uses five devices, so buy a powered USB hub then, about EUR 27.50.
+- **Keep on the laptop itself, not on a hub:** the ESP32 and the 12 V servo adapter.
+- **Sleep off:** before any powered test, plug the laptop in and set Windows sleep to "Never". If the laptop sleeps, the stop box cuts servo power.
+- **Speed:** object finding takes about half a second on a processor alone, measured on another computer. Vision, speech and the small language model together should take about 3 of your 4 GB of graphics memory. That is an estimate, so expect slower answers than on a Jetson until we measure it.
 
 ## Before day 1 (on your phone, about 1 hour)
 
@@ -72,7 +89,7 @@ Send me the sizes, photos of the teeth and anything that failed.
 ## First powered day (when the STS3250 arrives)
 
 1. Fit the servo in the gearbox and clamp it to the board, axis level. Nothing in the lever's swing, safety glasses on.
-2. Lab supply at 12.0 V with a 1 A limit. Only this servo on the bus.
+2. Lab supply at 12.0 V with a 1 A limit. Only this servo on the new 12 V adapter, jumpers on B (USB). Never put 12 V on the SO-101's adapter while its servos are connected.
 3. `python -m robotonic_arm set-id --port COM6 --new 2`, then `startup --port COM6 --joints shoulder --ratio 7 --bench`. Use your own port number.
 4. **Pass:** all steps pass and the lever moves slowly, the right way, with no jump. Then follow the stage 1A test table in the build book.
 5. The ratio, play and power-off sag tests also need the ESP32 and the AS5600 angle sensor.
@@ -90,14 +107,15 @@ Send me the sizes, photos of the teeth and anything that failed.
 
 The times are estimates at 10 to 15 hours a week. The red cup on this arm is therefore March at the earliest.
 
-## Shopping list (24 Dec 2026, nothing ordered)
+## Shopping list (25 Dec 2026, nothing ordered)
 
-Prices were looked up on 23 and 24 December. "Not checked" means I could not confirm a price.
+Prices were looked up from 23 to 25 December. "Not checked" means I could not confirm a price.
 
 | What | For | Price incl. VAT | Where |
 |---|---|---|---|
 | **Order first:** 1 x Feetech STS3250-C002, 12 V (a second as spare if you like) | First powered day | EUR 93.45 each | [OpenELAB](https://openelab.io/products/feetech-sts3250-c002-servo-12v), sold out, pre-order; shipping restarts 7 Jan |
 | **Order first:** 2 x AS5600 angle sensor with magnet | Stage 1A | EUR 3.00 each | [TinyTronics](https://www.tinytronics.nl/nl/sensoren/magnetisch-veld/as5600-magnetische-hoeksensor-encoder-module), out of stock, 2-4 weeks |
+| 1 x Waveshare Bus Servo Adapter (A), takes 12 V | First powered day | EUR 5.75 | [TinyTronics](https://www.tinytronics.nl/en/mechanics-and-actuators/motor-controllers-and-drivers/servomotor-controllers/waveshare-serial-bus-servo-adapter-(a)), in stock in Eindhoven |
 | 8 x 683ZZ bearing (3 x 7 x 3 mm), 3 dowel pins 3 x 30 mm | Day 6 | not checked | bearing shop |
 | 1 x 6810-2RS bearing (50 x 65 x 7 mm) | Day 6 | EUR 65.09 at [RS](https://nl.rs-online.com/web/p/ball-bearings/0148762), 8 in stock | look for a cheaper one first; it is also sold as 61810 |
 | PETG 1 kg, PETG-CF 1 kg, M2/M3 screws and inserts | Days 3-6 | not checked | what you have, or a webshop |
@@ -107,4 +125,8 @@ Prices were looked up on 23 and 24 December. "Not checked" means I could not con
 
 Skip the EUR 5.50 emergency stop from the earlier list. The Kimmy arm needs one with two safety contacts, and that comes with the power box in stage 3.
 
-Leave the belts, springs, other servos, power supply, camera and Jetson until the shoulder has passed.
+Leave the belts, springs, other servos, power supply and camera until the shoulder has passed.
+
+**Buy later, for the laptop setup:** a powered USB hub with 4 ports before stage 7, for example the [Nedis hub](https://www.123inkt.nl/Nedis-USB-hub-met-externe-voeding-zwart-4-poorts-UHUBU3420BK-i115395.html) at EUR 27.50. Check that its power adapter is in the box.
+
+**Buy last:** the Jetson (about EUR 470, out of stock when checked on 22-23 December), once the arm runs on the laptop. The same USB plugs then move over to it. The 19 V converter in the build book is also only for the Jetson.
