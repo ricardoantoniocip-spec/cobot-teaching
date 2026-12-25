@@ -58,24 +58,24 @@ Status: **Built** = in code or CAD now. **Planned** = written as a rule and sent
 
 | # | Rule | Owner | Status |
 |---|---|---|---|
-| PR-01 | Camera and microphone data stay in memory on the Jetson. No pictures or sound are saved, unless the user turns on a named feature. | Jetson AI | Planned |
-| PR-02 | Nothing seen or heard leaves the arm by default. If the AI needs cloud help, it sends a **text description** made on the arm (object names and positions), never the picture or sound. | Jetson AI, local AI tests | Planned |
-| PR-03 | A cloud picture feature, if ever added, is off by default, asks each time or per feature, blurs faces on the arm first, uses an EU region, and keeps nothing. | Jetson AI | Planned |
-| PR-04 | Camera and microphone each have a light wired to their power, so software cannot hide that they are on. | CAD | Planned |
-| PR-05 | Privacy switch on the arm: a sliding camera cover on the wrist camera and a microphone mute button with light. | CAD | Planned |
-| PR-06 | If the microphone is hard-muted, the voice stop word is gone, so the arm only moves when a physical stop switch is connected and tested. Otherwise it holds. (Links to SR rules on the stop.) | Start-up software, Jetson AI | Planned |
-| PR-07 | Wake word and stop word run on the arm. No sound is streamed anywhere. The listening buffer is at most 2 seconds and overwritten. | Jetson AI | Planned (on-device already the plan) |
-| PR-08 | No face recognition, no voice recognition of who is speaking, no reading of emotions from face or voice. Companion replies may react to words ("I feel lonely"), which is not emotion recognition under the AI Act. | Jetson AI | Planned |
-| PR-09 | The camera only looks at the reach zone. Pixels outside the table and reach area are blacked out on the arm before any AI sees them. | Jetson AI | Planned |
+| PR-01 | Camera and microphone data stay in memory on the Jetson. No pictures or sound are saved, unless the user turns on a named feature. | Jetson AI | In the Jetson AI plan (PR 66), not built |
+| PR-02 | Nothing seen or heard leaves the arm by default. If the AI needs cloud help, it sends a **text description** made on the arm (object names and positions), never the picture or sound. | Jetson AI, local AI tests | In the Jetson AI plan (PR 66), not built |
+| PR-03 | A cloud picture feature, if ever added, is off by default, asks each time or per feature, blurs faces on the arm first, uses an EU region, and keeps nothing. | Jetson AI | In the Jetson AI plan (PR 66), not built |
+| PR-04 | Camera and microphone each have a light wired to their power, so software cannot hide that they are on. | CAD | Built in CAD v7.7, untested (camera LED on USB-C 5 V, mic LED on mic 5 V) |
+| PR-05 | Privacy switch on the arm: a sliding camera cover on the wrist camera and a microphone mute button with light. | CAD | Built in CAD v7.7, untested (sliding cover with detents, mute button with red ring) |
+| PR-06 | If the microphone is hard-muted, the voice stop word is gone, so the arm only moves when a physical stop switch is connected and tested. Otherwise it holds. (Links to SR rules on the stop.) | Start-up software, Jetson AI | CAD v7.7 has the 2-pole hard mute with ESP32 input; software rule planned |
+| PR-07 | Wake word and stop word run on the arm. No sound is streamed anywhere. The listening buffer is at most 2 seconds and overwritten. | Jetson AI | In the Jetson AI plan (PR 66), not built |
+| PR-08 | No face recognition, no voice recognition of who is speaking, no reading of emotions from face or voice. Companion replies may react to words ("I feel lonely"), which is not emotion recognition under the AI Act. | Jetson AI | In the Jetson AI plan (PR 66), not built |
+| PR-09 | The camera only looks at the reach zone. Pixels outside the table and reach area are blacked out on the arm before any AI sees them. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-10 | Kimmy says he is an AI at first use, at the start of each companion chat and whenever asked. His voice is described as computer-made. | Jetson AI, web demo | Partly built (web demo says "robot, not a person") |
 | PR-11 | No manipulation: Kimmy never sells upgrades, never claims to love the user, never discourages human contact, and suggests people (family, carer) when someone is lonely. Paid plans are bought by the user or family in an app, not pitched by Kimmy's voice. | Jetson AI, Kimmy voice | Planned |
 | PR-12 | Safety event log holds event codes, times and values only: no words, no pictures. | Start-up software | Built (PR 70 events.jsonl holds codes and numbers) |
-| PR-13 | Companion chat history stays on the arm, encrypted, kept 30 days by default. "Kimmy, forget today" and "forget everything" delete it. | Jetson AI | Planned |
+| PR-13 | Companion chat history stays on the arm, encrypted, kept 30 days by default. "Kimmy, forget today" and "forget everything" delete it. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-14 | Each cloud feature has its own yes at setup and can be turned off by voice or app. The arm records who agreed (user or representative) and when. | Jetson AI, carer app | Planned |
 | PR-15 | Carer app shows status and help requests only. No live camera view in the first version. | Carer app (later) | Planned |
-| PR-16 | No user data is used to train models without a separate data-donation yes, with faces removed. | Jetson AI | Planned |
-| PR-17 | Security: encrypted storage, signed updates, no open network ports, a unique password per arm, updates never while moving (IEC 81001-5-1, EN 18031 for the research kit). | Jetson AI | Planned (in software plan) |
-| PR-18 | The user can export their data (logs, chat, settings) as a file, Data Act style. | Jetson AI | Planned |
+| PR-16 | No user data is used to train models without a separate data-donation yes, with faces removed. | Jetson AI | In the Jetson AI plan (PR 66), not built |
+| PR-17 | Security: encrypted storage, signed updates, no open network ports, a unique password per arm, updates never while moving (IEC 81001-5-1, EN 18031 for the research kit). | Jetson AI | In the Jetson AI plan (PR 66) and software plan, not built |
+| PR-18 | The user can export their data (logs, chat, settings) as a file, Data Act style. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-19 | Web demo: AI disclosure before talking, legal basis, transfers to the US and their safeguards, age line, how to withdraw. | Kimmy voice (web) | Planned, deploy after 20 Jan (Netlify credits) |
 | PR-20 | Care home pack: DPIA template, staff notice, residents' notice, works-council note that Kimmy does not monitor staff. | Robotonic | Draft written (dpia-kimmy.md, notices) |
 
@@ -89,6 +89,7 @@ Status: **Built** = in code or CAD now. **Planned** = written as a rule and sent
 ## Built, planned, lawyer
 
 - **Built:** web demo consent before the mic, no cookies, privacy page; free app with all speech on the phone; Jetson plan keeps pictures and sound on the device; safety log without personal content (PR 70).
+- **In CAD v7.7, untested:** camera and mic lights wired to power, sliding lens cover, 2-pole hard mute, sticker recess.
 - **Planned (this PR and the owning threads):** PR-01 to PR-20, DPIA draft, consent forms, notices.
 - **Lawyer:** care home roles and contract, Wzd, user trial route (METC), UK/AU/ZA privacy, US transfers, wording of consent forms.
 
