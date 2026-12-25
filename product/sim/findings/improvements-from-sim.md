@@ -192,3 +192,16 @@ What to do next:
 3. Depth: worth it for safety and for unknown objects, not for pick rate in these scenes. Still decide the Gemini 305 on that basis.
 4. Near mugs (<35 cm): a camera look doesn't fix them. Next idea: have the arm ask the person to slide the object out a little, or pick from the side with the wrist turned.
 5. Plates: leave for later (needs a different tool).
+
+## Overnight 24-25 Dec: vision or training?
+
+Ricardo asked whether to improve the machine vision or train more. Review of all round 3 data, plus a check of 57 mug picks with round 3 software (Gemini camera, smart pick, learned look): the mug was in view and seen in 168 of 171 close-up pictures, none lost. Most remaining failures happen at the grip. So the night went to grip training on the free cloud CPU (no GPU, the home PC couldn't be connected): `python -m robotonic_sim griptrain` (cross-entropy search over where and how to grip each kind, 0.5 N m grip, practice tables seeds 50,000+). Fair test = full picks with camera and detector on tables it never practised on. Data: `findings/data/overnight/`.
+
+| Object | What training changed | Fair test (full picks, 60 each) |
+|---|---|---|
+| Mug | Grip at 59% of height (was 55%), 3 mm deeper | **32 -> 39 lifted (53% -> 65%)**. IK fails 8 -> 4. Saved as `robotonic_sim/grip_r3.json` (`kitchen --grip`) |
+| Apple | Slightly higher, 18 mm deeper | 52 -> 51: no change, keep the old grip |
+| Bowl | Nothing helps | Lifted clear of the table, but a rim pinch lets it hang ~45 deg (it would spill). 0% level before and after. Needs a different grip or hand, not training. (The sim was scoring bowls wrong before: fixed, judged by table contact and tilt.) |
+| Banana | No hand angle helps | Today 14, turned -20 deg 13, +20 deg 16, 90 deg 5. Practice picks and full picks disagreed, so only full picks count. Fingers miss the thin, curved banana: a hand question for the bench |
+
+Conclusion: vision is good enough in sim for now. Training gave one real gain (mugs). Bowls and bananas need hand changes, tested on the bench, not more sim training. The run finished after ~2 h of the 8 allowed because the searches settled.

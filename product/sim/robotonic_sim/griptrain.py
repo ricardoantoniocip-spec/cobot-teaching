@@ -2,7 +2,8 @@
 
 For each kind (mug, apple, banana, bowl) this tunes the grip settings in kitchen.GRIP with cross-entropy search,
 a simple black-box reinforcement learning method: try a population of settings, keep the best quarter, move
-towards them, repeat. Reward = share of tables where the object is lifted 5 cm (and a mug stays upright).
+towards them, repeat. Reward = share of tables where the object is lifted 5 cm (and a mug or bowl stays upright), with partial credit
+for near misses. The before/after check counts clean lifts only.
 
 Training tables are fast: the position estimate is the truth plus camera-sized noise (spread taken from round 3:
 mug/banana ~7-8 mm, apple/bowl ~4 mm), the banana's direction comes from the real picture method, and the
@@ -38,17 +39,20 @@ NOISE_MM = {"mug": 7.0, "apple": 3.5, "banana": 8.0, "bowl": 4.0}
 
 
 def banana_box(sim, o, cam) -> tuple[float, float, float, float] | None:
-    """Picture box of the object from the true pose (stands in for the detector's box)."""
+    """Tight picture box around the object's real mesh at its settled pose (stands in for the detector's box).
+    A loose square box made the picture method read the banana's direction about 90 degrees off."""
+    import mujoco
+
+    b = mujoco.mj_name2id(sim.m, mujoco.mjtObj.mjOBJ_BODY, "cup0")
+    v = kt.mesh(o.kind)["v"][::7]
+    world = v @ sim.d.xmat[b].reshape(3, 3).T + sim.d.xpos[b]
     c2b = np.linalg.inv(sim.base_to_cam())
-    us, vs = [], []
-    for a in np.linspace(0, 2 * math.pi, 12, endpoint=False):
-        for z in (0.0, o.h):
-            q = c2b @ np.array([o.xy[0] + o.r * math.cos(a), o.xy[1] + o.r * math.sin(a), z, 1.0])
-            if q[2] <= 0.01:
-                return None
-            us.append(cam.matrix[0, 0] * q[0] / q[2] + cam.matrix[0, 2])
-            vs.append(cam.matrix[1, 1] * q[1] / q[2] + cam.matrix[1, 2])
-    return min(us), min(vs), max(us), max(vs)
+    q = (c2b @ np.c_[world, np.ones(len(world))].T).T
+    if np.any(q[:, 2] <= 0.01):
+        return None
+    us = cam.matrix[0, 0] * q[:, 0] / q[:, 2] + cam.matrix[0, 2]
+    vs = cam.matrix[1, 1] * q[:, 1] / q[:, 2] + cam.matrix[1, 2]
+    return float(us.min()), float(vs.min()), float(us.max()), float(vs.max())
 
 
 def fast_trial(seed: int, kind: str, params: dict | None) -> dict:
@@ -75,8 +79,19 @@ def fast_trial(seed: int, kind: str, params: dict | None) -> dict:
         kt.GRIP[kind] = old
 
 
-def score(kind: str, params: dict | None, seeds) -> float:
-    return float(np.mean([fast_trial(s, kind, params)["result"] == "success" for s in seeds]))
+def reward(r: dict) -> float:
+    """1 for a clean lift; partial credit so the search can climb when nothing succeeds yet (bowls: held clear of the
+    table but tilted earns more the more level it hangs)."""
+    if r["result"] == "success":
+        return 1.0
+    if r.get("bowl_clear"):
+        return 0.5 * (1 - min(r.get("tilt_deg", 90), 90) / 90)
+    return 0.25 * min(max(r.get("lift_mm") or 0, 0) / 50, 1)
+
+
+def score(kind: str, params: dict | None, seeds, success_only: bool = False) -> float:
+    rs = [fast_trial(s, kind, params) for s in seeds]
+    return float(np.mean([(r["result"] == "success") if success_only else reward(r) for r in rs]))
 
 
 def main(argv=None) -> int:
@@ -99,7 +114,8 @@ def main(argv=None) -> int:
     names = list(SPACE[a.kind])
     low = np.array([SPACE[a.kind][n][0] for n in names])
     high = np.array([SPACE[a.kind][n][1] for n in names])
-    start = np.array([kt.GRIP[a.kind][n] for n in names])
+    start = np.clip([kt.GRIP[a.kind][n] for n in names], low, high)
+    start = np.where((start == low) | (start == high), (low + high) / 2, start)  # default outside the range: middle
     state = json.loads(a.out.read_text()) if a.out.exists() else {}
     st = state.get(a.kind, {})
     mean = np.array(st.get("mean", start), dtype=float)
@@ -133,7 +149,7 @@ def main(argv=None) -> int:
         if it >= 6 and np.all(std <= (high - low) / 39):
             break  # settled
     test = range(90000, 90000 + a.test)
-    before, after = score(a.kind, None, test), score(a.kind, dict(zip(names, mean)), test)
+    before, after = score(a.kind, None, test, True), score(a.kind, dict(zip(names, mean)), test, True)
     save({"done": True, "test_before": round(before, 3), "test_after": round(after, 3), "test_tables": a.test,
           "default": {n: kt.GRIP[a.kind][n] for n in names}})
     print(a.kind, "held-out fast tables: before", before, "after", after, flush=True)

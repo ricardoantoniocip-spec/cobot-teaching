@@ -307,6 +307,29 @@ def _snap(sim, tag, target):
     cv2.imwrite(str(SNAP_DIR / f"{tag}.jpg"), r.render()[:, :, ::-1])
 
 
+def _com_z(sim) -> float | None:
+    """Height of the asked object's centre of mass (MuJoCo only)."""
+    if not hasattr(sim, "m"):
+        return None
+    import mujoco
+
+    b = mujoco.mj_name2id(sim.m, mujoco.mjtObj.mjOBJ_BODY, "cup0")
+    return None if b < 0 else float(sim.d.xipos[b][2])
+
+
+def _on_table(sim) -> bool:
+    """True when the asked object touches a fixed (world) surface."""
+    import mujoco
+
+    b = mujoco.mj_name2id(sim.m, mujoco.mjtObj.mjOBJ_BODY, "cup0")
+    for i in range(sim.d.ncon):
+        c = sim.d.contact[i]
+        pair = {int(sim.m.geom_bodyid[c.geom1]), int(sim.m.geom_bodyid[c.geom2])}
+        if b in pair and 0 in pair:
+            return True
+    return False
+
+
 def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, t0: float | None = None) -> dict:
     """Plan a grip from the position estimate (and banana axis), grip, lift 8 cm, judge. idx: which object the
     estimate is nearest to (0 = the asked one)."""
@@ -324,6 +347,7 @@ def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, 
         return res
     pitch, roll, pre, g, how = plan
     res["grip"] = f"{how} {round(math.degrees(pitch))}"
+    com0 = _com_z(sim)
     sim.set_grip(pb.GRIP_OPEN, 0.2)
     above = pre + [0, 0, 0.10]
     sim.move(sim.ik.solve(*above, pitch, roll, q_prev=list(sim.q)))
@@ -340,6 +364,13 @@ def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, 
     _snap(sim, f"{seed}_c_lifted", target)
     pos, tilt = sim.cup_pose(0)
     lifted = pos[2] - (target.h / 2 if target.kind == "cup" else 0.0)
+    com1 = _com_z(sim)
+    if target.kind in ("bowl", "plate") and com0 is not None and com1 is not None:
+        # held by the rim, a bowl hangs tilted, so its base rises less than the hand: it counts as lifted when its
+        # middle rose 2 cm and nothing of it touches the table any more
+        clear = not _on_table(sim)
+        res["bowl_clear"] = clear
+        lifted = 0.05 if clear and com1 - com0 >= 0.02 else min(lifted, com1 - com0)
     res.update(lift_mm=round(lifted * 1000, 1), tilt_deg=round(tilt, 1), tilt_max_lift_deg=round(max(tilt_max, tilt), 1))
     upright = target.kind in ("banana", "apple") or tilt < 25
     if lifted >= 0.05 and upright:
