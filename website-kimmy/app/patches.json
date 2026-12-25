@@ -1,0 +1,10 @@
+{ "sums":{"app.js": "50d3492cecce6c673276a90b228814b070f9c80926dccb9502c0d44821ba322c", "speech.js": "605bb5d63368571d998d91f0158011541b294cbe130b2ce3bcfb3c35a8794e8c", "ears.js": "d521a91d4865c252aec71a994520d12450209303ade93a2cebfcf4fd3b9ada15", "style.css": "52c15ff23ac811b161e2169db89ac3568d15eb39a00cc092790583be589090cb"},
+"changes":[
+["app.js", "g klaar doos\".split(\" \")", "g klaar doos is in van en niet welke wanneer waarom vandaag morgen weer voor je dat vertel hou voel\".split(\" \")"],
+["app.js", " estas esta quem es eu que caixa lugar acabei\".split(\" \")", " estas esta a quem es eu que caixa lugar acabei de do da dos das no na em e os as qual quais quando porque quanto nao sim hoje amanha tempo faz para com voce tu sinto conta gosto foi sao tem\".split(\" \")"],
+["app.js", "ame box back\".split(\" \")", "ame box back of in and to do does did was tell when why which weather today tomorrow not it that feel about\".split(\" \")"],
+["app.js", "rn sc[best] === 0 || sc[best] === sc[lang] ? lang : best;\n}\nconst { L", "rn sc[best] - sc[lang] >= (w.size > 4 ? 2 : 1) ? best : lang;       // in a longer sentence one small word that two languages share proves nothing\n}\nconst { L"],
+["app.js", "showModal();\n  return ne", "showModal(); $(\"aiH\").tabIndex = -1; $(\"aiH\").focus();      // no button is chosen beforehand\n  return ne"],
+["app.js", " === \"Enter\") submit(); });\n// stop as ", " === \"Enter\" && !e.isComposing) { e.preventDefault(); if (!e.repeat) submit(); } });      // or the same key press would also say yes to the question about AI\n// stop as "],
+["style.css", "he badge */\n", "he badge */\n#aiH:focus { outline:none; }\n"]
+]}

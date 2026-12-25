@@ -634,16 +634,16 @@ function isStop(text) {
   return w.length > 0 && (/^(para|wait)$/.test(w[0]) || (w.length <= 3 && w.some(x => x === "para" || x === "wait")));
 }
 const HINTS = {
-  nl: "appel banaan kom aardbeien bril achter kijk waar zie staat zet rond honger dorst pak haal geef breng de het een mijn mij alsjeblieft kun je wil graag beker glas fles dank bedankt hoe gaat wie ben jij ik wat terug klaar doos".split(" "),
-  pt: "maca tigela morangos oculos agua atras olha onde ves mesa fome sede volta mim traz traga trazer buscar me o um uma meu minha por favor copo garrafa obrigado obrigada podes pode quero como estas esta quem es eu que caixa lugar acabei".split(" "),
-  en: "apple bowl strawberries glasses behind look where see around hungry thirsty put turn there get bring me the a my please can you could cup glass bottle thanks thank how are who what is i want your name box back".split(" "),
+  nl: "appel banaan kom aardbeien bril achter kijk waar zie staat zet rond honger dorst pak haal geef breng de het een mijn mij alsjeblieft kun je wil graag beker glas fles dank bedankt hoe gaat wie ben jij ik wat terug klaar doos is in van en niet welke wanneer waarom vandaag morgen weer voor je dat vertel hou voel".split(" "),
+  pt: "maca tigela morangos oculos agua atras olha onde ves mesa fome sede volta mim traz traga trazer buscar me o um uma meu minha por favor copo garrafa obrigado obrigada podes pode quero como estas esta a quem es eu que caixa lugar acabei de do da dos das no na em e os as qual quais quando porque quanto nao sim hoje amanha tempo faz para com voce tu sinto conta gosto foi sao tem".split(" "),
+  en: "apple bowl strawberries glasses behind look where see around hungry thirsty put turn there get bring me the a my please can you could cup glass bottle thanks thank how are who what is i want your name box back of in and to do does did was tell when why which weather today tomorrow not it that feel about".split(" "),
 };
 let lang = "en";
 function guessLang(text) {
   const w = new Set(plain(text).split(" "));
   const sc = {}; for (const k in HINTS) sc[k] = HINTS[k].filter(x => w.has(x)).length;
   const best = Object.keys(sc).sort((a, b) => sc[b] - sc[a])[0];
-  return sc[best] === 0 || sc[best] === sc[lang] ? lang : best;
+  return sc[best] - sc[lang] >= (w.size > 4 ? 2 : 1) ? best : lang;       // in a longer sentence one small word that two languages share proves nothing
 }
 const { LINES, tr, clipId, SPLIT } = KIMMY_SPEECH;
 function localParse(text) {
@@ -715,8 +715,9 @@ function clampMM(v) { v = Number(v) || 0; return Math.max(-150, Math.min(150, v)
 
 // ---------- Chat ----------
 // Three ways to answer, in this order: clear commands (fixed word rules), simple chat (fixed word rules), and, when the
-// site's chat service is switched on, Claude for everything else. Claude only picks from the recorded lines in speech.js
-// and the checked arm commands, so Kimmy can't say anything on this public page that we didn't write.
+// site's chat service is switched on and the visitor said yes to it, an AI for everything else. On robotonic.eu that is Claude, which
+// only picks from the recorded lines in speech.js and the checked arm commands. In the free app (app/) it is an open model that
+// writes its own short answers ("open") and can look up the weather; it can't move the arm.
 const CHAT = [
   // safety first
   [/\b(kill myself|suicide|suicidal|end my life|want to die|don't want to live|hurt myself|zelfmoord|dood wil|wil dood|wil niet meer leven|niet meer leven|mezelf pijn|suicidio|matar me|quero morrer|nao quero viver|fazer me mal)\b/, "crisis"],
@@ -786,22 +787,34 @@ let busyText = false, offer = null, offerAt = 0;
 function line(id) { const L = LINES[id]; offer = L.offer || null; offerAt = Date.now(); bot(L[lang]); }
 function obey(cmds) { const r = runCommands(cmds); bot(tr(r.join(" "), lang)); }
 
-let chatOn = false, asked = 0;                 // chatOn: the site's chat service answered that it is switched on
+let chatOn = false, chatOpen = false, asked = 0;           // chatOn: the chat service is awake; chatOpen: it writes its own answers (and may still be waking up)
+let aiOk = null;                                         // did the visitor agree that an AI service gets their words? null: not asked yet
 const history = [];
-async function askClaude(text) {
+function mayAskAI() {
+  if (aiOk !== null) return aiOk;
+  for (const k of ["aiH", "aiYes", "aiNo"]) $(k).textContent = T(k);
+  $("aiP").textContent = T("aiP") + T("askChat"); $("ai").showModal(); $("aiH").tabIndex = -1; $("aiH").focus();      // no button is chosen beforehand
+  return new Promise(res => { $("ai").onclose = () => { aiOk = $("ai").returnValue === "yes"; res(aiOk); }; });
+}
+for (const [id, v] of [["aiYes", "yes"], ["aiNo", "no"]]) $(id).addEventListener("click", () => $("ai").close(v));
+// Subjects where an AI that writes its own answers does better than one recorded line.
+const FOR_AI = ["weather", "time", "music", "football", "joke", "song", "good_day", "christmas", "birthday", "read", "coffee", "family", "sad", "bored", "worried", "whats_up", "languages"];
+async function askAI(text) {
   if (!chatOn || asked >= 40) return null;     // a visit is long over by then; protects the monthly limit
   asked++;
+  let slow; if (chatOpen) slow = setTimeout(async () => { const l = lang, t = LINES.thinking[l]; if (await clip(l, t) && busyText && !stopped) speakOut(t); }, 2500);   // so a longer wait isn't silent
   try {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), chatOpen ? 25000 : 9000);
     const r = await fetch("/api/kimmy", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify({
       text:text.slice(0, 300), lang, history:history.slice(-9, -1).map(h => ({ who:h.who, text:h.text.slice(0, 200) })),
+      now:new Date().toLocaleString(REC_LANG[lang], { weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }), zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
       holding:holding ? holding.key : null, seen:OBJECTS.filter(o => o.seen && o !== holding).map(o => o.key) }) });
     clearTimeout(t);
     if (!r.ok) return null;
     const v = await r.json();
     if (v.off) { chatOn = false; showPrivacy(); return null; }
     return v;
-  } catch (e) { return null; }
+  } catch (e) { return null; } finally { clearTimeout(slow); }
 }
 
 async function handle(text) {
@@ -821,16 +834,20 @@ async function handle(text) {
   if (local) return obey(local);
   const rule = CHAT.find(([re]) => re.test(raw));
   const simple = () => !rule ? line(smallTalk(p)) : rule[2] ? obey(rule[2]) : line(pick(rule[1]));
-  if (rule && (rule[2] || p.split(" ").length <= 5) || !chatOn) return simple();   // short and clear: no need to ask Claude
+  const own = rule && (rule[2] || p.split(" ").length <= 5 && !(chatOpen && FOR_AI.includes([rule[1]].flat()[0])));   // short and clear: no need for an AI
+  if (own || !chatOn) return simple();
   if (busyText) return;
-  busyText = true; setStatus(T("thinking"));
-  const v = await askClaude(text); busyText = false;
+  busyText = true;
+  if (!await mayAskAI()) { busyText = false; return simple(); }
+  setStatus(T("thinking"));
+  const v = await askAI(text); busyText = false;
   if (stopped) return;
   setStatus(T("idle"));
   const ids = v && Array.isArray(v.lines) ? kind(v.lines.filter(id => LINES[id]).slice(0, 2)) : [];
   const cmds = v && Array.isArray(v.commands) ? v.commands : [];
   if (v && ["en", "nl", "pt"].includes(v.lang)) lang = v.lang;
   if (cmds.length) return obey(cmds);
+  if (v && typeof v.say === "string" && v.say) { if (v.audio) withAnswer[lang + v.say] = v.audio; return bot(v.say); }
   if (!ids.length) return simple();
   offer = ids.map(id => LINES[id].offer).find(Boolean) || null; offerAt = Date.now();
   bot(ids.map(id => LINES[id][lang]).join(" "));
@@ -839,22 +856,22 @@ async function handle(text) {
 // ---------- Page ----------
 const UI = {
   en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", camOn:"Show his camera", camOff:"Hide his camera", room:"The room", you:"You",
-    hint:"Kimmy is a robot in a simulation, not a person. Try one of these:",
+    hint:"Kimmy is an AI, not a person: a robot arm in a simulation, with a computer-made voice. Try one of these:",
     chips:["Hey Kimmy, can you get me the glass?", "Can you bring me the banana?", "Where is the water bottle?", "Turn around and look behind you", "Put it back, please", "Can you get me my glasses?", "What do you see?", "Tell me a joke", "I feel a bit lonely today", "Any messages for me?"],
-    askH:"Before you talk", opening:"Opening the microphone…", hearing:"I hear you…", again:"I didn't catch that. Please say it again.", earsOff:"I can't listen any more this month. Typing still works.", micLost:"I lost the microphone. Tap Talk to Kimmy to try again.", askOwn:"This page records each sentence you say. It goes through our web host to Google, which turns it into text. We don't keep your voice. Google says it keeps it for up to 55 days, only to check for misuse.",
-    askP:"Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details.", askYes:"Use the microphone", askNo:"I'd rather type",
+    aiH:"Before Kimmy answers", aiP:"Kimmy is an AI, not a person, and his voice is made by a computer. For open questions he needs your yes.", aiYes:"Yes, that's fine", aiNo:"No, keep it simple", askH:"Before you talk", opening:"Opening the microphone…", hearing:"I hear you…", again:"I didn't catch that. Please say it again.", earsOff:"I can't listen any more this month. Typing still works.", micLost:"I lost the microphone. Tap Talk to Kimmy to try again.", askOwn:"Kimmy is an AI with a computer-made voice, not a person. This page records each sentence you say. It goes through our web host to Google, which turns it into text. We don't keep your voice. Google says it keeps it for up to 55 days, only to check for misuse.",
+    askP:"Kimmy is an AI with a computer-made voice, not a person. Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Kimmy is an AI with a computer-made voice, not a person. Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details. Under 16? Ask a parent first. You can stop at any time.", askYes:"Use the microphone", askNo:"I'd rather type",
     typeChat:"What you say or type here goes to an AI service (Claude) so Kimmy can answer. We don't store it. ", noMic:"This browser can't listen. Typing works, or open this page in Chrome, Edge or Safari.", denied:"The microphone is blocked for this page. Allow it in your browser's settings, or type instead.", noSound:"No sound? Turn the volume up, then tap here.", call:"(Simulation: the real arm would now ring someone. Nobody is being called.)", help:"Real help: call 112, or find a helpline at findahelpline.com." },
   nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", camOn:"Toon zijn camera", camOff:"Verberg zijn camera", room:"De kamer", you:"Jij",
-    hint:"Kimmy is een robot in een simulatie, geen mens. Probeer een van deze:",
+    hint:"Kimmy is een AI, geen mens: een robotarm in een simulatie, met een computerstem. Probeer een van deze:",
     chips:["Hé Kimmy, kun je mijn glas pakken?", "Breng me de banaan", "Waar is de waterfles?", "Draai je om en kijk achter je", "Zet het maar terug", "Kun je mijn bril pakken?", "Wat zie je?", "Vertel een grap", "Ik voel me een beetje eenzaam", "Heb ik berichten?"],
-    askH:"Voordat je praat", opening:"De microfoon gaat aan…", hearing:"Ik hoor je…", again:"Dat verstond ik niet. Zeg het nog eens.", earsOff:"Ik kan deze maand niet meer luisteren. Typen werkt nog wel.", micLost:"Ik ben de microfoon kwijt. Tik op Praat met Kimmy om het opnieuw te proberen.", askOwn:"Deze pagina neemt elke zin op die je zegt. Die gaat via onze webhost naar Google, die er tekst van maakt. Wij bewaren je stem niet. Google zegt de opname hooguit 55 dagen te bewaren, alleen om misbruik op te sporen.",
-    askP:"Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
+    aiH:"Voordat Kimmy antwoordt", aiP:"Kimmy is een AI, geen mens, en zijn stem komt uit een computer. Voor open vragen heeft hij je toestemming nodig.", aiYes:"Ja, dat is goed", aiNo:"Nee, houd het simpel", askH:"Voordat je praat", opening:"De microfoon gaat aan…", hearing:"Ik hoor je…", again:"Dat verstond ik niet. Zeg het nog eens.", earsOff:"Ik kan deze maand niet meer luisteren. Typen werkt nog wel.", micLost:"Ik ben de microfoon kwijt. Tik op Praat met Kimmy om het opnieuw te proberen.", askOwn:"Kimmy is een AI met een computerstem, geen mens. Deze pagina neemt elke zin op die je zegt. Die gaat via onze webhost naar Google, die er tekst van maakt. Wij bewaren je stem niet. Google zegt de opname hooguit 55 dagen te bewaren, alleen om misbruik op te sporen.",
+    askP:"Kimmy is een AI met een computerstem, geen mens. Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Kimmy is een AI met een computerstem, geen mens. Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens. Jonger dan 16? Vraag het eerst aan je ouders. Je kunt altijd stoppen.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
     typeChat:"Wat je hier zegt of typt gaat naar een AI-dienst (Claude) zodat Kimmy kan antwoorden. Wij slaan het niet op. ", noMic:"Deze browser kan niet luisteren. Typen werkt, of open deze pagina in Chrome, Edge of Safari.", denied:"De microfoon is geblokkeerd voor deze pagina. Sta hem toe in je browser, of typ.", noSound:"Geen geluid? Zet het volume hoger en tik hier.", call:"(Simulatie: de echte arm zou nu iemand bellen. Er wordt niemand gebeld.)", help:"Echte hulp: bel 112, of praat met 113 (0800-0113, 113.nl)." },
   pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", camOn:"Mostrar a câmara dele", camOff:"Esconder a câmara dele", room:"A sala", you:"Você",
-    hint:"O Kimmy é um robô numa simulação, não uma pessoa. Experimente:",
+    hint:"O Kimmy é uma IA, não uma pessoa: um braço robótico numa simulação, com voz de computador. Experimente:",
     chips:["Olá Kimmy, pode trazer-me o copo?", "Traga-me a banana, por favor", "Onde está a garrafa de água?", "Vire-se e olhe para trás", "Pode pôr no lugar", "Traga-me os óculos", "O que vê?", "Conte uma piada", "Hoje sinto-me um pouco sozinho", "Tenho mensagens?"],
-    askH:"Antes de falar", opening:"A ligar o microfone…", hearing:"Estou a ouvi-lo…", again:"Não percebi. Diga outra vez, por favor.", earsOff:"Este mês já não consigo ouvir mais. Pode continuar a escrever.", micLost:"Perdi o microfone. Toque em Falar com o Kimmy para tentar de novo.", askOwn:"Esta página grava cada frase que diz. A gravação passa pelo nosso alojamento web até à Google, que a transforma em texto. Nós não guardamos a sua voz. A Google diz que a guarda até 55 dias, só para detetar abusos.",
-    askP:"O seu navegador transforma a voz em texto. Consoante o navegador, isso pode ser feito nos servidores da Google ou da Apple. Nós nunca recebemos nem guardamos a sua voz.", askLocal:"O seu navegador transforma a voz em texto neste aparelho. Nós nunca recebemos nem guardamos a sua voz.", askChat:" O texto segue depois para o Claude, um serviço de IA nos Estados Unidos, para o Kimmy poder responder. Não o guardamos. Não partilhe dados privados ou médicos.", askYes:"Usar o microfone", askNo:"Prefiro escrever",
+    aiH:"Antes de o Kimmy responder", aiP:"O Kimmy é uma IA, não uma pessoa, e a voz dele é feita por um computador. Para perguntas abertas, precisa da sua autorização.", aiYes:"Sim, pode ser", aiNo:"Não, só o simples", askH:"Antes de falar", opening:"A ligar o microfone…", hearing:"Estou a ouvi-lo…", again:"Não percebi. Diga outra vez, por favor.", earsOff:"Este mês já não consigo ouvir mais. Pode continuar a escrever.", micLost:"Perdi o microfone. Toque em Falar com o Kimmy para tentar de novo.", askOwn:"O Kimmy é uma IA com voz de computador, não uma pessoa. Esta página grava cada frase que diz. A gravação passa pelo nosso alojamento web até à Google, que a transforma em texto. Nós não guardamos a sua voz. A Google diz que a guarda até 55 dias, só para detetar abusos.",
+    askP:"O Kimmy é uma IA com voz de computador, não uma pessoa. O seu navegador transforma a voz em texto. Consoante o navegador, isso pode ser feito nos servidores da Google ou da Apple. Nós nunca recebemos nem guardamos a sua voz.", askLocal:"O Kimmy é uma IA com voz de computador, não uma pessoa. O seu navegador transforma a voz em texto neste aparelho. Nós nunca recebemos nem guardamos a sua voz.", askChat:" O texto segue depois para o Claude, um serviço de IA nos Estados Unidos, para o Kimmy poder responder. Não o guardamos. Não partilhe dados privados ou médicos. Menos de 16 anos? Peça primeiro aos seus pais. Pode parar quando quiser.", askYes:"Usar o microfone", askNo:"Prefiro escrever",
     typeChat:"O que diz ou escreve aqui segue para um serviço de IA (Claude) para o Kimmy poder responder. Não o guardamos. ", noMic:"Este navegador não consegue ouvir. Pode escrever, ou abrir esta página no Chrome, Edge ou Safari.", denied:"O microfone está bloqueado nesta página. Autorize-o no navegador, ou escreva.", noSound:"Sem som? Aumente o volume e toque aqui.", call:"(Simulação: o braço verdadeiro ligaria agora a alguém. Ninguém está a ser contactado.)", help:"Ajuda a sério: ligue 112, ou SNS 24: 808 24 24 24." },
 };
 const REC_LANG = { en:"en-GB", nl:"nl-NL", pt:"pt-PT" };
@@ -879,7 +896,7 @@ const stopBtn = $("stopBtn");
 stopBtn.addEventListener("click", () => { if (stopped) resume(); else { offer = null; doStop(T("stoppedWord")); hush(); } });
 function submit() { const v = $("say").value; $("say").value = ""; handle(v); }
 $("send").addEventListener("click", submit);
-$("say").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+$("say").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (!e.repeat) submit(); } });      // or the same key press would also say yes to the question about AI
 // stop as soon as the word appears while typing
 $("say").addEventListener("input", e => { if (STOP_RE.test(e.target.value.replace(WAKE_RE, " ")) && !stopped && (current || queue.length)) { doStop(T("stoppedWord")); e.target.value = ""; } });
 
@@ -894,17 +911,20 @@ function setLang(l) {
   if (convo && rec && recOn) { try { rec.abort(); } catch (e) {} }   // onend restarts it in the new language
 }
 for (const b of document.querySelectorAll("#langs button")) b.addEventListener("click", () => setLang(b.dataset.l));
+function setChat(v) { chatOn = !!(v && v.chat); chatOpen = !!(v && v.open); showPrivacy(); }
 function showPrivacy() { $("privacyChat").textContent = chatOn ? T("typeChat") : ""; }
-fetch("/api/kimmy").then(r => r.ok ? r.json() : null).then(v => { chatOn = !!(v && v.chat); showPrivacy(); }).catch(() => {});
+fetch("/api/kimmy").then(r => r.ok ? r.json() : null).then(v => { setChat(v); }).catch(() => {});
 
 // ---------- Kimmy's voice: recorded sentences ----------
 // One file per language holds all sentences; the page asks only for the bytes of the sentence it needs.
-const VOICE = "george";                                  // chosen by Ricardo, 24 Dec 2026
+const VOICE = { en:"george", nl:"george", pt:"tugao" };   // George chosen by Ricardo on 24 Dec 2026; Tugão speaks Portuguese from Portugal
+const withAnswer = {};                                         // sound that came with an answer: language + sentence -> address
 let ttsOn = true, speaking = false, chain = Promise.resolve(), waiting = 0, held = false;
 const packs = {}, clips = {};
-function loadPack(l) { const k = VOICE + "." + l; return packs[k] = packs[k] || fetch(`audio/${k}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({})); }
+function loadPack(l) { const k = VOICE[l] + "." + l; return packs[k] = packs[k] || fetch(`audio/${k}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => ({})); }
 async function clip(l, sentence) {
-  const id = clipId(l, sentence), k = VOICE + "." + l, at = (await loadPack(l))[id]; if (!at) return null;
+  if (withAnswer[l + sentence]) return withAnswer[l + sentence];
+  const id = clipId(l, sentence), k = VOICE[l] + "." + l, at = (await loadPack(l))[id]; if (!at) return null;
   const key = k + id;
   return clips[key] = clips[key] || bytes(k, at[0], at[1]).then(b => URL.createObjectURL(new Blob([b], { type:"audio/mpeg" }))).catch(() => { delete clips[key]; return null; });
 }
@@ -1062,9 +1082,10 @@ $("talkBtn").addEventListener("click", async () => {
   if (!SR && !ownEars()) { note(T("noMic")); $("say").focus(); return; }
   if (agreed) return startTalk();
   if (!ownEars()) await Promise.race([checkLocal(), sleep(800)]);
-  $("askP").textContent = (ownEars() ? T("askOwn") : local ? T("askLocal") : T("askP")) + (chatOn ? T("askChat") : ""); $("ask").showModal();
+  $("askP").textContent = (ownEars() ? T("askOwn") : local ? T("askLocal") : T("askP")) + (chatOn || chatOpen ? T("askChat") : ""); toldAI = chatOn || chatOpen; $("ask").showModal();
 });
-$("askYes").addEventListener("click", () => { agreed = true; $("ask").close(); startTalk(); });
+let toldAI = false;                                      // the microphone question also named the AI service
+$("askYes").addEventListener("click", () => { agreed = true; if (toldAI) aiOk = true; $("ask").close(); startTalk(); });
 $("askNo").addEventListener("click", () => { $("ask").close(); $("say").focus(); });
 
 // ---------- Views ----------

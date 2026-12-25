@@ -58,7 +58,7 @@ const DRINK = [{ do:"fetch", object:"red cup" }, { do:"mouth" }], CALL = [{ do:"
 const LINES = {
   hello:      { en:"Hello! What can I do for you?", nl:"Hallo! Wat kan ik voor je doen?", pt:"Olá! Em que posso ajudar?" },
   yes:        { en:"Yes?", nl:"Ja?", pt:"Sim?" },
-  fine_you:   { en:"I'm fine, thank you. How are you?", nl:"Goed, dank je. Hoe gaat het met jou?", pt:"Estou bem, obrigado. E você?" },
+  fine_you:   { en:"I'm fine, thank you. How are you?", nl:"Goed, dank je. Hoe gaat het met jou?", pt:"Estou bem, obrigado. E como está?" },
   whats_up:   { en:"Not much, I'm just here on the table, ready to help. How are you doing?", nl:"Niet veel, ik sta hier klaar om te helpen. Hoe gaat het met jou?", pt:"Nada de especial, estou aqui pronto a ajudar. E consigo, como vai?" },
   who:        { en:"I'm Kimmy, a robot helper. I'm a machine, not a person.", nl:"Ik ben Kimmy, een robothulp. Ik ben een machine, geen mens.", pt:"Sou o Kimmy, um robô assistente. Sou uma máquina, não uma pessoa." },
   robot:      { en:"No, I'm a robot, a machine. But I'm glad to help and to chat.", nl:"Nee, ik ben een robot, een machine. Maar ik help en klets graag.", pt:"Não, sou um robô, uma máquina. Mas gosto de ajudar e de conversar." },
@@ -113,6 +113,7 @@ const LINES = {
   compliment: { en:"Thank you, that's kind of you.", nl:"Dank je, dat is aardig van je.", pt:"Obrigado, é muito simpático." },
   welcome:    { en:"You're welcome! Anything else I can do?", nl:"Graag gedaan! Kan ik nog iets doen?", pt:"De nada! Posso ajudar em mais alguma coisa?" },
   enjoy:      { en:"Enjoy it. Take all the time you need.", nl:"Geniet ervan. Neem rustig de tijd.", pt:"Bom proveito. Demore o tempo que quiser." },
+  thinking:   { en:"Let me think.", nl:"Even denken.", pt:"Deixe-me pensar." },
   okay:       { en:"Okay.", nl:"Oké.", pt:"Está bem." },
   not_now:    { en:"Okay. Just ask when you want it.", nl:"Oké. Vraag het maar als je het wilt.", pt:"Está bem. É só pedir quando quiser." },
   bye:        { en:"It was nice talking with you. Have a good day.", nl:"Leuk je gesproken te hebben. Nog een fijne dag.", pt:"Gostei de falar consigo. Tenha um bom dia." },

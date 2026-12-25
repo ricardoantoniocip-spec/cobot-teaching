@@ -1,0 +1,8 @@
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+transformers>=5.5
+accelerate
+torchvision
+pillow
+pocket-tts
+sherpa-onnx==1.13.8
+llama-cpp-python>=0.3.30

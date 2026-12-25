@@ -1,13 +1,18 @@
-"""Records everything Kimmy can say on the website, with an open voice model (Kyutai Pocket TTS, runs on a plain CPU).
+"""Records everything Kimmy can say on the website, with open voice models that run on a plain CPU:
+Kyutai Pocket TTS for English and Dutch, and Piper's Tugão for Portuguese from Portugal (Pocket TTS sounds Brazilian).
 
-    pip install pocket-tts "tokenizers<0.23" faster-whisper librosa scipy      (also needs node and ffmpeg)
-    python tools/make_voice.py --voice paul            # all languages; --check re-records unclear sentences,
+    pip install pocket-tts "tokenizers<0.23" sherpa-onnx==1.13.8 faster-whisper librosa scipy      (also needs node and ffmpeg)
+    python tools/make_voice.py --voice george --langs en,nl
+    python tools/make_voice.py --voice tugao --langs pt --tugao FOLDER     # the unpacked folder of
+        # https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pt_PT-tugao-medium.tar.bz2
+                                                       # --check re-records unclear sentences,
                                                        # --fix does that for a finished pack,
                                                        # --new records only sentences that are not in it yet
 
 Reads the sentences from public/speech.js and writes, per voice and language, one pack of short MP3s
 (public/audio/<voice>.<lang>.mp3) and an index (public/audio/<voice>.<lang>.json: sentence id -> [start, length]).
 Model weights CC BY 4.0 (Kyutai); voices paul, george and michael come from the VCTK corpus, CC BY 4.0.
+Tugão: a Piper voice made from CC0 recordings.
 """
 import argparse, json, re, subprocess, unicodedata
 from pathlib import Path
@@ -23,6 +28,22 @@ SAY = {  # written one way, spoken another
     "nl": {"6 cm": "zes centimeter", "112": "één één twee"},
     "pt": {"6 cm": "seis centímetros", "112": "um um dois"},
 }
+
+
+class Tugao:
+    """The same settings as brain/app.py, so recorded and live sentences sound alike."""
+
+    def __init__(self, folder, threads):
+        import sherpa_onnx as so
+
+        vits = so.OfflineTtsVitsModelConfig(model=f"{folder}/pt_PT-tugao-medium.onnx", tokens=f"{folder}/tokens.txt", data_dir=f"{folder}/espeak-ng-data", length_scale=0.97, noise_scale=0.5, noise_scale_w=0.6)
+        self.tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=vits, num_threads=threads)))
+        self.sample_rate = 24000
+
+    def generate_audio(self, _state, text):
+        out = self.tts.generate(text)
+        audio, was = np.array(out.samples, np.float32), out.sample_rate * 0.92  # a little lower, closer to George
+        return torch.from_numpy(np.interp(np.arange(0, len(audio), was / self.sample_rate), np.arange(len(audio)), audio).astype(np.float32))
 
 
 def sentences():
@@ -81,6 +102,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--voice", default="paul")
     p.add_argument("--langs", default="en,nl,pt")
+    p.add_argument("--tugao", help="folder with the Tugão voice, for --voice tugao")
     p.add_argument("--check", action="store_true", help="listen back with Whisper and re-record unclear sentences")
     p.add_argument("--fix", action="store_true", help="keep the finished pack, listen to it and re-record only the unclear sentences")
     p.add_argument("--new", action="store_true", help="keep the finished pack and record only sentences that are not in it yet")
@@ -96,8 +118,11 @@ def main():
         ear = WhisperModel("small", compute_type="int8", cpu_threads=a.threads)
     everything = sentences()
     for lang in a.langs.split(","):
-        model = TTSModel.load_model(language=MODEL[lang])
-        state = model.get_state_for_audio_prompt(a.voice)
+        if a.voice == "tugao":
+            model, state = Tugao(a.tugao, a.threads), None
+        else:
+            model = TTSModel.load_model(language=MODEL[lang])
+            state = model.get_state_for_audio_prompt(a.voice)
         rate, pack, index, unclear = model.sample_rate, bytearray(), {}, []
         name = ROOT / "audio" / f"{a.voice}.{lang}"
         old = json.loads(name.with_suffix(name.suffix + ".json").read_text()) if a.fix or a.new else {}

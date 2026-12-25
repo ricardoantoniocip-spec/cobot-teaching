@@ -1,5 +1,7 @@
 # Moving robotonic.eu to a free host (ready, not done)
 
+**When:** around 10 January 2027, decided by Ricardo on 25 December 2026. Until then nothing changes on the live site or the domain.
+
 **Why:** Netlify's free plan has 300 credits a month, all used in December. At zero the site goes offline. After the move, every Kimmy link opens the free app and the website itself is only a page with pictures and one film.
 
 **Host: Render, free Hobby plan.** 5 GB of traffic a month and 2 domains (https://render.com/pricing). The page with its film is 3.5 MB, so that is roughly 1,400 full visits. With no card on the account, going over it stops the site for the rest of that month (https://render.com/docs/free), so it isn't unlimited either. Render calls Hobby a plan for personal projects and prototypes, but its pricing page doesn't rule out a company site.

@@ -29,9 +29,13 @@ Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.
 ## Tests
 `npm install`, then `npm test` (needs Playwright). iPhones play sound through the quiet earpiece while the microphone is open, so `loud()` in `app.js` closes the microphone and asks for the loud speaker before he talks; the test checks the order, only a real iPhone shows the sound. Not tested: an Android phone, Netlify itself.
 
-## The free app (`app/`)
-https://ricardocipriano-kimmy.static.hf.space (a public static Space on Hugging Face, free). The same page without any paid service: no Claude chat, no Google. `app/app-mode.js` answers both service calls on the page itself; on iPhones, iPads and browsers without speech recognition `app/listen-worker.js` turns speech into text on the device, with the free Kroko models (71 MB English, 156 MB Dutch or Portuguese, downloaded once).
-- Make it: `cd app && npm i && node build.mjs ../public OUT`. On Hugging Face the build fetches the voice and 3D files from the app that is online now, or else from robotonic.eu/kimmy. A new version of a page file (app.js, ears.js, style.css, speech.js) only gets in if you put it in the Space too. The Space has its own copy of `style.css`, so upload that one after a change to `public/style.css`. Change the files there in one go, README.md last.
-- Update it: put the text files of `app/` in the Space `ricardocipriano/kimmy`. `rules.json` holds the changes to `public/app.js` that robotonic.eu doesn't have yet.
-- Test it: `python test/make_app_sounds.py SOUNDS`, then `node test/app.test.cjs OUT SOUNDS MODELS en` (also nl, pt; `AGAIN=1` for repeat visits), or with the online address instead of OUT.
+## The free app (`app/`) and its AI (`brain/`)
+https://ricardocipriano-kimmy.static.hf.space (a public static Space on Hugging Face, free). The same page without any paid service. `app/app-mode.js` answers both service calls on the page itself.
+- **Open questions** go, after the visitor's yes, to `brain/`: the free Space `ricardocipriano/kimmy-chat`, with Google's open Gemma 4 and a voice. `rules.py` is what Kimmy may say, `think.py` runs the model, `app.py` finds weather questions and places. It sleeps after two quiet days; the page wakes it.
+- **Weather** comes from MET Norway (api.met.no), fetched by the page.
+- **Listening:** on iPhones, iPads and browsers without speech recognition `app/listen-worker.js` turns speech into text on the device, with the free Kroko models (71 MB English, 156 MB Dutch or Portuguese, downloaded once).
+- **Portuguese voice** (from Portugal): the build makes it with `app/voice-pt.mjs` and keeps sentences that are online already.
+- Make it: `cd app && npm i && node build.mjs ../public OUT`. On Hugging Face the build takes the big files from the app that is online now, or else from robotonic.eu/kimmy.
+- Update it: `python tools/make_patches.py FOLDER` compares `public/` with the files online (downloaded to FOLDER) and writes `app/patches.json`, with checksums: a build with a wrong copy fails and the online version stays. Then put the text files of `app/` in the Space `ricardocipriano/kimmy`, build.mjs last. For the AI, put the files of `brain/` in `ricardocipriano/kimmy-chat`.
+- Test it: `python test/make_app_sounds.py SOUNDS`, then `node test/app.test.cjs OUT SOUNDS MODELS en` (also nl, pt; `AGAIN=1` for repeat visits), or with the online address instead of OUT. With OUT the AI and the weather are imitations.
 - Not tested: a real iPhone, Android.

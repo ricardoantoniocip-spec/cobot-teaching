@@ -11,7 +11,7 @@ cp "$repo"/website-assistive/media/*.jpg "$out/public/media/"
 cp "$files/kimmy/kimmy-demo-v7.2-voice2.mp4" "$out/public/media/kimmy-demo-simulation.mp4"
 cp -r "$repo/website-kimmy/public" "$out/public/kimmy"
 rm -rf "$out/public/kimmy/audio"; mkdir "$out/public/kimmy/audio"
-tar -xf "$files/kimmy/website-voice.tar" -C "$out/public/kimmy/audio" --wildcards '*george.*'   # the chosen voice; the tar also holds two others
+tar -xf "$files/kimmy/website-voice.tar" -C "$out/public/kimmy/audio" --wildcards '*george.en.*' '*george.nl.*' '*tugao.pt.*'   # the chosen voices; the tar also holds others
 # The page plays sentences by byte position, so a pack must be exactly as long as its index says. (Loose .mp3 files copied
 # through the project folder get a tag added at the front, which shifts every sentence. That is why they travel in a tar.)
 python3 - "$out/public/kimmy/audio" <<'P'

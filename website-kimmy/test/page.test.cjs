@@ -80,14 +80,16 @@ const server = http.createServer((q, r) => {
     p = await open("#nl"); await say(p, "Breng me het glas"); await p.waitForFunction(() => __kim.state().speaking); await quiet(p); await idle(p); await say(p, "wat zie je"); await p.waitForTimeout(300); await quiet(p);
     assert.deepEqual(await p.evaluate(() => __kim.missed), []);
     const all = require(ROOT + "/speech.js").allSpoken(), S = require(ROOT + "/speech.js");
-    for (const v of ["george"]) for (const [l, s] of all) { const f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); } }
+    for (const [l, s] of all) { const v = l === "pt" ? "tugao" : "george", f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); }  }
     await p.close();
   }
 
   // 3. with the chat service on
   chat = true; reply = { commands:[], lines:["nice", "tell_more"], lang:"en" };
   p = await open("", { width:1280, height:800 }); await p.waitForFunction(() => document.getElementById("privacyChat").textContent);
-  await say(p, "Yesterday my old choir came to visit and we sang for an hour"); assert.match(await last(p), /really nice\. Tell me more/);
+  await p.fill("#say", "Yesterday my old choir came to visit and we sang for an hour"); await p.press("#say", "Enter");
+  await p.waitForSelector("#ai[open]"); assert.match(await p.textContent("#aiP"), /AI/); assert.equal(asked.length, 0, "nothing goes to the AI before a yes"); await p.click("#aiYes"); await p.waitForFunction(() => /Tell me more/.test(document.getElementById("log").textContent));
+  assert.match(await last(p), /really nice\. Tell me more/);
   assert.equal(asked.length, 1); assert.equal(asked[0].lang, "en");
   await say(p, "I want to kill myself because nobody ever comes to visit me here"); assert.match(await last(p), /112/); assert.equal(asked.length, 1, "a crisis is answered at once, on the page");
   reply = { commands:[{ do:"fetch", object:"green box" }, { do:"mouth" }], lines:[], lang:"en" };
