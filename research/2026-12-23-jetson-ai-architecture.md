@@ -47,3 +47,23 @@ Jetson dev kit price went from $249 to $399 in July 2026 ([Notebookcheck](https:
    - Qwen3: Qwen3-1.7B GGUF, one quantisation (Q8_0 or Q4_K_M)
    - OmDet-Turbo: omlab/omdet-turbo-swin-tiny-hf
    - Piper voices: en_GB alan, nl pim, pt_PT tugao
+
+## Privacy and AI law requirements (25 Dec 2026, see docs/compliance/privacy-and-ai-law.md, PR #74)
+| ID | Requirement | Enforced by |
+|---|---|---|
+| PR-01 | Frames and sound in memory only; never saved unless a named feature is on | Ears, Eyes |
+| PR-02 | Nothing seen or heard leaves the arm by default; cloud gets an on-arm text description (object names, positions), never picture or sound | Cloud link |
+| PR-03 | Future cloud picture feature: off by default, faces blurred on the arm, EU region, nothing kept | Cloud link, Eyes |
+| PR-06 | Mic hard-muted: arm moves only with a tested physical stop switch, otherwise holds | Safety |
+| PR-07 | Wake and stop word on the arm, buffer max 2 s | Ears |
+| PR-08 | No face recognition, speaker recognition or emotion reading from face/voice (AI Act Art. 5(1)(f)); reacting to words is fine | Eyes, Ears, Brain |
+| PR-09 | Black out pixels outside the reach zone before any model sees them | Eyes |
+| PR-10 | Says he is an AI at first use, each chat start and when asked | Brain, Voice |
+| PR-11 | No upsell by voice, no love claims, point lonely users to people | Brain |
+| PR-13 | Chat history on the arm, encrypted, 30 days; "forget today/everything" | Brain, settings store |
+| PR-14 | Separate yes per cloud feature, recorded with who agreed | Cloud link, carer app |
+| PR-16 | No training on user data without a separate data-donation yes | Cloud link, learned moves |
+| PR-17 | Security as in the software plan (IEC 81001-5-1) | all |
+| PR-18 | Data export as a file | settings store, carer app |
+
+PR-06 tightens compliance rule 2: hard mute keeps button and ESP32 live; without a tested physical stop the arm holds.
