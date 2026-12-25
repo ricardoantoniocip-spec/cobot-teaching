@@ -67,7 +67,7 @@ Status: **Built** = in code or CAD now. **Planned** = written as a rule and sent
 | PR-07 | Wake word and stop word run on the arm. No sound is streamed anywhere. The listening buffer is at most 2 seconds and overwritten. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-08 | No face recognition, no voice recognition of who is speaking, no reading of emotions from face or voice. Companion replies may react to words ("I feel lonely"), which is not emotion recognition under the AI Act. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-09 | The camera only looks at the reach zone. Pixels outside the table and reach area are blacked out on the arm before any AI sees them. | Jetson AI | In the Jetson AI plan (PR 66), not built |
-| PR-10 | Kimmy says he is an AI at first use, at the start of each companion chat and whenever asked. His voice is described as computer-made. | Jetson AI, web demo | Partly built (web demo says "robot, not a person") |
+| PR-10 | Kimmy says he is an AI at first use, at the start of each companion chat and whenever asked. His voice is described as computer-made. | Jetson AI, web demo | Built in the free app (25 Dec, PR 73); robotonic.eu after the move; arm not built |
 | PR-11 | No manipulation: Kimmy never sells upgrades, never claims to love the user, never discourages human contact, and suggests people (family, carer) when someone is lonely. Paid plans are bought by the user or family in an app, not pitched by Kimmy's voice. | Jetson AI, Kimmy voice | Planned |
 | PR-12 | Safety event log holds event codes, times and values only: no words, no pictures. | Start-up software | Built (PR 70 events.jsonl holds codes and numbers) |
 | PR-13 | Companion chat history stays on the arm, encrypted, kept 30 days by default. "Kimmy, forget today" and "forget everything" delete it. | Jetson AI | In the Jetson AI plan (PR 66), not built |
@@ -76,22 +76,22 @@ Status: **Built** = in code or CAD now. **Planned** = written as a rule and sent
 | PR-16 | No user data is used to train models without a separate data-donation yes, with faces removed. | Jetson AI | In the Jetson AI plan (PR 66), not built |
 | PR-17 | Security: encrypted storage, signed updates, no open network ports, a unique password per arm, updates never while moving (IEC 81001-5-1, EN 18031 for the research kit). | Jetson AI | In the Jetson AI plan (PR 66) and software plan, not built |
 | PR-18 | The user can export their data (logs, chat, settings) as a file, Data Act style. | Jetson AI | In the Jetson AI plan (PR 66), not built |
-| PR-19 | Web demo: AI disclosure before talking, legal basis, transfers to the US and their safeguards, age line, how to withdraw. | Kimmy voice (web) | Planned, deploy after 20 Jan (Netlify credits) |
+| PR-19 | Web demo: AI disclosure before talking, legal basis, transfers to the US and their safeguards, age line, how to withdraw. | Kimmy voice (web) | Built and live in the free app (25 Dec, PR 73); robotonic.eu text ready, goes up around 10 Jan or after 20 Jan |
 | PR-20 | Care home pack: DPIA template, staff notice, residents' notice, works-council note that Kimmy does not monitor staff. | Robotonic | Draft written (dpia-kimmy.md, notices) |
 
 ## Web demo check (robotonic.eu/kimmy and the free app)
 
-- **Free app (Hugging Face):** speech and replies run on the phone. Nothing is sent to Robotonic or an AI service. This is the cleanest option.
+- **Free app (Hugging Face):** speech runs on the phone. Since 25 Dec an optional AI (on Hugging Face, US) answers only after a yes; nothing is sent after a no. The page says he is an AI with a computer-made voice, names Hugging Face and the US, says nothing is kept, asks for no private or medical details, has the under-16 line, and the privacy page gives consent as legal basis, explicit consent for the US transfer, and how to withdraw. Kimmy's rules: no selling, no love claims, suggests friends or family when someone is lonely (tested). Weak point: no signed data processing agreement with Hugging Face; fine for a demo, not for real users.
 - **Website version:** mic only after a yes; the consent box names Google (speech on iPhone) and Claude (chat, US); no cookies, no statistics; asks people not to share health details. Good.
 - **Missing:** the words "Kimmy is an AI" (Art 50); legal basis (consent for the mic and chat, legitimate interest for the monthly counts); how US transfers are protected (EU-US Data Privacy Framework or standard clauses, to confirm for Netlify, Google and Anthropic); not for under 16 without a parent; the voice is computer-made; how to withdraw (close the mic, stop typing). Sent to the Kimmy voice thread.
 - **To check:** that Gemini is used on the paid API terms the page quotes. On Google's free tier, inputs can be used to improve products.
 
 ## Built, planned, lawyer
 
-- **Built:** web demo consent before the mic, no cookies, privacy page; free app with all speech on the phone; Jetson plan keeps pictures and sound on the device; safety log without personal content (PR 70).
+- **Built:** free app: AI disclosure, no selling, consent before any AI, US-transfer and age wording (PR-10, PR-11, PR-19, 25 Dec); web demo consent before the mic, no cookies, privacy page; free app with all speech on the phone; Jetson plan keeps pictures and sound on the device; safety log without personal content (PR 70).
 - **In CAD v7.7, untested:** camera and mic lights wired to power, sliding lens cover, 2-pole hard mute, sticker recess.
 - **Planned (this PR and the owning threads):** PR-01 to PR-20, DPIA draft, consent forms, notices.
-- **Lawyer:** care home roles and contract, Wzd, user trial route (METC), UK/AU/ZA privacy, US transfers, wording of consent forms.
+- **Lawyer:** Hugging Face as processor without a signed DPA (before real users), care home roles and contract, Wzd, user trial route (METC), UK/AU/ZA privacy, US transfers, wording of consent forms.
 
 ## Sources
 
