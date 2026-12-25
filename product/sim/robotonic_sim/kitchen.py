@@ -530,6 +530,7 @@ def main(argv=None) -> int:
     ap.add_argument("--grip-servo-nm", type=float, help="grip servo torque cap (default 0.5 N m)")
     ap.add_argument("--lift-v", type=float, default=0.05, help="lift speed m/s")
     ap.add_argument("--depth", action="store_true", help="round 3: measure object height with the depth camera")
+    ap.add_argument("--cam-tilt", type=float, help="camera tilt below the fingers, degrees (v7.4: 45); the look pitch follows")
     ap.add_argument("--grip", type=Path, help="learned grip settings from griptrain (json)")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
@@ -557,6 +558,10 @@ def main(argv=None) -> int:
     pb.scene_xml = scene_xml
     if a.look_pitch is not None:
         pb.LOOK_PITCH = math.radians(a.look_pitch)
+    if a.cam_tilt is not None:
+        t = math.radians(a.cam_tilt)
+        pb.CAM_OVERRIDE.update(up=(math.sin(t), 0.0, math.cos(t)))
+        pb.LOOK_PITCH = -(math.pi / 2 - t)  # hand pitch that points the camera straight down
     if a.fovy:
         pb.CAM_OVERRIDE.update({"fovy_deg": a.fovy, **({"aspect": a.aspect} if a.aspect else {})})
     det = pb.make_detector("omdet")
