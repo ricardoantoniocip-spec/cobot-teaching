@@ -52,9 +52,19 @@ def _slices(path: Path, axis: int, n: int):
     out = []
     for a, b in zip(edges[:-1], edges[1:]):
         s = v[(v[:, axis] >= a - 0.001) & (v[:, axis] <= b + 0.001)]
-        if len(s) >= 4 and np.ptp(s, axis=0).min() > 1e-4:
+        if len(s) >= 4 and np.ptp(s, axis=0).min() > 1e-3 and _solid(s):
             out.append(s)
     return out
+
+
+def _solid(pts) -> bool:
+    """True when the points span a real volume (MuJoCo refuses flat, coplanar hulls)."""
+    from scipy.spatial import ConvexHull, QhullError
+
+    try:
+        return ConvexHull(pts).volume > 1e-9
+    except (QhullError, ValueError):
+        return False
 
 
 def _sub(a, b):
