@@ -21,11 +21,13 @@ Signed ______ Date ______
 
 ## 3. Sticker on the arm
 
-"Camera and microphone inside. Nothing is recorded or sent. Light on = camera on. Slide the cover to close it."
+"Camera + microphone inside. Light on = camera on. Pictures and sound stay in the arm. robotonic.eu/privacy"
+
+This is the only approved wording (fits 40 x 20 mm at about 2.5 mm text). It is true because chat history is text, not pictures or sound, and cloud features send text only (PR-02). If a feature that sends pictures or sound is ever added (PR-03), change the sticker and redo the DPIA first. The CAD points here for the wording.
 
 ## 4. Care home notice (residents, visitors, staff)
 
-"This room has a Kimmy robot arm. It uses a camera and microphone only to help the resident. It does not record, does not recognise faces or voices, and does not keep track of staff. Questions: [care home privacy contact]."
+"This room has a Kimmy robot arm. It uses a camera and microphone only to help the resident. Pictures and sound stay in the arm and are not saved. It does not recognise faces or voices and does not keep track of staff. Questions: [care home privacy contact]."
 
 ## 5. User trial consent (real arm or prototype)
 
