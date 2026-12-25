@@ -1,6 +1,6 @@
 # Messages to 3 more people who accepted on LinkedIn
 
-Drafted 2026-12-25. **NOT approved, nothing sent.** Proposed: Monday 4 January 2027, together with the 9 approved messages.
+Drafted 2026-12-25. **APPROVED by Ricardo 2026-12-25 10:16 UTC (decision card). Not sent yet.** Goes out Monday 4 January 2027 from his laptop, together with the first 9.
 
 ## Kyla Loya, occupational therapist and founder, Surrey and London
 
