@@ -280,6 +280,8 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
         rel = 0.0 if img_axis is None else img_axis - bearing  # banana axis relative to the arm's bearing
         roll = math.atan2(math.sin(rel), math.cos(rel)) + ROLL_ACROSS + gp["roll_off"]
         roll = math.atan2(math.sin(2 * roll), math.cos(2 * roll)) / 2  # a line has no direction: keep within ±90
+        if gp.get("flip"):  # the hand isn't symmetric (hooked thumb): try the thumb on the other side
+            roll += math.pi if roll < 0 else -math.pi
         g = np.array([*(est2 + radial * gp["push"]), gp["z"]])
         for pdeg in (-90, -75, -60, -45):
             opts.append((pdeg, roll, g + [0, 0, 0.10], g, "above"))
