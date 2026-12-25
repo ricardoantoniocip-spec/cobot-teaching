@@ -205,3 +205,20 @@ Ricardo asked whether to improve the machine vision or train more. Review of all
 | Banana | No hand angle helps | Today 14, turned -20 deg 13, +20 deg 16, 90 deg 5. Practice picks and full picks disagreed, so only full picks count. Fingers miss the thin, curved banana: a hand question for the bench |
 
 Conclusion: vision is good enough in sim for now. Training gave one real gain (mugs). Bowls and bananas need hand changes, tested on the bench, not more sim training. The run finished after ~2 h of the 8 allowed because the searches settled.
+
+## 25 Dec: camera angle and stronger servos (free simulator)
+
+Same 120 object tables (seeds 1000-1119), full picks with camera and detector, smart pick + size check, slow lift, trained mug grip, v7.5 hand. Data: `findings/data/dec25/`.
+
+| Camera tilt below the fingers | Lifted | Notes |
+|---|---|---|
+| 30° (higher) | 37 (31%) | Fewer slips, more wrong-object picks |
+| **45° (today)** | **36 (30%)** | Same as 30° within noise |
+| 55° (most the current pod allows) | 23 (19%) | More misses and IK fails |
+| 60° (new pod) | 20 (17%) | Worse again |
+
+Keep 45° (30° is equal, so there's no reason to change). Tilting further down hurts.
+
+Grip servo torque cap (60 practice tables each, only possible with stronger fingers): 0.5 / 0.65 / 0.8 / 1.0 N m gives mug 39/35/31/26, banana 14/17/21/26, apple 51/50/51/50, bowl 0 at every value. Overall flat, so it isn't worth redesigning the fingers for torque. Bananas and bowls look like hand-shape problems.
+
+v7.6 (stronger STS3250 servos at the base turn and wrist roll): the joint caps are unchanged, so the sim behaves the same. The gain is real-world margin (rated torque above the caps), not pick rate. Grips were not retrained, because neither the hardware nor the camera angle changed in the sim.
