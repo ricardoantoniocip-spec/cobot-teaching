@@ -283,6 +283,13 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
         g = np.array([*(est2 + radial * gp["push"]), gp["z"]])
         for pdeg in (-90, -75, -60, -45):
             opts.append((pdeg, roll, g + [0, 0, 0.10], g, "above"))
+    elif gp.get("side"):  # bowl, two-contact trial: hand rolled so the thumb hooks under the near rim from the side
+        rim = est2 - radial * (ASSUMED_R[kind] - gp["inset"])
+        g = np.array([*rim, max(h + gp["z_off"], 0.004)])
+        for pdeg in (0, -15, -30, -45, -60, -75):  # near rims are close to the base: steeper pitches reach them
+            p = math.radians(pdeg)
+            along = np.array([*(radial * math.cos(p)), math.sin(p)])
+            opts.append((pdeg, gp["side_roll"], g - along * 0.05, g, "side rim"))
     else:  # bowl / plate: pinch the near rim from above
         rim = est2 - radial * (ASSUMED_R[kind] - gp["inset"])
         g = np.array([*rim, max(h + gp["z_off"], 0.004) if kind == "bowl" else max(0.010 + gp["z_off"], 0.004)])

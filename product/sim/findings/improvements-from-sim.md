@@ -205,3 +205,24 @@ Ricardo asked whether to improve the machine vision or train more. Review of all
 | Banana | No hand angle helps | Today 14, turned -20 deg 13, +20 deg 16, 90 deg 5. Practice picks and full picks disagreed, so only full picks count. Fingers miss the thin, curved banana: a hand question for the bench |
 
 Conclusion: vision is good enough in sim for now. Training gave one real gain (mugs). Bowls and bananas need hand changes, tested on the bench, not more sim training. The run finished after ~2 h of the 8 allowed because the searches settled.
+
+## 25 Dec: camera angle and stronger servos (free simulator)
+
+Same 120 object tables (seeds 1000-1119), full picks with camera and detector, smart pick + size check, slow lift, trained mug grip, v7.5 hand. Data: `findings/data/dec25/`.
+
+| Camera tilt below the fingers | Lifted | Notes |
+|---|---|---|
+| 30° (higher) | 37 (31%) | Fewer slips, more wrong-object picks |
+| **45° (today)** | **36 (30%)** | Same as 30° within noise |
+| 55° (most the current pod allows) | 23 (19%) | More misses and IK fails |
+| 60° (new pod) | 20 (17%) | Worse again |
+
+Keep 45° (30° is equal, so there's no reason to change). Tilting further down hurts.
+
+Grip servo torque cap (60 practice tables each, only possible with stronger fingers): 0.5 / 0.65 / 0.8 / 1.0 N m gives mug 39/35/31/26, banana 14/17/21/26, apple 51/50/51/50, bowl 0 at every value. Overall flat, so it isn't worth redesigning the fingers for torque. Bananas and bowls look like hand-shape problems.
+
+v7.6 (stronger STS3250 servos at the base turn and wrist roll): the joint caps are unchanged, so the sim behaves the same. The gain is real-world margin (rated torque above the caps), not pick rate. Grips were not retrained, because neither the hardware nor the camera angle changed in the sim.
+
+Fingertip trials from the CAD thread (25 Dec), 0.5 N m, the same 60 practice tables per object, v7.6 / curl / hook / long: mug 39/23/40/37, apple 51/52/53/52, banana 14/14/1/10, bowl 0/0/1/0. After retuning the grips for each shape: bowl still 0 on hook and on today's tips; banana on curl 23% -> 35% on practice tables, but in full picks only 18 vs 14 of 60 (within noise), and curl costs mugs (39 -> 23). No winner. Bowls fail because a one-point rim pinch lets them swing; that needs two contacts, not a tip shape. Also fixed: flat collision slices from new meshes (cad._solid).
+
+**Two-contact bowl grip (25 Dec, trial thumb from the CAD thread `sim-trial-fingertips/bowl-thumb`): first real fix for bowls.** The thumb has a 9 mm hook. The pose is the hand rolled 90° with the thumb under the near rim and the fingers on the inside wall, approached at -30 to -75° pitch because the near rim is close to the base (`kitchen.GRIP["bowl"]` with `side=1`; settings in `robotonic_sim/grip_bowlthumb_trial.json`: z_off 0, inset 28 mm). Bowls lifted level, 60 new practice tables: 0 -> 35 (same pose with today's thumb: 16, so the hook matters). Full picks with camera and detector: **32 of 60 (53%)**, was 0. Mugs 39 and apples 52 of 60 with the new thumb (unchanged); bananas 9 vs 14 (slightly worse, maybe noise). Remaining bowl failures: still tilting past 25° (25 of 60). The hook's strength is not yet checked.
