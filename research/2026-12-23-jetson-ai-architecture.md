@@ -9,6 +9,14 @@ Recommendation, not decided yet. Nothing measured on a real Jetson yet.
 - AI picks *what* to do from a fixed list of skills. Plain code decides *how* to move and checks reach, speed and the face zone. The ESP32 and a hardware button can cut servo power without the Jetson.
 - Programs: Ears, Eyes, Brain, Safety, Skills, Motion, Voice, Cloud link, Learned moves (later). They talk only over a local MQTT bus, which also bridges to AWS IoT Core.
 
+## Stage 1: laptop first, Jetson later (25 Dec 2026, Ricardo's decision)
+The first Kimmy arm runs on the Windows laptop (GTX 1650, 4 GB). Same programs, same MQTT bus, so moving to the Jetson is a copy, not a rewrite.
+- Runs on the laptop: Vosk + Whisper small (CPU), OmDet-Turbo (GPU ~0.5-1 GB), Qwen3 1.7B (GPU ~1.5-2 GB, CPU fallback), Piper (CPU), Skills + Motion 50 Hz over USB, Cloud link (off by default).
+- Test only: Gemma 4 E2B (~2-3 GB, too tight next to OmDet).
+- Not on the laptop: SmolVLA, Gemma 4 E4B, 7-8B models, Isaac Sim (cloud).
+- Safety never depends on the laptop: ESP32 holds the arm if the laptop heartbeat stops for 200 ms; the red button cuts servo power. Windows sleep/auto-update off, mains power, ESP32 + button connected before any test. First test: frozen or unplugged laptop leaves the arm holding.
+- Buy the Jetson when all four are true: (1) Kimmy arm built and picks a mug safely end to end from the laptop; (2) all programs run together, model set fixed (local AI decision test done), memory and latency measured; (3) stop tests pass ("stop" to torque off < 0.3 s, arm holds when laptop unplugged); (4) the arm must work without a laptop (wheelchair, user test, investor demo). Re-check price ($399 since Jul 2026) and stock then.
+
 ## Models
 | Job | Pick | Notes |
 |---|---|---|
