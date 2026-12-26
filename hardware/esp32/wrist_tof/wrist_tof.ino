@@ -2,7 +2,11 @@
 //
 //   TOF <ms> <d0> ... <d63>   distances in mm, -1 = no valid reading in that zone
 //   NEAR <mm>                 something closer than NEAR_MM (printed at most 5 times a second)
-//   STOP                      the stop button was pressed (if STOP_PIN is set)
+//   STOP                      the stop button is pressed (if STOP_PIN is set; repeated every 50 ms while held)
+//   ALIVE <ms>                heartbeat, 20 times a second, also when the distance sensor is missing
+//
+// No distance sensor connected? The sketch keeps running in "button only" mode: STOP + ALIVE lines only.
+// The laptop accepts that only with "button_only": true in so101_safety.json (otherwise no frames = stop).
 //
 // Laptop side: python -m retarget.tof watch --port COM5   (product/teach/retarget/tof.py)
 //
@@ -23,11 +27,14 @@
 #define I2C_HZ 400000      // 100000 for long or noisy cables
 #define RATE_HZ 15         // 8 x 8 mode: 15 Hz is the sensor's maximum
 #define NEAR_MM 50         // closer than this -> NEAR line (the laptop decides what to do)
-#define STOP_PIN -1        // GPIO of a stop button to GND (e.g. 15), -1 = none
+#define STOP_PIN 15        // GPIO of a stop button to GND (Freenove big button), -1 = none. Unconnected = never stops
 
 SparkFun_VL53L5CX tof;
 VL53L5CX_ResultsData data;
 unsigned long lastNear = 0;
+unsigned long lastAlive = 0;
+unsigned long lastStop = 0;
+bool sensorOk = false;
 
 void setup() {
   Serial.begin(115200);
@@ -38,9 +45,10 @@ void setup() {
   tof.setWireMaxPacketSize(128);  // ESP32 I2C buffer; remove this line if your library version does not have it
   Serial.println("# starting VL53L5CX (firmware upload, a few seconds)");
   if (!tof.begin()) {
-    Serial.println("# VL53L5CX not found: check wiring, 3V3, SDA/SCL pins");
-    while (true) delay(1000);
+    Serial.println("# VL53L5CX not found: check wiring, 3V3, SDA/SCL pins. Button only mode (STOP + ALIVE).");
+    return;
   }
+  sensorOk = true;
   tof.setResolution(8 * 8);
   tof.setRangingFrequency(RATE_HZ);
   tof.startRanging();
@@ -48,9 +56,19 @@ void setup() {
 }
 
 void loop() {
-  if (STOP_PIN >= 0 && digitalRead(STOP_PIN) == LOW) {
+  unsigned long now = millis();
+  if (STOP_PIN >= 0 && digitalRead(STOP_PIN) == LOW && now - lastStop >= 50) {
     Serial.println("STOP");
-    delay(50);
+    lastStop = now;
+  }
+  if (now - lastAlive >= 50) {
+    Serial.print("ALIVE ");
+    Serial.println(now);
+    lastAlive = now;
+  }
+  if (!sensorOk) {
+    delay(2);
+    return;
   }
   if (!tof.isDataReady() || !tof.getRangingData(&data)) {
     delay(2);
