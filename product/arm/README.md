@@ -4,7 +4,7 @@ Power-up checks, calibration and bench tests for the new arm. You can use it fro
 on the bench through to the whole arm. Commands for each stage of the build book (hardware/arm-v6-build/) are below.
 
 > **Untested on hardware.** Written 23-24 Dec 2026, before any part of the v6 arm exists. Tested against fake
-> servos that speak the real Feetech protocol, a fake safety box, and the MuJoCo model (35 tests). What still needs
+> servos that speak the real Feetech protocol, a fake safety box, and the MuJoCo model (52 tests). What still needs
 > the bench is listed at the end. Keep a hand on the stop button (or the power switch) every time.
 
 ## Set up (Windows, PowerShell)
@@ -60,6 +60,52 @@ python -m robotonic_arm bench ratio --port COM6 --box COM5 --joints shoulder --r
 
 Without the box yet: leave out `--box`. Steps 3 and 4 are then skipped, and you confirm your hand is on the power
 switch.
+
+## Teach by hand (`teach`)
+
+Push Kimmy's arm where you want it, record the waypoints, play them back. Unlike the SO-101 Freedrive, **the motors
+stay on and keep holding the whole time**, so the arm never drops when you let go.
+
+How it feels the hand: each servo reports how hard it works (Present_Load). A gravity model (the MuJoCo model of the
+arm) says how hard it should work just to hold the arm in this pose. The difference is your hand. Each joint then
+moves its goal in the direction of the push, at about 20 mm/s per newton at the grip point, capped at 200 mm/s. When
+you let go, the difference drops inside a small deadband, the speed goes to 0 and the servos hold the arm right there.
+
+```powershell
+python -m robotonic_arm teach learn --port COM6 --box COM5     # once: 5 slow poses, hands off. Fits the gravity model to the real servos, measures noise, sets the deadband
+python -m robotonic_arm teach --port COM6 --box COM5           # guide + record
+python -m robotonic_arm teach play pick1 --port COM6 --box COM5
+python -m robotonic_arm teach --fake --rest                    # at the desk: type `g`, then `push elbow 10`, `push off`, `w`
+python -m robotonic_arm teach-sim [--payload 0.5]              # the MuJoCo test below
+```
+
+In the session: `g` guiding on/off, `w` waypoint, `o`/`c` open/close the hand, `u` undo, `l` list, `p` play,
+`s NAME` save (`paths/NAME.kimmy-path.json`), `load NAME`, `q` quit.
+
+Safety on every tick (50 Hz): only moves while guiding is on (or the enable button is held, once the box has one).
+It stops and holds on: the stop button, a servo fault, over 60 °C, the AS5600 disagreeing with the servo, a push over
+60 N at the grip point (a bump, not a guide), a servo at its torque cap, or a power cut (it hands over to the
+power-cut code, `safe_rest.watch_mains`, when that is installed). It slows down over the last 12° before a joint
+limit and stops 2° short. While nobody is guiding it relearns the model error and estimates what the hand is holding,
+so a cup in the hand doesn't make the arm creep.
+
+**MuJoCo test (26 Dec 2026, CAD masses, gravity model 10 % off on purpose, 1 % load noise).** A pretend person takes
+the hand and leads it 160 mm at 80 mm/s in 5 directions, then lets go:
+
+| Lead | Arm followed | Pull needed (peak / mean) | Drift 2 s after letting go |
+|---|---|---|---|
+| forward | 100 mm | 31 / 17 N | 0.02 mm |
+| down | 160 mm | 9 / 7 N | 0.01 mm |
+| up | 150 mm | 7 / 4 N | 0.01 mm |
+| left | 149 mm | 10 / 5 N | 0.05 mm |
+| back and up | 114 mm of 120 | 8 / 6 N | 0.05 mm |
+
+With 0.5 kg in the hand (unknown to the software) the result is the same. With **1 kg** the wrist already sits near its
+torque cap just holding it, so a push down trips the cap and the arm stops and holds. Guide with the hand empty, or
+raise the wrist cap (CDR action A10). Forward is the heaviest direction because the shoulder runs at its 20°/s teach speed.
+
+What only the bench can tell: how noisy and how linear the STS3250 Present_Load is behind the printed gears, and
+its sign. `teach learn` measures all three before the first guide. Start with one joint (`--joints elbow`).
 
 ## The 7 steps of `startup`
 

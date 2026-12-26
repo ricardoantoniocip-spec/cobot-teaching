@@ -10,6 +10,10 @@
                                                                     torque-cap stop endurance grip-force)
     python -m robotonic_arm first-move --port COM6 --box COM5          stage 6: whole arm, one joint at a time
     python -m robotonic_arm limits     [--payload 1]                   torque caps vs what the MuJoCo model needs
+    python -m robotonic_arm teach      --port COM6 --box COM5          hand-guide the arm (motors stay on), record, play
+    python -m robotonic_arm teach learn --port COM6 --box COM5         one time: gravity correction + load noise
+    python -m robotonic_arm teach play NAME --port COM6 --box COM5     play a saved path
+    python -m robotonic_arm teach-sim                                  hand-guide test in the MuJoCo model (no hardware)
 
 Common options: --joints shoulder,elbow (default all six)  --ratio 7 (one joint, e.g. RA-1 without the belt)
 --port COM6:2,3,4 --port COM4:1,5,6 (two bus adapters)  --bench (one joint off the arm)  --rest (say the arm is at
@@ -60,7 +64,9 @@ def build(args, specs):
                     c.encoder_zero_deg, c.encoder_sign = box.encoders[s.encoder][1] % 360, box.encoders[s.encoder][2]
                 cal.joints[s.name] = c
         bus = ft.ServoBus(port, "fake")
-        return Arm({s.servo_id: bus for s in specs}, specs, cal, box, world.clock), lambda: None
+        arm = Arm({s.servo_id: bus for s in specs}, specs, cal, box, world.clock)
+        arm.fake_world = world  # teach --fake: lets the pretend hand push the fake servos
+        return arm, lambda: None
     ids = [s.servo_id for s in specs]
     ports = parse_ports(args.port, ids)
     if not ports:
@@ -132,10 +138,55 @@ def cmd_set_id(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_teach(a, arm, names, assume) -> int:
+    from .handguide import GravityFit, MujocoGravity, learn, suggest_deadband, zero_gravity, GuideSettings
+    from .motion import MotionStopped
+    from .startup import prepare
+    from .teach import TeachPath, play, session
+
+    problems = prepare(arm, names, input, print, assume)
+    if problems:
+        for pr in problems:
+            print("  - " + pr)
+        arm.torque_off(names)
+        return 1
+    gravity = zero_gravity
+    if not a.fake:
+        try:
+            gravity = MujocoGravity({n: arm.specs[n] for n in names}, payload_kg=0.0)
+        except ImportError:
+            print("  note: mujoco not installed (pip install mujoco): no gravity model, auto re-zero only")
+    try:
+        if a.test == "learn":
+            print("Learning the gravity correction: the arm moves slowly through 5 poses. Hands off, stop button ready.")
+            fit = learn(arm, names, gravity)
+            settings = GuideSettings()
+            db = suggest_deadband(fit, settings)
+            path = fit.save(Path(a.cal).with_name("handguide.json") if a.cal else (LOG_DIR / "fake" / "handguide.json" if a.fake else None))
+            for n, f in fit.joints.items():
+                print(f"  {n:9s} scale {f.scale:5.2f}  offset {f.offset:5.1f} %  noise {f.noise_pct} %  "
+                      f"load sign {f.load_sign:+.0f}  -> deadband {db.get(n, '-')} %")
+            print(f"saved {path}")
+            return 0
+        if a.test == "play":
+            if not a.name:
+                sys.exit("give the path name: teach play NAME")
+            play(arm, TeachPath.load(a.name), a.speed)
+            return 0
+        fit = GravityFit.load(LOG_DIR / "fake" / "handguide.json" if a.fake else None)
+        world = getattr(arm, "fake_world", None)
+        return session(arm, names, gravity=gravity, fit=fit, fake_world=world)
+    except MotionStopped as e:
+        print(f"stopped and holding: {e}")
+        return 1
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m robotonic_arm", description=__doc__.split("\n")[0])
-    p.add_argument("command", choices=["scan", "set-id", "box-check", "calibrate", "startup", "status", "bench", "first-move", "limits"])
-    p.add_argument("test", nargs="?", help="bench test name")
+    p.add_argument("command", choices=["scan", "set-id", "box-check", "calibrate", "startup", "status", "bench", "first-move", "limits",
+                                        "teach", "teach-sim"])
+    p.add_argument("test", nargs="?", help="bench test name; teach: learn or play")
+    p.add_argument("name", nargs="?", help="teach play: the path name")
     p.add_argument("--port", action="append", default=[], help="COM6, or COM6:2,3,4 for the servos on that adapter")
     p.add_argument("--box", help="ESP32 safety box port, e.g. COM5")
     p.add_argument("--no-box", action="store_true", help="with --fake: no box")
@@ -159,6 +210,10 @@ def main(argv=None) -> int:
         from .simcheck import main as limits
 
         return limits(a.payload)
+    if a.command == "teach-sim":
+        from .handguide_sim import main as teach_sim
+
+        return teach_sim(payload_kg=a.payload if "--payload" in (argv or sys.argv) else 0.0)
     if a.command == "scan":
         return cmd_scan(a)
     if a.command == "set-id":
@@ -213,6 +268,8 @@ def main(argv=None) -> int:
             from .startup import first_move
 
             return first_move(arm, names, input, print, assume, log_folder)
+        if a.command == "teach":
+            return cmd_teach(a, arm, names, assume)
         if a.command == "bench":
             from .bench import TESTS, run
 
