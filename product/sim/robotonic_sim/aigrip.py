@@ -268,7 +268,7 @@ def main(argv=None) -> int:
     ap.add_argument("--trials", type=int, default=100)
     ap.add_argument("--start-seed", type=int, default=1000)
     ap.add_argument("--url", default="http://127.0.0.1:8080")
-    ap.add_argument("--cad", type=Path, default=Path("cad/sim-export-v7.5"))
+    ap.add_argument("--cad", type=Path, default=Path("cad/sim-export-v7.9"))
     ap.add_argument("--out", type=Path, default=Path("aigrip.jsonl"))
     a = ap.parse_args(argv)
     from .decide import setup_sim
