@@ -54,7 +54,7 @@ const SCHEMA = {
   },
 };
 
-const isOn = () => process.env.KIMMY_CHAT === "on" && !!process.env.ANTHROPIC_API_KEY;
+const isOn = () => process.env.KIMMY_CHAT === "on";
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /** Takes the next free ticket of this month. False when they are all used. Two visitors can't get the same one. */
@@ -91,6 +91,10 @@ export default async (req: Request) => {
   const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
     .map((h) => `${h?.who === "me" ? "Person" : "Kimmy"}: ${text(h?.text, 200)}`).join("\n");
   const known = (v: unknown) => OBJECTS.filter((o) => Array.isArray(v) && v.includes(o)).join(", ") || "nothing";
+
+  // A freshly started function can get its first request before Netlify has handed it the Claude key.
+  for (let i = 0; i < 10 && !process.env.ANTHROPIC_API_KEY; i++) await new Promise((r) => setTimeout(r, 150));
+  if (!process.env.ANTHROPIC_API_KEY) return reply({ commands: [], lines: [] });
 
   try {
     if (!(await takeTicket())) return reply({ off: true });

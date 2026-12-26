@@ -1,7 +1,7 @@
 {
   "name": "kimmy-website",
   "private": true,
-  "scripts": { "test": "node test/chat.test.mjs && node test/page.test.cjs" },
+  "scripts": { "test": "node test/lang.test.cjs && node test/wake.test.cjs && node test/ask.test.cjs && python3 test/honest_test.py && node test/chat.test.mjs && node test/hear.test.mjs && node test/ears.test.cjs && node test/page.test.cjs" },
   "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@netlify/blobs": "^11.1.15" },
   "devDependencies": { "@netlify/functions": "^7.1.1", "esbuild": "^0.28.2" }
 }

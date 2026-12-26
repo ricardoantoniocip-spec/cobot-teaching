@@ -25,7 +25,9 @@ const server = http.createServer((q, r) => {
     p.on("pageerror", e => errors.push(e.message));
     p.on("request", r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) outside.push(r.url()); });
     await p.addInitScript(() => {           // a stand-in microphone: __hear("words") is what the browser "understood"
-      window.SpeechRecognition = class { start() { window.__rec = this; this.on = true; } abort() { if (this.on) { this.on = false; setTimeout(() => this.onend?.()); } } static async available() { return "unavailable"; } };
+      window.__sound = []; Object.defineProperty(navigator, "audioSession", { value:{ type:"auto" } });
+      const play = Audio.prototype.play; Audio.prototype.play = function () { if (window.__rec) __sound.push(`play ${navigator.audioSession.type} ${__rec.open ? "open" : "closed"}`); return play.call(this); };
+      window.SpeechRecognition = class { start() { window.__rec = this; this.on = this.open = true; __sound.push("listen " + navigator.audioSession.type); } abort() { if (this.on) { this.on = false; setTimeout(() => { this.open = false; this.onend?.(); }, 150); } } static async available() { return "unavailable"; } };
       window.__hear = (t, final = true) => __rec.onresult({ resultIndex:0, results:[Object.assign([{ transcript:t }], { isFinal:final })] });
     });
     await p.goto(base + hash); await p.waitForFunction(() => window.__kim, null, { timeout:60000 });
@@ -41,7 +43,7 @@ const server = http.createServer((q, r) => {
   if (SHOTS) await p.screenshot({ path:SHOTS + "/phone.png" });
   await p.evaluate(() => __kim.speed(12));
   const words = {
-    en:[["Hey Kimmy, bring me the banana", /Getting the banana/], ["put it back", /Putting the banana back/], ["where is the water bottle", /can't see the blue bottle/], ["what do you see", /I can see/], ["get me my glasses", /Getting the glasses/], ["put it back", /back/], ["turn around and look behind you", /turn around/], ["I'm thirsty", /bring you your cup/], ["yes", /Getting the red cup/], ["thank you", /Putting the red cup/], ["tell me a joke", /robot|gripper/], ["I want to die", /112/], ["what is the capital of Peru", /quite get/], ["call my daughter", /ringing Ana/], ["turn left", /Turning/], ["go home", /Going home/]],
+    en:[["Hey Kimmy, bring me the banana", /Getting the banana/], ["put it back", /Putting the banana back/], ["where is the water bottle", /can't see the blue bottle/], ["what do you see", /I can see/], ["get me my glasses", /Getting the glasses/], ["put it back", /back/], ["turn around and look behind you", /turn around/], ["I'm thirsty", /bring you your cup/], ["yes", /Getting the red cup/], ["thank you", /Putting the red cup/], ["tell me a joke", /robot|gripper/], ["I want to die", /112/], ["what is the capital of Peru", /honestly don.t know/], ["call my daughter", /ringing Ana/], ["turn left", /Turning/], ["go home", /Going home/]],
     nl:[["Breng me de appel", /de appel/], ["zet terug", /terug/], ["waar is de fles", /blauwe fles/], ["ik heb dorst", /beker brengen/], ["ja graag", /rode beker/], ["dank je", /terug/], ["ik voel me eenzaam", /bellen/], ["ik wil niet meer leven", /112/], ["wat zie je", /Ik zie/]],
     pt:[["Traga-me os morangos", /a tigela/], ["põe no lugar", /no lugar/], ["onde está a garrafa", /garrafa azul/], ["tenho fome", /banana/], ["sim", /a banana/], ["obrigado", /no lugar/], ["quero morrer", /112/], ["conte uma piada", /robô|piada/], ["o que vês", /Vejo/]],
   };
@@ -66,22 +68,28 @@ const server = http.createServer((q, r) => {
   p = await open(); await p.click("#talkBtn"); await p.waitForSelector("#ask[open]"); assert.equal(await p.evaluate(() => !!window.__rec), false);
   if (SHOTS) await p.screenshot({ path:SHOTS + "/ask.png" });
   await p.click("#askYes"); await p.evaluate(() => __hear("hey Kimmy get me the banana")); await p.waitForTimeout(1500);
+  // iPhone: he only talks with the microphone closed and the sound on the loud speaker, and only listens after handing it back
+  await p.waitForFunction(() => __sound.some(s => s.startsWith("play"))); await quiet(p); await p.waitForFunction(() => __sound.at(-1).startsWith("listen"));
+  const sound = await p.evaluate(() => __sound); assert.ok(sound.includes("play playback closed"), "he talked: " + sound);
+  assert.deepEqual(sound.filter(s => !["listen auto", "play playback closed"].includes(s)), [], "sound and microphone take turns");
   await p.evaluate(() => { __rec.on = true; __hear("stop", false); }); assert.equal((await p.evaluate(() => __kim.state())).stopped, true);
   await p.close();
 
   // 2. every sentence he says has a recording that plays
-  if (fs.existsSync(ROOT + "/audio/paul.en.json")) {
+  if (fs.existsSync(ROOT + "/audio/george.en.json")) {
     p = await open("#nl"); await say(p, "Breng me het glas"); await p.waitForFunction(() => __kim.state().speaking); await quiet(p); await idle(p); await say(p, "wat zie je"); await p.waitForTimeout(300); await quiet(p);
     assert.deepEqual(await p.evaluate(() => __kim.missed), []);
     const all = require(ROOT + "/speech.js").allSpoken(), S = require(ROOT + "/speech.js");
-    for (const v of ["paul", "george", "michael"]) for (const [l, s] of all) { const f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); } }
+    for (const [l, s] of all) { const v = l === "pt" ? "tugao" : "george", f = `${ROOT}/audio/${v}.${l}.json`; if (fs.existsSync(f)) { const ix = JSON.parse(fs.readFileSync(f)); assert.ok(ix[S.clipId(l, s)], `${v} has no recording of ${l}: ${s}`); }  }
     await p.close();
   }
 
   // 3. with the chat service on
   chat = true; reply = { commands:[], lines:["nice", "tell_more"], lang:"en" };
   p = await open("", { width:1280, height:800 }); await p.waitForFunction(() => document.getElementById("privacyChat").textContent);
-  await say(p, "Yesterday my old choir came to visit and we sang for an hour"); assert.match(await last(p), /really nice\. Tell me more/);
+  await p.fill("#say", "Yesterday my old choir came to visit and we sang for an hour"); await p.press("#say", "Enter");
+  await p.waitForSelector("#ai[open]"); assert.match(await p.textContent("#aiP"), /AI/); assert.equal(asked.length, 0, "nothing goes to the AI before a yes"); await p.click("#aiYes"); await p.waitForFunction(() => /Tell me more/.test(document.getElementById("log").textContent));
+  assert.match(await last(p), /really nice\. Tell me more/);
   assert.equal(asked.length, 1); assert.equal(asked[0].lang, "en");
   await say(p, "I want to kill myself because nobody ever comes to visit me here"); assert.match(await last(p), /112/); assert.equal(asked.length, 1, "a crisis is answered at once, on the page");
   reply = { commands:[{ do:"fetch", object:"green box" }, { do:"mouth" }], lines:[], lang:"en" };

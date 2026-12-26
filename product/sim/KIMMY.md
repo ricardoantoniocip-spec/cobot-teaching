@@ -157,6 +157,11 @@ adding one = word lists + translated lines + a Piper voice. Afrikaans: Whisper k
 - Licences to check before selling: piper-tts is GPL-3.0, each voice has its own dataset licence; Qwen3 is
   Apache-2.0; Whisper MIT; Vosk Apache-2.0.
 
+- From the web demo (2026-12-26), to copy to the arm: the AI never promises to fetch, it asks and the person's yes moves the arm;
+  many more ways to ask; a small dictionary after speech recognition; never give Whisper word hints (it invents commands from
+  background talk). In quiet, Kroko understood more Dutch and Portuguese commands than Whisper small: test both.
+  See docs/decisions/2026-12-26-dictation-stays-on-the-device.md.
+
 ## Test in January (laptop first, then Jetson)
 
 1. Say "Hey Kimmy, can you get me the glass?" 20 times, laptop mic, normal room: how often he wakes, how often he
