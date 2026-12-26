@@ -53,6 +53,8 @@ class FakeServo:
     count_base: float = 0.0
     temp: float = 25.0
     out_offset_deg: float = 0.0  # backlash state: output lags the gear by up to backlash
+    hand_pct: float = 0.0  # a person pushing the joint (joint direction, % of servo full torque); the servo resists
+    load_noise_pct: float = 0.0  # random noise on Present_Load (the real STS reading is a jumpy PWM duty)
 
     def __post_init__(self):
         self.reset_ram(eeprom=True)
@@ -123,7 +125,8 @@ class FakeServo:
             dj = self.true_sign * (new - self.pos) / self.tpd
             self.out_offset_deg = max(-self.backlash_deg / 2, min(self.backlash_deg / 2, self.out_offset_deg - dj))
         self.pos = new
-        self.load = max(-cap, min(cap, need + 0.02 * err / max(self.tpd, 1)))
+        # the hand's push shows up as the servo working against it (servo direction); gear is not back-drivable
+        self.load = max(-cap, min(cap, need - self.true_sign * self.hand_pct + 0.02 * err / max(self.tpd, 1)))
         self.temp += (abs(self.load) / 100 * 2.0 - (self.temp - 25.0) / 300) * dt
 
     # ------------------------------------------------------------ registers
@@ -144,7 +147,8 @@ class FakeServo:
         if a == ft.PRESENT_SPEED.addr:
             return 0, 2, ft.PRESENT_SPEED
         if a == ft.PRESENT_LOAD.addr:
-            return int(round(self.load * 10)), 2, ft.PRESENT_LOAD
+            noisy = self.load + (random.gauss(0, self.load_noise_pct) if self.load_noise_pct else 0.0)
+            return int(round(max(-102.3, min(102.3, noisy)) * 10)), 2, ft.PRESENT_LOAD
         if a == ft.PRESENT_VOLT.addr:
             return int(round(self.volts * 10)), 1, None
         if a == ft.PRESENT_TEMP.addr:
