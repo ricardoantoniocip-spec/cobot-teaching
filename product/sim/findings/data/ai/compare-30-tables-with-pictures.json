@@ -1,0 +1,138 @@
+{
+ "tables": 30,
+ "rules": {
+  "good_pct": 76.7,
+  "right_pick": 14,
+  "wrong_pick": 0,
+  "needless_question": 7,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "10/10",
+   "indirect": "2/5",
+   "colour": "3/5",
+   "missing": "5/5",
+   "generic": "3/5"
+  },
+  "seconds_median_ai": 0.0
+ },
+ "qwen3-1.7b-q8": {
+  "good_pct": 63.3,
+  "right_pick": 10,
+  "wrong_pick": 4,
+  "needless_question": 5,
+  "said_not_here_wrongly": 2,
+  "by_category": {
+   "direct": "5/10",
+   "indirect": "2/5",
+   "colour": "4/5",
+   "missing": "5/5",
+   "generic": "3/5"
+  },
+  "seconds_median_ai": 2.91
+ },
+ "hybrid+qwen3-1.7b-q8": {
+  "good_pct": 83.3,
+  "right_pick": 16,
+  "wrong_pick": 1,
+  "needless_question": 4,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "10/10",
+   "indirect": "2/5",
+   "colour": "4/5",
+   "missing": "5/5",
+   "generic": "4/5"
+  },
+  "seconds_median_ai": 2.11
+ },
+ "qwen3-4b-q4": {
+  "good_pct": 63.3,
+  "right_pick": 12,
+  "wrong_pick": 9,
+  "needless_question": 2,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "5/10",
+   "indirect": "2/5",
+   "colour": "4/5",
+   "missing": "5/5",
+   "generic": "3/5"
+  },
+  "seconds_median_ai": 5.58
+ },
+ "hybrid+qwen3-4b-q4": {
+  "good_pct": 83.3,
+  "right_pick": 18,
+  "wrong_pick": 3,
+  "needless_question": 2,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "10/10",
+   "indirect": "2/5",
+   "colour": "4/5",
+   "missing": "5/5",
+   "generic": "4/5"
+  },
+  "seconds_median_ai": 4.57
+ },
+ "qwen3vl-2b-q4": {
+  "good_pct": 56.7,
+  "right_pick": 9,
+  "wrong_pick": 2,
+  "needless_question": 11,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "3/10",
+   "indirect": "1/5",
+   "colour": "5/5",
+   "missing": "5/5",
+   "generic": "3/5"
+  },
+  "seconds_median_ai": 10.64
+ },
+ "hybrid+qwen3vl-2b-q4": {
+  "good_pct": 86.7,
+  "right_pick": 18,
+  "wrong_pick": 1,
+  "needless_question": 3,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "10/10",
+   "indirect": "2/5",
+   "colour": "5/5",
+   "missing": "5/5",
+   "generic": "4/5"
+  },
+  "seconds_median_ai": 5.34
+ },
+ "qwen3vl-4b-q4": {
+  "good_pct": 66.7,
+  "right_pick": 15,
+  "wrong_pick": 9,
+  "needless_question": 0,
+  "said_not_here_wrongly": 1,
+  "by_category": {
+   "direct": "5/10",
+   "indirect": "3/5",
+   "colour": "5/5",
+   "missing": "5/5",
+   "generic": "2/5"
+  },
+  "seconds_median_ai": 15.52
+ },
+ "hybrid+qwen3vl-4b-q4": {
+  "good_pct": 86.7,
+  "right_pick": 21,
+  "wrong_pick": 4,
+  "needless_question": 0,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "10/10",
+   "indirect": "3/5",
+   "colour": "5/5",
+   "missing": "5/5",
+   "generic": "3/5"
+  },
+  "seconds_median_ai": 9.58
+ }
+}

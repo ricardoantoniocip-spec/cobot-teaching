@@ -1,0 +1,74 @@
+{
+ "trained": {
+  "n": 100,
+  "lifted": 32,
+  "mug": "8/20",
+  "bowl": "0/20",
+  "plate": "0/20",
+  "banana": "6/20",
+  "apple": "18/20",
+  "reached_grip_stage": 100,
+  "lifted_of_reached": 32,
+  "failures": {
+   "tipped in the fingers": 17,
+   "slipped while lifting": 26,
+   "detector picked the wrong object": 3,
+   "fingers missed or slipped": 16,
+   "IK: no grip pose in reach": 6
+  }
+ },
+ "plain": {
+  "n": 100,
+  "lifted": 29,
+  "mug": "6/20",
+  "bowl": "0/20",
+  "plate": "0/20",
+  "banana": "7/20",
+  "apple": "16/20",
+  "reached_grip_stage": 100,
+  "lifted_of_reached": 29,
+  "failures": {
+   "tipped in the fingers": 9,
+   "fingers missed or slipped": 44,
+   "IK: no grip pose in reach": 6,
+   "slipped while lifting": 10,
+   "detector picked the wrong object": 2
+  }
+ },
+ "ai-qwen3-4b": {
+  "n": 100,
+  "lifted": 14,
+  "mug": "1/20",
+  "bowl": "0/20",
+  "plate": "1/20",
+  "banana": "1/20",
+  "apple": "11/20",
+  "reached_grip_stage": 100,
+  "lifted_of_reached": 14,
+  "failures": {
+   "tipped in the fingers": 23,
+   "slipped while lifting": 27,
+   "fingers missed or slipped": 27,
+   "IK: no grip pose in reach": 7,
+   "detector picked the wrong object": 2
+  }
+ },
+ "ai-skill-qwen3-4b": {
+  "n": 100,
+  "lifted": 19,
+  "mug": "3/20",
+  "bowl": "0/20",
+  "plate": "0/20",
+  "banana": "6/20",
+  "apple": "10/20",
+  "reached_grip_stage": 100,
+  "lifted_of_reached": 19,
+  "failures": {
+   "IK: no grip pose in reach": 16,
+   "tipped in the fingers": 18,
+   "fingers missed or slipped": 35,
+   "slipped while lifting": 11,
+   "detector picked the wrong object": 1
+  }
+ }
+}
