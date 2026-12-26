@@ -1,0 +1,74 @@
+{
+ "banana": {
+  "names": [
+   "z",
+   "roll_off",
+   "push"
+  ],
+  "mean": [
+   0.018,
+   1.8512,
+   -0.0076
+  ],
+  "std": [
+   0.0008,
+   0.0601,
+   0.0013
+  ],
+  "params": {
+   "z": 0.018,
+   "roll_off": 1.8512,
+   "push": -0.0076
+  },
+  "history": [
+   {
+    "round": 0,
+    "best": 0.255,
+    "mean_score": 0.174,
+    "current": 0.147,
+    "params": [
+     0.0192,
+     1.5925,
+     -0.007
+    ],
+    "minutes": 6.8
+   },
+   {
+    "round": 1,
+    "best": 0.345,
+    "mean_score": 0.305,
+    "current": 0.338,
+    "params": [
+     0.0183,
+     1.7303,
+     -0.0068
+    ],
+    "minutes": 5.8
+   },
+   {
+    "round": 2,
+    "best": 0.266,
+    "mean_score": 0.179,
+    "current": 0.199,
+    "params": [
+     0.0182,
+     1.7989,
+     -0.0073
+    ],
+    "minutes": 5.4
+   },
+   {
+    "round": 3,
+    "best": 0.22,
+    "mean_score": 0.178,
+    "current": 0.213,
+    "params": [
+     0.018,
+     1.8512,
+     -0.0076
+    ],
+    "minutes": 6.0
+   }
+  ]
+ }
+}

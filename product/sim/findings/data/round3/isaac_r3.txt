@@ -1,0 +1,7 @@
+Isaac Sim 6.3, HF Jobs l40sx1, 24 Dec 20:53-21:25 UTC (32 min, ~$0.96). Gemini 305 camera (v7.4 block), v7.2 hand meshes, grip 0.5 N m.
+R3_base (no round-3 fixes): 20/58 lifted (34.5%). By kind: apple 5/11, banana 7/11, bowl 5/12, mug 3/12, plate 0/12.
+  fails: slipped while lifting 15, detector picked wrong object 9, IK 9, fingers missed 4, tipped 1.
+R3_fixes (smart pick + depth height + slow lift 3 cm/s; look policy v72): 27/75 lifted (36.0%), found 85.3%.
+  By kind: apple 73.3%, banana 66.7%, bowl 0% (found 26.7%: asked), mug 33.3%, plate 6.7%. Near <35 cm 32.1%. Mug tilt median 7.3 deg.
+  fails: IK 12, asked the person 10, slipped while lifting 9, fingers missed 7, lost on second look 6, wrong object 2, tipped 1, not found 1.
+Without bowls: base 15/46 (33%) -> fixes 27/60 (45%).
