@@ -1,0 +1,6 @@
+# Pinned (SR-14, IEC 62304 SOUP list). Change only with a note in docs/compliance and a re-run of the tests and box-check.
+pyserial==3.5
+pytest>=8
+# only for `limits` (torque caps against the MuJoCo model):
+# mujoco==4.2.0
+# numpy
