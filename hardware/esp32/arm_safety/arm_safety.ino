@@ -22,12 +22,20 @@
 //   AS5600 OUT (analog mode):  shoulder -> GPIO32, elbow -> GPIO33 (ADC1, 3V3 supply on the AS5600)
 //   Rail dividers (100k/10k, 24 V -> 2.2 V): 24 V -> GPIO36, 12 V -> GPIO39, 7.4 V -> GPIO35; -1 = not wired
 //   VL53L5CX: SDA GPIO13, SCL GPIO14 (as in wrist_tof)
+// Power-cut additions (26 Dec 2026, hardware/power-loss/README.md):
+//   RAIL24_PIN 36 now reads the MAIN supply on the PSU side of the ideal diode: below MAINS_LOW_V = mains gone
+//   BANK_PIN 25                     <- supercap bank divider (100k/10k); -1 = no bank fitted
+//   BRAKE_PIN 26                    -> MOSFET in series with the brake coils. The coils are fed from the 24 V AFTER the
+//                                      two relays, so the brakes close whenever the relays drop, whatever this pin does.
+//                                      HIGH = release (only while armed and not told BRAKE ON). -1 = no brakes fitted
+// Mains loss alone never drops the relays: the laptop/Jetson runs the slow move to rest on the bank, then sends OFF.
+// If the bank falls below BANK_CUT_V while armed, the box drops the relays itself (brakes close).
 
 #include <Preferences.h>
 #include <Wire.h>
 #include <SparkFun_VL53L5CX_Library.h>
 
-#define VERSION "1"
+#define VERSION "2"
 #define RELAY_A_PIN 27
 #define RELAY_B_PIN 4
 #define FB_PIN 18
@@ -39,6 +47,11 @@
 #define RAIL12_PIN 39
 #define RAIL7_PIN 35
 #define RAIL_SCALE 11.0      // (100k + 10k) / 10k
+#define BANK_PIN 25          // ADC2: fine, WiFi is never used in this sketch
+#define BRAKE_PIN 26
+#define MAINS_LOW_V 21.0     // main supply below this = mains gone
+#define MAINS_OK_V 22.5      // and back above this = mains back (hysteresis)
+#define BANK_CUT_V 13.5      // bank this low = the 12 V buck is about to drop out: relays off, brakes close
 #define USE_TOF 1            // 0 when the wrist sensor is not fitted (bench)
 #define SDA_PIN 13
 #define SCL_PIN 14
@@ -54,6 +67,7 @@ Preferences prefs;
 bool armed = false;          // relays wanted on
 unsigned long lastHb = 0, stopSince = 0, lastEnc = 0, lastSlow = 0;
 bool lastEstop = false;
+bool mainsOk = true, brakeHold = false;
 uint32_t bootCount = 0;
 String line;
 
@@ -88,6 +102,10 @@ bool relaysOffFb() { return digitalRead(FB_PIN) == LOW; }   // both mirror conta
 void relays(bool a, bool b) {
   digitalWrite(RELAY_A_PIN, a ? HIGH : LOW);
   digitalWrite(RELAY_B_PIN, b ? HIGH : LOW);
+}
+
+void updateBrake() {
+  if (BRAKE_PIN >= 0) digitalWrite(BRAKE_PIN, (armed && !brakeHold) ? HIGH : LOW);
 }
 
 float rail(int pin) { return pin < 0 ? 0.0 : analogReadMilliVolts(pin) / 1000.0 * RAIL_SCALE; }
@@ -140,6 +158,8 @@ void doArm() {
   armed = true;
   lastHb = millis();
   relays(true, true);
+  brakeHold = false;
+  updateBrake();
   logEvent("armed");
 }
 
@@ -147,6 +167,7 @@ void doOff(const char *why) {
   if (armed) logEvent(why);
   armed = false;
   relays(false, false);
+  updateBrake();
 }
 
 void setup() {
@@ -154,6 +175,7 @@ void setup() {
   pinMode(RELAY_A_PIN, OUTPUT);
   pinMode(RELAY_B_PIN, OUTPUT);
   relays(false, false);
+  if (BRAKE_PIN >= 0) { pinMode(BRAKE_PIN, OUTPUT); digitalWrite(BRAKE_PIN, LOW); }
   pinMode(FB_PIN, INPUT_PULLUP);
   pinMode(ESTOP_PIN, INPUT);              // GPIO34 has no internal pull-up: fit the 10k
   if (CLAMP_PIN >= 0) pinMode(CLAMP_PIN, INPUT_PULLUP);
@@ -190,6 +212,8 @@ void handle(String cmd) {
   else if (cmd == "ARM") doArm();
   else if (cmd == "OFF") doOff("off_cmd");
   else if (cmd == "EVENTS") dumpEvents();
+  else if (cmd == "BRAKE ON") { brakeHold = true; updateBrake(); }
+  else if (cmd == "BRAKE OFF") { brakeHold = false; updateBrake(); }
   else if (cmd == "HELLO") { Serial.print("HELLO arm_safety "); Serial.println(VERSION); }
 }
 
@@ -212,6 +236,13 @@ void loop() {
   if (armed && now - lastHb > WATCHDOG_MS) doOff("watchdog");
   // read-back while on: if the relays should be on, the mirror chain must be open
   if (armed && relaysOffFb()) doOff("readback_mismatch");
+  // mains watch: report it, never act on it alone (the host runs the move to rest on the bank)
+  if (RAIL24_PIN >= 0) {
+    float vm = rail(RAIL24_PIN);
+    if (mainsOk && vm < MAINS_LOW_V) { mainsOk = false; Serial.println("MAINS 0"); logEvent("mains_lost"); }
+    else if (!mainsOk && vm > MAINS_OK_V) { mainsOk = true; Serial.println("MAINS 1"); logEvent("mains_back"); }
+  }
+  if (armed && BANK_PIN >= 0 && !mainsOk && rail(BANK_PIN) < BANK_CUT_V) doOff("bank_empty");
 
   if (now - lastEnc >= 1000 / ENC_HZ) {
     lastEnc = now;
@@ -232,6 +263,9 @@ void loop() {
     Serial.print(rail(RAIL24_PIN), 1); Serial.print(' ');
     Serial.print(rail(RAIL12_PIN), 1); Serial.print(' ');
     Serial.println(rail(RAIL7_PIN), 1);
+    if (RAIL24_PIN >= 0) { Serial.print("MAINS "); Serial.println(mainsOk ? 1 : 0); }
+    if (BANK_PIN >= 0) { Serial.print("BANK "); Serial.println(rail(BANK_PIN), 1); }
+    if (BRAKE_PIN >= 0) { Serial.print("BRAKE "); Serial.println((armed && !brakeHold) ? 1 : 0); }
   }
 #if USE_TOF
   if (tofOk && tof.isDataReady() && tof.getRangingData(&tofData)) {
