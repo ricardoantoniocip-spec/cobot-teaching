@@ -479,7 +479,7 @@ def main(argv=None) -> int:
     ap.add_argument("--model", help="label for the results, e.g. qwen3-1.7b-q8")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--decisions", type=Path)
-    ap.add_argument("--cad", type=Path, default=Path("cad/sim-export-v7.5"))
+    ap.add_argument("--cad", type=Path, default=Path("cad/sim-export-v7.9"))
     ap.add_argument("--out", type=Path, default=Path("decide.jsonl"))
     a = ap.parse_args(argv)
 
