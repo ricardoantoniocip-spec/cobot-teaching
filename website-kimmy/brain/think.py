@@ -24,7 +24,8 @@ torch.set_num_threads(min(CPUS, 4))
 # Gemma 4 26B only uses a small part of itself for each word, so it answers in seconds on ordinary processors.
 # While it is busy with someone else, a smaller sister answers on the graphics card, which is free for a few minutes per visitor per day.
 # While it writes, four processors stay free for his voice.
-main = Llama(hf_hub_download("google/gemma-4-26B-A4B-it-qat-q4_0-gguf", "gemma-4-26B_q4_0-it.gguf"), n_ctx=2048, n_batch=512, n_threads=max(2, min(CPUS, 16) - 4), n_threads_batch=min(CPUS, 16), verbose=False)
+# use_mmap=False keeps all of it in memory; otherwise parts were dropped in a quiet spell and the next answer took 15 seconds.
+main = Llama(hf_hub_download("google/gemma-4-26B-A4B-it-qat-q4_0-gguf", "gemma-4-26B_q4_0-it.gguf"), n_ctx=2048, n_batch=512, n_threads=max(2, min(CPUS, 16) - 4), n_threads_batch=min(CPUS, 16), use_mmap=False, verbose=False)
 main_lock = threading.Lock()
 MODEL = "google/gemma-4-E4B-it"
 tok = AutoTokenizer.from_pretrained(MODEL)
