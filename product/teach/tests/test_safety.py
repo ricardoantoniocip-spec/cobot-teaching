@@ -167,3 +167,66 @@ def test_config_roundtrip(tmp_path):
     p = c.save(tmp_path / "s.json")
     assert safety.SafetyConfig.load(p) == c
     assert safety.SafetyConfig.load(tmp_path / "none.json") == safety.SafetyConfig()
+
+
+def test_button_only_box_and_stop_button_reset():
+    """ESP32 with only the stop button: its heartbeat is enough when button_only is set; the button stops the arm,
+    reset is refused while the button is held and works once it is released; no heartbeat is a stop."""
+    import time
+
+    from retarget import tof
+
+    rd = tof.ToFReader.__new__(tof.ToFReader)  # no serial port: set the fields the thread would set
+    rd.latest, rd.latest_at, rd.stopped, rd.stop_at = None, None, False, None
+    rd.alive_at = time.monotonic()
+    assert safety.ToFSource(rd, safety.SafetyConfig()).state() == "stop"  # heartbeat alone is not enough by default
+    cfg = safety.SafetyConfig(button_only=True)
+    src = safety.ToFSource(rd, cfg)
+    assert src.state() == "ok"
+    g = safety.Guard([src])
+    rd.stopped, rd.stop_at = True, time.monotonic()  # button pressed (and still held)
+    assert g.check()[0] == "stop"
+    assert not g.reset()  # still held: refused
+    rd.stop_at -= 1.0  # released a second ago
+    rd.alive_at = time.monotonic()
+    assert g.reset() and g.check()[0] == "ok"
+    rd.alive_at -= 1.0  # box unplugged
+    assert g.check()[0] == "stop" and "heartbeat" in str(src)
+
+
+def test_reset_does_not_clear_the_stop_word():
+    latch = safety.StopLatch()
+    g = safety.Guard([latch])
+    latch.trip("stop word")
+    assert g.check()[0] == "stop"
+    assert not g.reset()  # only the owner of the latch ("continue") clears it
+
+
+def test_after_a_stop_disconnect_holds_until_a_person_answers():
+    s = Src("ok")
+    r, g, clk = make(s)
+    r.disconnected = False
+    r.disconnect = lambda: setattr(r, "disconnected", True)
+    g.send_action(goal(2.0, grip=5.0))
+    s.st, clk.t = "stop", 0.1
+    g.send_action(goal(10.0, grip=5.0))
+    answers = iter(["o", ""])  # open the gripper, then go limp
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        assert not r.disconnected  # still holding while asking
+        return next(answers)
+
+    g.disconnect(ask=ask, sleep=lambda t: None)
+    assert len(asked) == 2 and r.disconnected
+    assert r.sent[-1]["gripper.pos"] == 100.0 and r.sent[-1]["elbow_flex.pos"] == 0.0  # only the gripper moved
+
+
+def test_normal_end_disconnects_without_asking():
+    r, g, clk = make(Src("ok"))
+    r.disconnected = False
+    r.disconnect = lambda: setattr(r, "disconnected", True)
+    g.send_action(goal(2.0))
+    g.disconnect(ask=lambda p: (_ for _ in ()).throw(AssertionError("asked")))
+    assert r.disconnected
