@@ -1,13 +1,10 @@
 # January follow-ups to the 22 December emails
 
-Drafted 2026-12-26. **NOT approved, nothing sent.** One follow-up each, as a reply in the same email thread, in English. Skip anyone who has replied by then.
+Drafted 2026-12-26. **APPROVED by Ricardo 2026-12-26 11:38 UTC ("I did mean that. [...] only send to the unreplied ones"). Not sent yet.** All go out Tuesday 12 January 2027. One follow-up each, as a reply in the same email thread, in English. Check the inbox first and skip anyone who has replied.
 
-| Day | Who |
-|---|---|
-| Tue 12 January | APELA; Associação Salvador; Irish Motor Neurone Disease Association; MND Scotland |
-| Wed 13 January | Aspire; Spinal Injuries Association; Breelyn Kane Styler |
-| Thu 14 January | Brenna Argall; Tapomayukh Bhattacharjee; Zackory Erickson |
-| Fri 15 January | Alexandre Campeau-Lecours; ALS Canada; Les Turner ALS Foundation |
+**A, associations (8):** APELA; Associação Salvador; Irish Motor Neurone Disease Association; MND Scotland; Aspire; Spinal Injuries Association; ALS Canada; Les Turner ALS Foundation.
+
+**B, researchers (5):** Breelyn Kane Styler; Brenna Argall; Tapomayukh Bhattacharjee; Zackory Erickson; Alexandre Campeau-Lecours.
 
 Left out: MND Association (declined), Nanavati and Pascher (bounced), Reviers (LinkedIn request pending), Raab, AISLA and ARSLA (auto-reply, look again later), Spittel (Germany) and adELA (Spain), where the project's own rule is LinkedIn or calls instead of more email.
 
