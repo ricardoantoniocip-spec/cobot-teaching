@@ -1,0 +1,27 @@
+# Kimmy on the website
+
+A page where visitors talk to Kimmy in a simulation, in English, Dutch and Portuguese. **Live since 2026-12-24 at https://robotonic.eu/kimmy** (docs/decisions/2026-12-24-kimmy-on-website.md). The arm is CAD v7.2 with the three-finger gripper; after changing the arm or the table, run `node test/arm-clearance.cjs OUT_DIR`.
+
+## How it works
+- `public/` is the whole page. It loads nothing from other sites, sets no cookies and works without any account.
+- `public/speech.js` holds every sentence Kimmy can say. `tools/make_voice.py` records them with an open voice model, so talking costs nothing per visit. Change a sentence, then run the script again (`--fix` listens to a finished pack and re-records only the unclear sentences). The recordings are not in git (project files, `kimmy/website-voice/`).
+- `public/app.js`: clear requests and simple chat are understood by word rules on the page. "Stop" always works.
+- `netlify/functions/kimmy.mts` is the optional chat service, off by default. Claude Haiku 5.5 picks which recorded sentence fits and which checked arm command to run. It can't write its own text, so a visitor can't make Kimmy say something we didn't write.
+- Someone who talks about suicide or an emergency gets a fixed answer with 112 at once, without the chat service.
+
+## Limits and privacy
+- Monthly limit: `KIMMY_MONTHLY_ANSWERS` (default 1000). After that the page uses its built-in answers. Also 15 requests a minute per visitor and 40 answers per visit.
+- We never get visitors' voices. The browser turns speech into text, on the device where it can, otherwise at Google or Apple. The page asks before it uses the microphone.
+- We don't store or log what people say. `public/privacy.html` explains it to visitors.
+
+## Going live (only after a yes)
+1. Put the recordings in `public/audio/`, with only the chosen voice. Then set `VOICES` in `app.js` to that one voice and remove the voice button.
+2. Run `sh website-assistive/build_site.sh OUT_DIR`. It puts the home page, the videos and Kimmy together; always deploy that whole folder.
+3. Remove `noindex` from `index.html`, and link the page from robotonic.eu.
+4. For the chat: set `KIMMY_CHAT=on` in Netlify. On credit plans Netlify supplies the Claude key itself (AI Gateway).
+5. Try it on a real iPhone and Android phone, with the microphone, in all three languages.
+
+Watch out: the Netlify free plan has 300 credits a month, shared with robotonic.eu, and every site on the account goes offline when they run out (https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/). One release costs 15 credits, 1 GB of traffic 20, and $1 of Claude 180.
+
+## Tests
+`npm install`, then `npm test` (needs Playwright). Not tested: a real microphone, a real phone, the real chat service, Netlify itself.

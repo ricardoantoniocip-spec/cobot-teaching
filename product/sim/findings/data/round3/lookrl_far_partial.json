@@ -1,0 +1,144 @@
+{
+ "0.32-0.38": {
+  "height_m": 0.236,
+  "pitch_deg": -42.9,
+  "stop_short_m": 0.021,
+  "learned_score": 0.675,
+  "old_score": 0.178,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.625,
+    "mean_score": 0.133,
+    "params": [
+     0.248,
+     -52.276,
+     0.049
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.652,
+    "mean_score": 0.413,
+    "params": [
+     0.247,
+     -45.42,
+     0.021
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.728,
+    "mean_score": 0.588,
+    "params": [
+     0.247,
+     -45.656,
+     0.026
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.578,
+    "mean_score": 0.384,
+    "params": [
+     0.242,
+     -44.698,
+     0.025
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.75,
+    "mean_score": 0.598,
+    "params": [
+     0.238,
+     -44.26,
+     0.019
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.521,
+    "mean_score": 0.354,
+    "params": [
+     0.236,
+     -42.932,
+     0.021
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 20.1
+ },
+ "0.38-0.43": {
+  "height_m": 0.306,
+  "pitch_deg": -39.6,
+  "stop_short_m": 0.119,
+  "learned_score": 0.78,
+  "old_score": 0.46,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.752,
+    "mean_score": 0.249,
+    "params": [
+     0.305,
+     -48.261,
+     0.125
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.872,
+    "mean_score": 0.605,
+    "params": [
+     0.31,
+     -45.248,
+     0.126
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.986,
+    "mean_score": 0.89,
+    "params": [
+     0.308,
+     -41.454,
+     0.133
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.742,
+    "mean_score": 0.612,
+    "params": [
+     0.313,
+     -40.115,
+     0.134
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.924,
+    "mean_score": 0.741,
+    "params": [
+     0.309,
+     -39.748,
+     0.132
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.971,
+    "mean_score": 0.827,
+    "params": [
+     0.306,
+     -39.618,
+     0.119
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 20.4
+ }
+}

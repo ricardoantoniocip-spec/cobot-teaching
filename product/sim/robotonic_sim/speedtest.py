@@ -134,12 +134,14 @@ def run(payload_kg: float = 0.35, video: Path | None = None, shoulder_deg_s: flo
         model.JOINTS[1].speed_deg_s = old
 
 
-def _run(payload_kg: float, video: Path | None) -> dict:
+def _run(payload_kg: float, video: Path | None, segs=None, mjcf: str | None = None, frames: list | None = None,
+         cam_cfg=((0.2, 0.0, 0.25), 1.35, 135, -20)) -> dict:
+    """Run planned segments in MuJoCo. frames: a list to collect rendered RGB frames into (instead of a video)."""
     import mujoco
 
     ik = _ik()
-    segs = plan(ik)
-    m = mujoco.MjModel.from_xml_string(model.to_mjcf(payload_kg=payload_kg))
+    segs = segs if segs is not None else plan(ik)
+    m = mujoco.MjModel.from_xml_string(mjcf or model.to_mjcf(payload_kg=payload_kg))
     d = mujoco.MjData(m)
     tool = m.site("tool").id
     sh = m.joint("shoulder_lift").dofadr[0]
@@ -148,12 +150,13 @@ def _run(payload_kg: float, video: Path | None) -> dict:
     peak = np.zeros(5)
     worst_lag = 0.0
     sat = np.zeros(5)  # ticks at the torque cap
-    renderer, frames = None, []
-    if video:
+    renderer = None
+    if video or frames is not None:
+        frames = frames if frames is not None else []
         renderer = mujoco.Renderer(m, 480, 640)
         cam = mujoco.MjvCamera()
-        cam.lookat[:] = [0.2, 0.0, 0.25]
-        cam.distance, cam.azimuth, cam.elevation = 1.35, 135, -20
+        cam.lookat[:] = cam_cfg[0]
+        cam.distance, cam.azimuth, cam.elevation = cam_cfg[1:]
     rows = []
     for label, ticks, why in segs:
         t0 = d.time

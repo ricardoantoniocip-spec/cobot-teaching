@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talk to Kimmy | Robotonic</title>
+<meta name="description" content="Talk to Kimmy, Robotonic's helping arm, in a simulation: ask for a drink, a banana or your glasses, or just have a chat. English, Dutch and Portuguese.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="https://robotonic.eu/">Robotonic</a>
+  <div id="langs" role="group" aria-label="Language">
+    <button data-l="en" lang="en">English</button><button data-l="nl" lang="nl">Nederlands</button><button data-l="pt" lang="pt">Português</button>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="c" aria-label="Simulation: Kimmy, a robot arm on a table, and a person in a wheelchair"></canvas>
+    <canvas id="overlay"></canvas>
+    <div id="pipFrame"></div><div id="pipLabel"></div>
+    <button id="swap"></button>
+    <div id="status"></div>
+    <div id="loading">Setting the table…</div>
+  </div>
+  <section id="panel">
+    <h1 class="sr">Talk to Kimmy</h1>
+    <div id="talkRow">
+      <button id="talkBtn"></button>
+      <button id="stopBtn"></button>
+    </div>
+    <p id="talkNote" class="hidden" role="status"></p>
+    <button id="soundBtn" class="hidden"></button>
+    <div id="log" aria-live="polite"></div>
+    <div id="inputRow">
+      <input id="say" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Type to Kimmy">
+      <button id="send"></button>
+    </div>
+    <p id="hint"></p>
+    <div id="chips"></div>
+    <div id="tools">
+      <button id="voiceBtn"></button><button id="spk" aria-label="Kimmy's voice on or off"></button>
+      <span id="privacy"><span id="privacyChat"></span><a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a></span>
+    </div>
+  </section>
+</main>
+<dialog id="ask">
+  <h2 id="askH"></h2><p id="askP"></p>
+  <button id="askYes"></button><button id="askNo"></button>
+</dialog>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="speech.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
