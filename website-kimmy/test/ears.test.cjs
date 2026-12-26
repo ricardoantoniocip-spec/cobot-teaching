@@ -5,7 +5,8 @@ const assert = require("node:assert"), http = require("node:http"), fs = require
 const { execFileSync } = require("node:child_process"), { chromium, devices } = require("playwright");
 const ROOT = path.join(__dirname, "../public");
 const TYPE = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".jpg":"image/jpeg", ".webp":"image/webp" };
-const SAID = ["Hey Kimmy", "How are you doing", "I'm good, thank you", "Tell me a joke", "ERROR", "ERROR", "What do you see", "", "ERROR", "I feel a bit lonely today", "Can you get me the banana", "Thank you Kimmy", "What do you see", "Tell me a joke"];
+// after a long gap (a fault, a dead microphone) the visitor says his name again
+const SAID = ["Hey Kimmy", "How are you doing", "I'm good, thank you", "Hey Kimmy, tell me a joke", "ERROR", "ERROR", "What do you see", "", "ERROR", "Hey Kimmy, I feel a bit lonely today", "Can you get me the banana", "Thank you Kimmy", "What do you see", "Hey Kimmy, tell me a joke"];
 let turn = 0; const wavs = [];
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]), json = v => r.writeHead(200, { "content-type":"application/json" }).end(JSON.stringify(v));
@@ -52,7 +53,7 @@ const server = http.createServer((q, r) => {
   while (turn <= SAID.length && Date.now() - start < 170000) await new Promise(r => setTimeout(r, 500));
   const log = await p.evaluate(() => [...document.querySelectorAll("#log .me, #log .bot")].map(e => e.textContent)), w = await p.evaluate(() => __w);
   console.log(log.join("\n")); console.log(JSON.stringify(w), Math.round((Date.now() - start)/1000) + " s");
-  const real = SAID.filter(t => t && t !== "ERROR");
+  const real = SAID.filter(t => t && t !== "ERROR").map(t => ({ "Hey Kimmy":"Kimmy", "Thank you Kimmy":"Thank you", "Hey Kimmy, tell me a joke":"tell me a joke", "Hey Kimmy, I feel a bit lonely today":"I feel a bit lonely today" })[t] || t);      // his name isn't shown
   assert.deepEqual(log.filter(t => t.startsWith("You ")).map(t => t.slice(4)), real, "every sentence arrives, in order");
   assert.ok(log.filter(t => t.startsWith("Kimmy ")).length >= real.length, "every sentence gets an answer");
   assert.deepEqual(w.bad, []); assert.deepEqual(errors, []);

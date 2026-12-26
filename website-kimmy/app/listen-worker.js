@@ -1,7 +1,10 @@
 // Turns speech into text on the visitor's own device: a Kroko streaming zipformer (https://huggingface.co/Banafo/Kroko-ASR,
 // CC BY-SA) run by ONNX Runtime Web. Nothing that is said leaves the device; only the model comes in, once.
 //   in:  { load:"en" }                 out: { progress:0..1 }, then { ready:"en" } or { failed:"..." }
-//   in:  { id, sound:Float32Array }    out: { id, text } or { id, failed }        (16 kHz, one channel)
+//   in:  { begin:u }                   a new sentence starts: forget the last one
+//        { u, sound:Float32Array }     its sound, piece by piece (16 kHz, one channel); it is understood while it comes in
+//        { u, peek:true }              what is it so far, as if it ended here?
+//   out: { u, text, last, at, peek }   the words so far; last: when the last word was said, at: how much sound went into this answer (ms), peek: it was asked for
 import * as ort from "./vendor/ort.wasm.min.mjs";
 import { MODELS } from "./models.js";
 ort.env.wasm.numThreads = 1;                               // the plain engine: no special web server settings, no threads
@@ -40,7 +43,7 @@ async function load(lang) {
   const make = () => ort.InferenceSession.create(parts.shift(), { executionProviders:["wasm"] });
   const encoder = await make(), decoder = await make(), joiner = await make(), info = encoder.inputMetadata;
   net = { encoder, decoder, joiner, words, chunk:info.find(i => i.name === "x").shape[1], states:info.filter(i => i.name !== "x") };
-  await hear(new Float32Array(RATE));                      // the first run is the slow one: do it before anyone waits for it
+  const s = await fresh(); s.pcm = new Float32Array(RATE); await peek(s);      // the first run is the slow one: do it before anyone waits for it
 }
 
 // ---------- Sound to features: the same log-mel filter bank as Kaldi, which the models were trained on ----------
@@ -60,45 +63,56 @@ function power(re) {                                       // |FFT|^2 of a real 
   }
   return re.map((r, k) => r * r + im[k] * im[k]);
 }
-function features(x) {
-  const n = Math.floor((x.length + HOP / 2) / HOP), out = new Float32Array(n * MELS), at = i => { while (i < 0 || i >= x.length) i = i < 0 ? -i - 1 : 2 * x.length - 1 - i; return x[i]; };
-  for (let f = 0; f < n; f++) {
-    const s = Math.floor(HOP * (f + .5) - WIN / 2), a = new Float64Array(FFT); let mean = 0;
-    for (let i = 0; i < WIN; i++) mean += a[i] = at(s + i);
-    mean /= WIN; for (let i = 0; i < WIN; i++) a[i] -= mean;
-    for (let i = WIN - 1; i > 0; i--) a[i] -= .97 * a[i - 1];
-    a[0] -= .97 * a[0]; for (let i = 0; i < WIN; i++) a[i] *= windowed[i];
-    const p = power(a); bank.forEach((w, m) => { let e = 0; for (const [k, v] of w) e += p[k] * v; out[f * MELS + m] = Math.log(Math.max(e, 1.1920929e-7)); });
-  }
-  return { n, out };
+function frame(x, f, out, o) {                            // frame f of the sound x; past the ends the sound is mirrored
+  const s = Math.floor(HOP * (f + .5) - WIN / 2), a = new Float64Array(FFT), at = i => { while (i < 0 || i >= x.length) i = i < 0 ? -i - 1 : 2 * x.length - 1 - i; return x[i]; }; let mean = 0;
+  for (let i = 0; i < WIN; i++) mean += a[i] = at(s + i);
+  mean /= WIN; for (let i = 0; i < WIN; i++) a[i] -= mean;
+  for (let i = WIN - 1; i > 0; i--) a[i] -= .97 * a[i - 1];
+  a[0] -= .97 * a[0]; for (let i = 0; i < WIN; i++) a[i] *= windowed[i];
+  const p = power(a); bank.forEach((w, m) => { let e = 0; for (const [k, v] of w) e += p[k] * v; out[o + m] = Math.log(Math.max(e, 1.1920929e-7)); });
 }
 
 // ---------- Features to words ----------
 const dims = i => i.shape.map(d => typeof d === "number" ? d : 1);
-async function hear(sound) {
-  const { encoder, decoder, joiner, words, chunk, states } = net, hop = chunk - 13;         // 13 frames of every chunk belong to the next one
-  const frames = Math.ceil((sound.length / HOP + 100 - 13) / hop) * hop + 13;             // a second of silence at the end, or the last letters go missing
-  const x = new Float32Array(frames * HOP); x.set(sound); const { out } = features(x);
-  let state = {}; for (const i of states) { const d = dims(i), n = d.reduce((a, b) => a * b, 1); state[i.name] = new ort.Tensor(i.type, i.type === "int64" ? new BigInt64Array(n) : new Float32Array(n), d); }
-  const said = [], context = async () => (await decoder.run({ y:new ort.Tensor("int64", BigInt64Array.from([said.at(-2) ?? (said.length ? BLANK : -1), said.at(-1) ?? BLANK].map(BigInt)), [1, 2]) })).decoder_out;
-  let ctx = await context();
-  for (let f = 0; f + chunk <= frames; f += hop) {
-    const r = await encoder.run({ x:new ort.Tensor("float32", out.slice(f * MELS, (f + chunk) * MELS), [1, chunk, MELS]), ...state });
-    state = Object.fromEntries(states.map(i => [i.name, r["new_" + i.name]]));
-    const [, n, d] = r.encoder_out.dims;
-    for (let t = 0; t < n; t++) {
-      const { logit } = await joiner.run({ encoder_out:new ort.Tensor("float32", r.encoder_out.data.slice(t * d, (t + 1) * d), [1, d]), decoder_out:ctx });
-      const l = logit.data; let best = 0; for (let i = 1; i < l.length; i++) if (l[i] > l[best]) best = i;
-      if (best !== BLANK && best !== UNK) { said.push(best); ctx = await context(); }
-    }
-  }
-  return said.map(i => words[i]).join("").replace(/▁/g, " ").trim();
+async function context(said) {
+  const y = BigInt64Array.from([said.at(-2) ?? (said.length ? BLANK : -1), said.at(-1) ?? BLANK].map(BigInt));
+  return (await net.decoder.run({ y:new ort.Tensor("int64", y, [1, 2]) })).decoder_out;
 }
+async function fresh() {
+  const state = {}; for (const i of net.states) { const d = dims(i), n = d.reduce((a, b) => a * b, 1); state[i.name] = new ort.Tensor(i.type, i.type === "int64" ? new BigInt64Array(n) : new Float32Array(n), d); }
+  return { state, said:[], times:[], ctx:await context([]), pcm:new Float32Array(0), next:0 };       // next: the first frame that hasn't been used
+}
+async function step(s) {                                   // one chunk of sound to words (1.28 s)
+  const { encoder, joiner, chunk, states } = net, x = new Float32Array(chunk * MELS); for (let f = 0; f < chunk; f++) frame(s.pcm, s.next + f, x, f * MELS);
+  const r = await encoder.run({ x:new ort.Tensor("float32", x, [1, chunk, MELS]), ...s.state }), [, n, d] = r.encoder_out.dims, hop = chunk - 13;       // 13 frames of every chunk belong to the next one
+  s.state = Object.fromEntries(states.map(i => [i.name, r["new_" + i.name]]));
+  for (let t = 0; t < n; t++) {
+    const { logit } = await joiner.run({ encoder_out:new ort.Tensor("float32", r.encoder_out.data.slice(t * d, (t + 1) * d), [1, d]), decoder_out:s.ctx });
+    const l = logit.data; let best = 0; for (let i = 1; i < l.length; i++) if (l[i] > l[best]) best = i;
+    if (best !== BLANK && best !== UNK) { s.said.push(best); s.times.push((s.next + t * hop / n) * 10); s.ctx = await context(s.said); }
+  }
+  s.next += hop;
+}
+async function peek(s) {                                   // finish a copy with a second of silence, or the last letters go missing; the real one goes on listening
+  const c = { ...s, said:[...s.said], times:[...s.times] }, hop = net.chunk - 13, frames = s.next + Math.max(1, Math.ceil((s.pcm.length / HOP + 100 - 13 - s.next) / hop)) * hop + 13;
+  c.pcm = new Float32Array(frames * HOP); c.pcm.set(s.pcm);
+  while (c.next + net.chunk <= frames) await step(c);
+  return c;
+}
+const text = s => s.said.map(i => net.words[i]).join("").replace(/▁/g, " ").trim();
+const tell = (u, s, at, peek) => { const w = s.said.findLastIndex(i => /[\p{L}\d]/u.test(net.words[i])); postMessage({ u, text:text(s), last:w < 0 ? 0 : s.times[w], at, peek }); };      // a full stop is not a word
 
-let line = Promise.resolve();                              // one thing at a time
+let line = Promise.resolve(), cur = null, u = 0;           // one thing at a time
 onmessage = ({ data:m }) => { line = line.then(async () => {
   try {
-    if (m.load) { await load(m.load); postMessage({ ready:m.load }); }
-    else postMessage({ id:m.id, text:await hear(m.sound) });
-  } catch (e) { postMessage({ id:m.id, failed:String(e && e.message || e) }); }
+    if (m.load) { await load(m.load); cur = null; postMessage({ ready:m.load }); }
+    else if (m.begin) { cur = await fresh(); u = m.begin; }
+    else if (m.u === u && cur) {
+      if (m.sound) {
+        const all = new Float32Array(cur.pcm.length + m.sound.length); all.set(cur.pcm); all.set(m.sound, cur.pcm.length); cur.pcm = all; let more = false;
+        while ((cur.next + net.chunk + 1) * HOP + WIN / 2 <= all.length) { await step(cur); more = true; }
+        if (more) tell(u, cur, cur.next * 10, false);
+      } else tell(u, await peek(cur), cur.pcm.length / RATE * 1000, true);
+    }
+  } catch (e) { postMessage({ u:m.u || m.begin, failed:String(e && e.message || e) }); }
 }); };

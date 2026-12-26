@@ -10,9 +10,9 @@ const TALK = {
   pt:[["pt_alba_0", /maçã/], ["pt_michael_4", /./], ["pt_alba_8", /./], ["pt_michael_9", /./], ["pt_alba_2", /banana/], ["pt_alba_6", /lugar/], ["pt_michael_5", /Vejo/]],
 }[LANG];
 const AI = {                                             // open questions, typed: [question, right answer online, made-up answer offline]
-  en:["What is the capital of Portugal?", /Lisbon/, "The capital of Portugal is Lisbon.", "What is the weather like today?", /degrees/, /Funchal/],
-  nl:["Wat is de hoofdstad van Portugal?", /Lissabon/, "De hoofdstad van Portugal is Lissabon.", "Wat voor weer wordt het vandaag?", /graden/, /Funchal/],
-  pt:["Qual é a capital de Portugal?", /Lisboa/, "A capital de Portugal é Lisboa.", "Como está o tempo hoje?", /graus?/, /Funchal/],
+  en:["What is the capital of Portugal?", /Lisbon/, "The capital of Portugal is Lisbon.", "What is the weather like today?", /degrees/, /Funchal/, "Have you been there?"],
+  nl:["Wat is de hoofdstad van Portugal?", /Lissabon/, "De hoofdstad van Portugal is Lissabon.", "Wat voor weer wordt het vandaag?", /graden/, /Funchal/, "Ben je er geweest?"],
+  pt:["Qual é a capital de Portugal?", /Lisboa/, "A capital de Portugal é Lisboa.", "Como está o tempo hoje?", /graus?/, /Funchal/, "Já lá esteve?"],
 }[LANG];
 const ONLINE = /^https:/.test(ROOT);
 const TYPE = { ".html":"text/html", ".js":"text/javascript", ".mjs":"text/javascript", ".wasm":"application/wasm", ".css":"text/css", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png" };
@@ -37,8 +37,9 @@ const server = http.createServer((q, r) => {
       if (r.request().method() === "POST") { job = [u.split("/").pop(), JSON.parse(r.request().postDataJSON().data[0] || "{}")]; if (job[0] !== "hello") asked.push(job); return r.fulfill({ headers:json, json:{ event_id:"1" } }); }
       const [what, q] = job, v = what === "hello" ? { en:mp3, nl:mp3, pt:mp3 } : what === "weather" ? { lang:q.lang, say:`Funchal ${Math.round(q.now)}, ${Math.round(q.high)} ${{ en:"degrees", nl:"graden", pt:"graus" }[q.lang]}, ${q.sky}.`, audio:mp3 }
         : /weather|weer|tempo/.test(q.text) ? { lang:q.lang, weather:{ place:"Funchal", lat:32.67, lon:-16.93, day:"today" } } : { lang:q.lang, say:AI[2], audio:mp3 };
-      if (what === "ask") await new Promise(f => setTimeout(f, 3200));
-      r.fulfill({ headers:{ ...json, "content-type":"text/event-stream" }, body:`event: heartbeat\ndata: null\n\nevent: complete\ndata: ${JSON.stringify([JSON.stringify(v)])}\n\n` });
+      if (what === "talk") await new Promise(f => setTimeout(f, 1500));
+      const piece = (e, x) => `event: ${e}\ndata: ${JSON.stringify([JSON.stringify(x)])}\n\n`;       // an answer comes in two sentences
+      r.fulfill({ headers:{ ...json, "content-type":"text/event-stream" }, body:"event: heartbeat\ndata: null\n\n" + (what === "talk" && v.say ? piece("generating", v) + piece("generating", { ...v, say:AI[6] }) + piece("complete", { ...v, say:AI[6] }) : piece("complete", v)) });
     });
     await p.route("https://api.met.no/**", r => r.fulfill({ headers:json, json:{ properties:{ timeseries:[0, 1, 2].map(i => ({ time:new Date(Date.now() + i * 60000).toISOString(), data:{ instant:{ details:{ air_temperature:17 + i } }, next_1_hours:{ summary:{ symbol_code:"rain" }, details:{ precipitation_amount:.4 } } } })) } } }));
   }
@@ -68,6 +69,7 @@ const server = http.createServer((q, r) => {
   let t0 = Date.now(); await p.tap("#askYes");
   const slow = [];
   for (const [f, want] of TALK) {
+    await p.waitForTimeout(1500);                          // his answer has started by now: he doesn't listen while he talks
     await p.waitForFunction(() => __w.open && document.getElementById("talkBtn").classList.contains("listening") && !__kim.state().busy, null, { timeout:90000 });
     if (t0) { console.log(LANG, "ready after", Date.now() - t0, "ms"); t0 = 0; }
     const n = await p.locator("#log .bot").count(), t = Date.now(); await p.evaluate(b => __w.speak(b), sound(f));
@@ -75,6 +77,13 @@ const server = http.createServer((q, r) => {
     const [me, bot] = await p.evaluate(n => [[...document.querySelectorAll("#log .me")].pop().textContent, document.querySelectorAll("#log .bot")[n].textContent], n);
     console.log(`${LANG}  ${me}  ->  ${bot}`); assert.match(bot, want);
   }
+  // Nobody talks to him any more. What other people say in the room is not for him, until someone says his name.
+  await p.waitForTimeout(1500); await p.waitForFunction(() => __w.open && !__kim.state().busy && !__kim.state().speaking && /Kimmy/.test(document.getElementById("talkBtn").textContent), null, { timeout:60000 });      // the button says how to call him
+  const lines = () => p.locator("#log > *").count(), quiet = await lines(), sent = asked.length;
+  if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}-wake.png` });
+  for (const f of [TALK[2][0], TALK[4][0]]) { await p.evaluate(b => __w.speak(b), sound(f)); await p.waitForTimeout(6000); }
+  assert.equal(await lines(), quiet, "nothing shown and nothing answered without his name"); assert.equal(asked.length, sent, "and nothing sent"); assert.equal(await p.inputValue("#say"), "");
+  await p.evaluate(b => __w.speak(b), sound(TALK[0][0])); await p.waitForFunction(n => document.querySelectorAll("#log > *").length > n, quiet, { timeout:15000 }); console.log(LANG, "ignored two sentences without his name, answered the one with it");
   if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}-talk.png` });
   await p.tap("#talkBtn"); assert.equal(await p.evaluate(() => __w.open), false, "lets go of the microphone");
   // The AI: not a word goes out before a yes; after a no he uses his own sentences; after a yes he answers, in his own voice.
@@ -85,7 +94,7 @@ const server = http.createServer((q, r) => {
   let a = await say(AI[0]); await p.waitForSelector("#ai[open]"); assert.match(await p.textContent("#aiP"), /AI|IA/); assert.match(await p.textContent("#aiP"), /16/); if (SHOTS) await p.screenshot({ path:`${SHOTS}/app-${LANG}-ai.png` });
   await p.waitForTimeout(400); assert.equal(asked.length, before, "nothing sent before the yes"); await p.click("#aiNo"); await a.answered; assert.doesNotMatch(await last(), AI[1]); assert.equal(asked.length, before, "nothing sent after a no");
   await open(); await p.click(`#langs [data-l=${LANG}]`); await brainAwake();
-  a = await say(AI[0]); await p.click("#aiYes"); console.log(LANG, "AI after", await a.answered, "ms:", await last()); assert.match(await last(), AI[1]);
+  a = await say(AI[0]); await p.click("#aiYes"); console.log(LANG, "AI after", await a.answered, "ms:", await last()); assert.match(await last(), AI[1]); if (!ONLINE) await p.waitForFunction(t => [...document.querySelectorAll("#log .bot")].pop().textContent.endsWith(t), AI[6], { timeout:9000 });
   a = await say(AI[3]); console.log(LANG, "weather after", await a.answered, "ms:", await last()); assert.match(await last(), AI[4]); assert.match(await last(), AI[5]);
   if (!ONLINE) assert.deepEqual(Object.keys(asked[before][1]).sort(), ["history", "lang", "now", "text", "zone"]);
   await p.waitForFunction(() => !__kim.state().speaking, null, { timeout:30000 }); assert.deepEqual(await p.evaluate(() => __kim.missed), [], "every sentence has his own voice");

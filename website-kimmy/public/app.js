@@ -627,7 +627,8 @@ function taskGrip(open) {
 // Strong stop words stop anywhere; "para" (pt) and "wait" are everyday words too, so only in a short sentence or first.
 const STOP_RE = /\b(stop|halt|freeze|pare|parar|stopp|wacht)\b/i;
 function plain(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
-const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ola|oi)\s+)?(kimmy|kimmie|kimi|kimmi|kimy|kimie|kimim|kimey|kim|hoichemie)\b[\s,!.?]*/i;
+// His name, also the way speech recognition tends to spell it; the odd ones only after a greeting.
+const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ol[aá]|oi)[\s,]+(?:kim\w*|quim\w*|quin[oa]|kin[oy]|kiwi|kemi|chimi|jimm?[yi]e?|timm?[yi]e?)|\w{0,4}kimm?(?:y|i|ie|ey|e|im|mie)?|quimm?[iy]|hoichemie|o\s?la\s?[qk]u?im\w*)\b[\s,!.?]*/i;
 function isStop(text) {
   if (STOP_RE.test(text)) return true;
   const w = plain(text.replace(WAKE_RE, " ")).split(" ").filter(Boolean);
@@ -802,14 +803,15 @@ const FOR_AI = ["weather", "time", "music", "football", "joke", "song", "good_da
 async function askAI(text) {
   if (!chatOn || asked >= 40) return null;     // a visit is long over by then; protects the monthly limit
   asked++;
-  let slow; if (chatOpen) slow = setTimeout(async () => { const l = lang, t = LINES.thinking[l]; if (await clip(l, t) && busyText && !stopped) speakOut(t); }, 2500);   // so a longer wait isn't silent
+  let slow; if (chatOpen) slow = setTimeout(async () => { const l = lang, t = LINES.thinking[l]; if (await clip(l, t) && busyText && !stopped) speakOut(t); }, 4500);   // so a longer wait isn't silent
   try {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), chatOpen ? 25000 : 9000);
-    const r = await fetch("/api/kimmy", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify({
+    const q = {
       text:text.slice(0, 300), lang, history:history.slice(-9, -1).map(h => ({ who:h.who, text:h.text.slice(0, 200) })),
       now:new Date().toLocaleString(REC_LANG[lang], { weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }), zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-      holding:holding ? holding.key : null, seen:OBJECTS.filter(o => o.seen && o !== holding).map(o => o.key) }) });
-    clearTimeout(t);
+      holding:holding ? holding.key : null, seen:OBJECTS.filter(o => o.seen && o !== holding).map(o => o.key) };
+    const r = chatAsk ? null : await fetch("/api/kimmy", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify(q) }), own = chatAsk && await chatAsk(q, ctl.signal);
+    clearTimeout(t); if (chatAsk) return own;
     if (!r.ok) return null;
     const v = await r.json();
     if (v.off) { chatOn = false; showPrivacy(); return null; }
@@ -847,27 +849,36 @@ async function handle(text) {
   const cmds = v && Array.isArray(v.commands) ? v.commands : [];
   if (v && ["en", "nl", "pt"].includes(v.lang)) lang = v.lang;
   if (cmds.length) return obey(cmds);
-  if (v && typeof v.say === "string" && v.say) { if (v.audio) withAnswer[lang + v.say] = v.audio; return bot(v.say); }
+  if (v && typeof v.say === "string" && v.say) { if (v.audio) withAnswer[lang + v.say] = v.audio; const b = bot(v.say); if (v.next) sayOn(v, b, lang); return; }
   if (!ids.length) return simple();
   offer = ids.map(id => LINES[id].offer).find(Boolean) || null; offerAt = Date.now();
   bot(ids.map(id => LINES[id][lang]).join(" "));
 }
 
+async function sayOn(v, bubble, l) {                    // the rest of his answer comes sentence by sentence, while he says the first
+  const mine = cut, said = history.at(-1); waiting++;
+  for (let p; cut === mine && (p = await v.next()) && cut === mine;) {
+    if (p.audio) withAnswer[l + p.say] = p.audio;
+    bubble.append(" " + p.say); said.text += " " + p.say; log.scrollTop = log.scrollHeight; speakOut(p.say, l);
+  }
+  waiting--; chain = chain.then(talked);
+}
+
 // ---------- Page ----------
 const UI = {
-  en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", camOn:"Show his camera", camOff:"Hide his camera", room:"The room", you:"You",
+  en:{ talk:"Talk to Kimmy", listening:"Listening… tap to end", wake:"Say “Hey Kimmy”… tap to end", speaking:"Kimmy is talking…", send:"Send", type:"Or type: can you get me the juice?", stop:"STOP", go:"Go on", idle:"Ready", thinking:"Thinking…", stoppedWord:"Kimmy stands still.", big:"See through his camera", small:"See the room", cam:"His camera", camOn:"Show his camera", camOff:"Hide his camera", room:"The room", you:"You",
     hint:"Kimmy is an AI, not a person: a robot arm in a simulation, with a computer-made voice. Try one of these:",
     chips:["Hey Kimmy, can you get me the glass?", "Can you bring me the banana?", "Where is the water bottle?", "Turn around and look behind you", "Put it back, please", "Can you get me my glasses?", "What do you see?", "Tell me a joke", "I feel a bit lonely today", "Any messages for me?"],
     aiH:"Before Kimmy answers", aiP:"Kimmy is an AI, not a person, and his voice is made by a computer. For open questions he needs your yes.", aiYes:"Yes, that's fine", aiNo:"No, keep it simple", askH:"Before you talk", opening:"Opening the microphone…", hearing:"I hear you…", again:"I didn't catch that. Please say it again.", earsOff:"I can't listen any more this month. Typing still works.", micLost:"I lost the microphone. Tap Talk to Kimmy to try again.", askOwn:"Kimmy is an AI with a computer-made voice, not a person. This page records each sentence you say. It goes through our web host to Google, which turns it into text. We don't keep your voice. Google says it keeps it for up to 55 days, only to check for misuse.",
     askP:"Kimmy is an AI with a computer-made voice, not a person. Your browser turns your voice into text. Depending on your browser, Google or Apple may do that on their servers. We never receive or keep your voice.", askLocal:"Kimmy is an AI with a computer-made voice, not a person. Your browser turns your voice into text on this device. We never receive or keep your voice.", askChat:" The text is then sent to Claude, an AI service in the United States, so Kimmy can answer. We don't store it. Please don't share private or medical details. Under 16? Ask a parent first. You can stop at any time.", askYes:"Use the microphone", askNo:"I'd rather type",
     typeChat:"What you say or type here goes to an AI service (Claude) so Kimmy can answer. We don't store it. ", noMic:"This browser can't listen. Typing works, or open this page in Chrome, Edge or Safari.", denied:"The microphone is blocked for this page. Allow it in your browser's settings, or type instead.", noSound:"No sound? Turn the volume up, then tap here.", call:"(Simulation: the real arm would now ring someone. Nobody is being called.)", help:"Real help: call 112, or find a helpline at findahelpline.com." },
-  nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", camOn:"Toon zijn camera", camOff:"Verberg zijn camera", room:"De kamer", you:"Jij",
+  nl:{ talk:"Praat met Kimmy", listening:"Ik luister… tik om te eindigen", wake:"Zeg “Hé Kimmy”… tik om te eindigen", speaking:"Kimmy praat…", send:"Stuur", type:"Of typ: kun je mijn sap pakken?", stop:"STOP", go:"Ga verder", idle:"Klaar", thinking:"Even denken…", stoppedWord:"Kimmy staat stil.", big:"Kijk door zijn camera", small:"Bekijk de kamer", cam:"Zijn camera", camOn:"Toon zijn camera", camOff:"Verberg zijn camera", room:"De kamer", you:"Jij",
     hint:"Kimmy is een AI, geen mens: een robotarm in een simulatie, met een computerstem. Probeer een van deze:",
     chips:["Hé Kimmy, kun je mijn glas pakken?", "Breng me de banaan", "Waar is de waterfles?", "Draai je om en kijk achter je", "Zet het maar terug", "Kun je mijn bril pakken?", "Wat zie je?", "Vertel een grap", "Ik voel me een beetje eenzaam", "Heb ik berichten?"],
     aiH:"Voordat Kimmy antwoordt", aiP:"Kimmy is een AI, geen mens, en zijn stem komt uit een computer. Voor open vragen heeft hij je toestemming nodig.", aiYes:"Ja, dat is goed", aiNo:"Nee, houd het simpel", askH:"Voordat je praat", opening:"De microfoon gaat aan…", hearing:"Ik hoor je…", again:"Dat verstond ik niet. Zeg het nog eens.", earsOff:"Ik kan deze maand niet meer luisteren. Typen werkt nog wel.", micLost:"Ik ben de microfoon kwijt. Tik op Praat met Kimmy om het opnieuw te proberen.", askOwn:"Kimmy is een AI met een computerstem, geen mens. Deze pagina neemt elke zin op die je zegt. Die gaat via onze webhost naar Google, die er tekst van maakt. Wij bewaren je stem niet. Google zegt de opname hooguit 55 dagen te bewaren, alleen om misbruik op te sporen.",
     askP:"Kimmy is een AI met een computerstem, geen mens. Je browser zet je stem om in tekst. Afhankelijk van je browser gebeurt dat bij Google of Apple. Wij ontvangen of bewaren je stem nooit.", askLocal:"Kimmy is een AI met een computerstem, geen mens. Je browser zet je stem op dit apparaat om in tekst. Wij ontvangen of bewaren je stem nooit.", askChat:" De tekst gaat daarna naar Claude, een AI-dienst in de Verenigde Staten, zodat Kimmy kan antwoorden. Wij slaan die niet op. Deel geen privé- of medische gegevens. Jonger dan 16? Vraag het eerst aan je ouders. Je kunt altijd stoppen.", askYes:"Gebruik de microfoon", askNo:"Ik typ liever",
     typeChat:"Wat je hier zegt of typt gaat naar een AI-dienst (Claude) zodat Kimmy kan antwoorden. Wij slaan het niet op. ", noMic:"Deze browser kan niet luisteren. Typen werkt, of open deze pagina in Chrome, Edge of Safari.", denied:"De microfoon is geblokkeerd voor deze pagina. Sta hem toe in je browser, of typ.", noSound:"Geen geluid? Zet het volume hoger en tik hier.", call:"(Simulatie: de echte arm zou nu iemand bellen. Er wordt niemand gebeld.)", help:"Echte hulp: bel 112, of praat met 113 (0800-0113, 113.nl)." },
-  pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", camOn:"Mostrar a câmara dele", camOff:"Esconder a câmara dele", room:"A sala", you:"Você",
+  pt:{ talk:"Falar com o Kimmy", listening:"A ouvir… toque para terminar", wake:"Diga “Olá Kimmy”… toque para terminar", speaking:"O Kimmy está a falar…", send:"Enviar", type:"Ou escreva: pode trazer-me o sumo?", stop:"PARAR", go:"Continuar", idle:"Pronto", thinking:"A pensar…", stoppedWord:"O Kimmy está quieto.", big:"Ver pela câmara dele", small:"Ver a sala", cam:"A câmara dele", camOn:"Mostrar a câmara dele", camOff:"Esconder a câmara dele", room:"A sala", you:"Você",
     hint:"O Kimmy é uma IA, não uma pessoa: um braço robótico numa simulação, com voz de computador. Experimente:",
     chips:["Olá Kimmy, pode trazer-me o copo?", "Traga-me a banana, por favor", "Onde está a garrafa de água?", "Vire-se e olhe para trás", "Pode pôr no lugar", "Traga-me os óculos", "O que vê?", "Conte uma piada", "Hoje sinto-me um pouco sozinho", "Tenho mensagens?"],
     aiH:"Antes de o Kimmy responder", aiP:"O Kimmy é uma IA, não uma pessoa, e a voz dele é feita por um computador. Para perguntas abertas, precisa da sua autorização.", aiYes:"Sim, pode ser", aiNo:"Não, só o simples", askH:"Antes de falar", opening:"A ligar o microfone…", hearing:"Estou a ouvi-lo…", again:"Não percebi. Diga outra vez, por favor.", earsOff:"Este mês já não consigo ouvir mais. Pode continuar a escrever.", micLost:"Perdi o microfone. Toque em Falar com o Kimmy para tentar de novo.", askOwn:"O Kimmy é uma IA com voz de computador, não uma pessoa. Esta página grava cada frase que diz. A gravação passa pelo nosso alojamento web até à Google, que a transforma em texto. Nós não guardamos a sua voz. A Google diz que a guarda até 55 dias, só para detetar abusos.",
@@ -880,14 +891,15 @@ let hear = "en";                                         // the page's and the m
 const T = k => UI[hear][k];
 
 const log = $("log");
-function add(cls, who, text) { const d = document.createElement("div"); d.className = "msg " + cls; if (who) { const b = document.createElement("b"); b.textContent = who + " "; d.appendChild(b); } d.appendChild(document.createTextNode(text)); log.appendChild(d); while (log.children.length > 200) log.firstChild.remove(); log.scrollTop = log.scrollHeight; }
+function add(cls, who, text) { const d = document.createElement("div"); d.className = "msg " + cls; if (who) { const b = document.createElement("b"); b.textContent = who + " "; d.appendChild(b); } d.appendChild(document.createTextNode(text)); log.appendChild(d); while (log.children.length > 200) log.firstChild.remove(); log.scrollTop = log.scrollHeight; return d; }
 function remember(who, text) { history.push({ who, text }); if (history.length > 20) history.shift(); }
 let lastHeard = -1e9;                                    // when the microphone last picked up words
 function me(t) { add("me", T("you"), t); remember("me", t); if (performance.now() > person.talkUntil - 300 && performance.now() - lastHeard > 1500) personSays(t); }
 function sys(t) { add("sys", "", t); }
 function bot(t) {
-  add("bot", "Kimmy", t); remember("bot", t); speakOut(t);
+  const b = add("bot", "Kimmy", t); remember("bot", t); speakOut(t);
   if (t === LINES.crisis[lang] || t === LINES.emergency[lang]) sys(UI[lang].help);
+  return b;
 }
 // The arm's step names are English only: other languages see just the page's own words.
 function setStatus(t) { $("status").textContent = hear === "en" || Object.values(UI[hear]).includes(t) ? t : ""; }
@@ -911,7 +923,8 @@ function setLang(l) {
   if (convo && rec && recOn) { try { rec.abort(); } catch (e) {} }   // onend restarts it in the new language
 }
 for (const b of document.querySelectorAll("#langs button")) b.addEventListener("click", () => setLang(b.dataset.l));
-function setChat(v) { chatOn = !!(v && v.chat); chatOpen = !!(v && v.open); showPrivacy(); }
+let chatAsk = null;                                      // the free app's own way to ask, which gives the answer sentence by sentence
+function setChat(v) { if (v && v.ask) chatAsk = v.ask; chatOn = !!(v && v.chat); chatOpen = !!(v && v.open); showPrivacy(); }
 function showPrivacy() { $("privacyChat").textContent = chatOn ? T("typeChat") : ""; }
 fetch("/api/kimmy").then(r => r.ok ? r.json() : null).then(v => { setChat(v); }).catch(() => {});
 
@@ -981,9 +994,9 @@ async function speakOnce(t, l) {
     $("soundBtn").classList.toggle("hidden", ok);
   }
 }
-function speakOut(t) {
+function speakOut(t, l = lang) {
   if (!ttsOn || !t) return;
-  const l = lang, asked = cut; clip(l, t); waiting++;
+  const asked = cut; clip(l, t); waiting++;
   chain = chain.then(async () => {
     while (performance.now() < person.talkUntil || ears && ears.midSentence()) await sleep(60);      // let the person finish first
     waiting--;
@@ -994,9 +1007,12 @@ function speakOut(t) {
       try { await speakOnce(t, l); } catch (e) {}
       speaking = false;
     }
-    if (waiting || !held) return;                          // more to say: the microphone stays closed
-    held = false; if (convo) loud(false); await sleep(250); if (!speaking) resumeListening();
+    await talked();
   });
+}
+async function talked() {
+  if (waiting || !held) return;                            // more to say: the microphone stays closed
+  held = false; if (convo) loud(false); await sleep(250); awake(8000); justTalked = true; if (!speaking) resumeListening();
 }
 function labels() {
   $("spk").textContent = ttsOn ? "🔊" : "🔈"; $("spk").setAttribute("aria-pressed", String(ttsOn));
@@ -1023,13 +1039,39 @@ let ears = null, canHear = false;                        // canHear: our own spe
 const askHear = () => fetch("/api/hear").then(r => r.ok ? r.json() : null).then(v => { canHear = !!(v && v.hear) && !!(navigator.mediaDevices && window.AudioWorkletNode); }).catch(() => {});
 askHear();
 const ownEars = () => canHear && (APPLE_TOUCH || !SR);
+// Who is he being spoken to by? Not by voice: he never recognises whose voice it is (Ricardo's choice, 26 Dec 2026). He answers after his name,
+// and for a few seconds after a tap on the button or after his own words, so a talk goes on without the name. Then only to a voice about as
+// loud as the one that called him, and louder than the room. Whatever isn't for him is dropped: not shown, not kept, not sent anywhere.
+let awakeUntil = 0, near = 0, wakeTimer = 0, justTalked = false;
+function awake(ms) { awakeUntil = Math.max(awakeUntil, performance.now() + ms); clearTimeout(wakeTimer); wakeTimer = setTimeout(() => { if (convo && !speaking && $("talkBtn").classList.contains("listening") && !$("talkBtn").classList.contains("hearing")) setTalk("listening"); }, awakeUntil - performance.now() + 50); }
+const sentences = t => t.match(/[^.?!]+[.?!]*/g) || [];
+function forHim(t, v = {}) {                              // the part that is meant for him, or null
+  const m = WAKE_RE.exec(t);
+  if (!m) return (v.began || performance.now()) < awakeUntil && !(v.level < Math.max(near * .5, v.room * 2.2)) ? t : null;
+  const before = t.slice(0, m.index).trim(), after = t.slice(m.index + m[0].length).trim();
+  if (/[a-z]/i.test(after)) return before.split(" ").length > 1 ? sentences(after)[0].trim() : after;      // someone else's words in front: be careful with what follows, too
+  return /[^.?!]$/.test(before) && before.includes(" ") ? sentences(before).pop().trim() : "Kimmy";         // "bring me the banana, Kimmy"
+}
+const moving = () => !stopped && !!(current || queue.length);
+function gotIt(t, v) {                                    // a whole sentence came in
+  $("say").value = "";
+  if (!(moving() && isStop(t))) { t = forHim(t, v); if (t === null) { if (convo && !speaking) setTalk("listening"); return trace("not for him"); } if (v && v.level) near = v.level; awake(8000); }
+  lastHeard = performance.now(); micFails = 0; note(""); lang = hear; if (convo && !speaking) setTalk("thinking");
+  handle(t).then(() => { if (convo && !speaking && !waiting) setTalk("listening"); });      // nothing to say out loud
+}
+function patience(t, v) {                                 // how long a pause ends what is being said; 0: not for him; -1: nor this, but stay sharp
+  if (moving() && isStop(sentences(t).pop() || "")) { doStop(T("stoppedWord")); return 1; }                  // anyone may say stop, and it doesn't wait
+  const mine = forHim(t, v); if (mine === null) return moving() ? -1 : 0;
+  if (!speaking) $("say").value = mine;
+  return mine === "Kimmy" ? 1300 : /[.?!]$/.test(t) ? 300 : 750;
+}
 function makeEars() {
-  return Ears({ lang:() => hear, trace,
-    onVoice:() => { personTalking(); setTalk("hearing"); },
-    onState:s => { if (convo && !speaking) setTalk(s); },
-    onText:t => { if (!convo) return; lastHeard = performance.now(); micFails = 0; note(""); lang = hear; handle(t); },
+  return Ears({ lang:() => hear, trace, patience, live:window.kimmyLive || null,
+    onVoice:t => { if (!window.kimmyLive && performance.now() > awakeUntil) return; personTalking(); setTalk("hearing"); },
+    onState:s => { if (s === "listening" && justTalked) { justTalked = false; awake(8000); } if (convo && !speaking) setTalk(s); },      // the seconds to answer him start when he hears again
+    onText:(t, v) => { if (convo) gotIt(t, v); },
     onFail:why => {
-      if (why === "net" && ++micFails < 3) { if (convo && !speaking) setTalk("listening"); return note(T("again")); }
+      if (why === "net" && ++micFails < 3) { awake(8000); if (convo && !speaking) setTalk("listening"); return note(T("again")); }
       stopTalk(); note(T(why === "denied" ? "denied" : why === "off" ? "earsOff" : "micLost"));
     } });
 }
@@ -1041,26 +1083,27 @@ async function checkLocal() {                            // only after a tap on 
 }
 function setTalk(s) {
   const b = $("talkBtn"); b.classList.toggle("listening", convo && s !== "speaking"); b.classList.toggle("hearing", convo && s === "hearing"); b.classList.toggle("speaking", s === "speaking");
-  b.textContent = s === "speaking" ? T("speaking") : !convo ? T("talk") : s === "hearing" ? T("hearing") : s === "thinking" ? T("thinking") : s === "opening" ? T("opening") : T("listening");
+  b.textContent = s === "speaking" ? T("speaking") : !convo ? T("talk") : s === "hearing" ? T("hearing") : s === "thinking" ? T("thinking") : s === "opening" ? T("opening") : performance.now() < awakeUntil ? T("listening") : T("wake");
 }
 function note(t) { const n = $("talkNote"); n.textContent = t || ""; n.classList.toggle("hidden", !t); }
+let recBegan = 0;                                        // when the browser's own speech recognition heard this sentence begin
 function heard(text) {
   text = (text || "").trim(); if (!text) return;
   if (speaking && !isStop(text)) return;                 // he heard himself
-  lang = hear; handle(text);
+  gotIt(text, { began:recBegan || performance.now() }); recBegan = 0;
 }
 function makeRec() {
   const r = new SR(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
   r.onresult = e => {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const txt = e.results[i][0].transcript, final = e.results[i].isFinal;
-      lastHeard = performance.now(); micFails = 0;
-      if (final) { $("say").value = ""; heard(txt); continue; }
-      personTalking(); $("say").value = txt;
-      if (isStop(txt) && !stopped && (current || queue.length)) { doStop(T("stoppedWord")); try { r.abort(); } catch (x) {} }
+      micFails = 0; recBegan = recBegan || performance.now();
+      if (final) { heard(txt); continue; }
+      const mine = forHim(txt, { began:recBegan }); if (mine !== null) { lastHeard = performance.now(); personTalking(); $("say").value = mine; }
+      if (isStop(txt) && moving()) { doStop(T("stoppedWord")); try { r.abort(); } catch (x) {} }
     }
   };
-  r.onspeechstart = () => { if (!speaking) personTalking(); };
+  r.onspeechstart = () => { if (!speaking && performance.now() < awakeUntil) personTalking(); };
   r.onerror = e => {
     if (e.error === "audio-capture" && micFails++ < 2) return;                 // the phone was still switching from speaker to microphone: onend tries again
     if (["not-allowed", "service-not-allowed", "audio-capture"].includes(e.error)) { stopTalk(); note(T("denied")); }
@@ -1075,7 +1118,7 @@ function listen() {
 function pauseListening() { if (ears) return ears.close(); if (rec && recOn) { try { rec.abort(); } catch (e) {} recOn = false; } }
 function resumeListening() { if (convo) listen(); else setTalk("off"); }
 function stopTalk() { convo = false; pauseListening(); setTalk("off"); }
-function startTalk() { note(""); micFails = 0; convo = true; if (ownEars()) ears = ears || makeEars(); else { ears = null; rec = rec || makeRec(); } listen(); if (!ears) setTalk("listening"); }
+function startTalk() { note(""); near = 0; justTalked = false; awake(10000); micFails = 0; convo = true; if (ownEars()) ears = ears || makeEars(); else { ears = null; rec = rec || makeRec(); } listen(); if (!ears) setTalk("listening"); }
 $("talkBtn").addEventListener("click", async () => {
   if (convo) return stopTalk();
   if (APPLE_TOUCH && !canHear) await Promise.race([askHear(), sleep(2500)]);     // it may have failed while the page loaded

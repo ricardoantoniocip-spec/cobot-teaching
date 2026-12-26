@@ -1,15 +1,16 @@
 """Kimmy's answers to open questions, for the free web app. Runs on Hugging Face's free ZeroGPU hardware.
 hello:   wakes this up and gives the page his "let me think" sentences
-ask:     what the visitor said -> a short answer as text and sound, or which place's weather to look up
+talk:    what the visitor said -> a short answer, sentence by sentence, as text and sound; or which place's weather to look up
+ask:     the same, in one piece
 weather: the forecast numbers the page got from MET Norway -> one spoken sentence
 Nothing a visitor says is stored or logged. Moving the arm is not done here: the page does that itself, with fixed word rules."""
-import base64, csv, io, json, re, subprocess, tarfile, threading, time, unicodedata, urllib.request, zipfile
+import base64, contextvars, csv, io, json, queue, re, subprocess, tarfile, threading, time, unicodedata, urllib.request, zipfile
 
 import gradio as gr
 import numpy as np
 
 from rules import RULES
-from think import think
+from think import think, took
 
 LANGS = ("en", "nl", "pt")
 
@@ -100,37 +101,62 @@ def where(said, zone):
     return zones.get(zone) or places["eindhoven"]
 
 
-def ask(request: str) -> str:
-    """{text, lang, history:[{who, text}], now, zone} -> {lang, say, audio} or {lang, weather:{place, lat, lon, day}}"""
+def talk(request: str) -> str:                             # (it gives several: Gradio wants to know the kind of each)
+    """{text, lang, history:[{who, text}], now, zone} -> {lang, say, audio} for each sentence, or {lang, weather:{place, lat, lon, day}}"""
     try:
         q = json.loads(request[:6000])
     except ValueError:
-        return "{}"
+        return
     said, lang = clean(q.get("text"), 300), q.get("lang") if q.get("lang") in LANGS else "en"
     if not said:
-        return "{}"
+        return
     p = plain(said)
     if WEATHER.search(p) and len(p.split()) <= 16:
         w = where(said, clean(q.get("zone"), 60))
         if w:
-            return json.dumps({"lang": lang, "weather": {k: w[k] for k in ("place", "lat", "lon")} | {"day": "tomorrow" if re.search(r"\b(tomorrow|morgen|amanha)\b", p) else "today"}})
-        return json.dumps({"lang": lang, "say": NO_PLACE[lang], "audio": speak(NO_PLACE[lang], lang)})
-    talk = []                                             # his own turns and theirs, taking turns
+            yield json.dumps({"lang": lang, "weather": {k: w[k] for k in ("place", "lat", "lon")} | {"day": "tomorrow" if re.search(r"\b(tomorrow|morgen|amanha)\b", p) else "today"}})
+        else:
+            yield json.dumps({"lang": lang, "say": NO_PLACE[lang], "audio": speak(NO_PLACE[lang], lang)})
+        return
+    turns = []                                            # his own turns and theirs, taking turns
     for h in (q.get("history") if isinstance(q.get("history"), list) else [])[-6:] + [{"who": "me", "text": said}]:
         t, who = clean(h.get("text"), 300) if isinstance(h, dict) else "", "user" if isinstance(h, dict) and h.get("who") == "me" else "model"
-        if not t or not talk and who == "model":
+        if not t or not turns and who == "model":
             continue
-        if talk and talk[-1][0] == who:
-            talk[-1] = (who, talk[-1][1] + " " + t)
+        if turns and turns[-1][0] == who:
+            turns[-1] = (who, turns[-1][1] + " " + t)
         else:
-            talk.append((who, t))
-    raw, by = think(RULES[lang] + "\n" + {"en": "It is ", "nl": "Het is ", "pt": "Agora é "}[lang] + clean(q.get("now"), 60) + ".", talk)
-    say = clean(re.sub(r"\([^)]*\)|[*_#`<>\[\]{}|~]|https?://\S+|[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", raw), 400)
-    say = " ".join(re.split(r"(?<=[.!?])\s+", say)[:3])     # never a speech
-    if say and say[-1] not in ".!?":                      # cut off in the middle: end at the last whole sentence
-        say = re.sub(r"(?<=[.!?])[^.!?]*$", "", say)
-    t = time.time()
-    return json.dumps({"lang": lang, "say": say, "audio": speak(say, lang), "by": f"{by}, voice {time.time() - t:.1f} s"} if say else {})
+            turns.append((who, t))
+    ready = queue.Queue()
+
+    def write():                                          # goes on while the first sentence is being spoken
+        try:
+            text = ""
+            for piece in think(RULES[lang] + "\n" + {"en": "It is ", "nl": "Het is ", "pt": "Agora é "}[lang] + clean(q.get("now"), 60) + ".", turns):
+                text = re.sub(r"^.*<channel\|>", "", text + piece, flags=re.S)
+                while m := re.match(r"\s*(\S.{4,}?[.!?])\s+(?=\S)", text, re.S):
+                    ready.put((m[1], True))
+                    text = text[m.end() :]
+            ready.put((text, bool(re.search(r"[.!?]\W*$", text))))
+        except Exception as e:
+            print("answer failed:", type(e).__name__)
+        ready.put(None)
+
+    threading.Thread(target=contextvars.copy_context().run, args=(write,), daemon=True).start()      # with this visitor's own context: the free graphics card asks for it
+    n, t0 = 0, time.time()
+    while (part := ready.get()) and n < 3:                # never a speech
+        say, whole = clean(re.sub(r"\([^)]*\)|[*_#`<>\[\]{}|~]|https?://\S+|[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", part[0]), 400), part[1]
+        if not re.search(r"\w", say) or n and not whole:    # cut off in the middle: leave it out
+            continue
+        n, t1 = n + 1, time.time()
+        yield json.dumps({"lang": lang, "say": say, "audio": speak(say, lang), "by": ", ".join(f"{k} {v:.1f} s" for k, v in took.items()) + f", sentence {t1 - t0:.1f} s, voice {time.time() - t1:.1f} s"})
+
+
+def ask(request: str) -> str:
+    parts = [json.loads(p) for p in talk(request)]
+    if not parts or "weather" in parts[0]:
+        return json.dumps(parts[0] if parts else {})
+    return json.dumps(parts[0] | {"say": " ".join(p["say"] for p in parts), "audio": base64.b64encode(b"".join(base64.b64decode(p["audio"]) for p in parts)).decode()})
 
 
 # ---------- the weather sentence ----------
@@ -199,6 +225,7 @@ def hello() -> str:
 with gr.Blocks(title="Kimmy chat") as demo:
     gr.Markdown("This answers open questions for [Kimmy](https://ricardocipriano-kimmy.static.hf.space). Talk to him there.")
     gr.api(hello, api_name="hello")
+    gr.api(talk, api_name="talk", concurrency_limit=2)
     gr.api(ask, api_name="ask", concurrency_limit=2)
     gr.api(weather, api_name="weather", concurrency_limit=2)
 demo.queue(max_size=20).launch()

@@ -10,16 +10,16 @@
   let killed = false; try { killed = +localStorage.getItem(TRY) >= 2; } catch (e) {}
   const mark = v => { try { v ? localStorage.setItem(TRY, v + +(localStorage.getItem(TRY) || 0)) : localStorage.removeItem(TRY); } catch (e) {} };
 
-  let worker = null, ready = "", getting = null, ids = 0; const waiting = new Map();
+  let worker = null, ready = "", getting = null, turn = 0;
   function get(lang, onProgress) {                         // the ears for one language; the previous ones go, to save memory
     if (ready === lang) return Promise.resolve();
     if (getting && getting.lang === lang) return getting.done;
-    if (worker) { worker.terminate(); for (const f of waiting.values()) f({ error:true }); waiting.clear(); }
+    if (worker) worker.terminate();
     ready = ""; mark(1); const w = worker = new Worker("listen-worker.js", { type:"module" });
     const done = new Promise((ok, no) => {
       w.onerror = e => no(new Error(e.message || "worker"));
       w.onmessage = ({ data:m }) => {
-        if (m.id) { const f = waiting.get(m.id); waiting.delete(m.id); if (f) f(m.failed ? { error:true } : { text:m.text }); }
+        if (m.u) { if (m.u === turn && live.heard) live.heard(m); }
         else if (m.progress) onProgress(m.progress);
         else if (m.ready) { ready = m.ready; ok(); }
         else if (m.failed) no(new Error(m.failed));
@@ -27,22 +27,34 @@
     }).finally(() => { mark(0); if (worker === w) getting = null; });
     getting = { lang, done }; w.postMessage({ load:lang }); return done;
   }
-  const hear = (lang, sound) => ready !== lang ? Promise.resolve({ error:true }) : new Promise(f => { waiting.set(++ids, f); worker.postMessage({ id:ids, sound }, [sound.buffer]); });
+  const live = window.kimmyLive = {                         // ears.js hands over the sound while someone talks
+    heard:null, begin() { turn++; if (ready) worker.postMessage({ begin:turn }); }, push(sound) { if (ready) worker.postMessage({ u:turn, sound }); }, peek() { if (ready) worker.postMessage({ u:turn, peek:true }); },
+  };
 
   // ---------- the AI ----------
   const BRAIN = "https://ricardocipriano-kimmy-chat.hf.space/gradio_api/call/";
-  async function call(name, data, signal) {                // Gradio: ask for a ticket, then read the events until the answer is there
+  async function* parts(name, data, signal) {              // Gradio: ask for a ticket, then read the answer as it comes, piece by piece
     const j = await (await net(BRAIN + name, { method:"POST", signal, headers:{ "content-type":"application/json" }, body:JSON.stringify({ data:data ? [JSON.stringify(data)] : [] }) })).json();
-    const t = await (await net(BRAIN + name + "/" + j.event_id, { signal })).text(), m = t.match(/event: complete\s+data: (.*)/);
-    if (!m) throw new Error("no answer"); return JSON.parse(JSON.parse(m[1])[0]);
+    const r = (await net(BRAIN + name + "/" + j.event_id, { signal })).body.getReader(), dec = new TextDecoder(); let t = "", had = "", any = false;
+    for (;;) {
+      const { done, value } = await r.read(); if (done) break;
+      t += dec.decode(value, { stream:true });
+      for (let m; (m = /event: (\w+)\s*?\ndata: (.*)\r?\n/.exec(t));) {
+        t = t.slice(m.index + m[0].length); if (m[1] === "error") throw new Error("no answer");
+        const v = m[1] === "heartbeat" ? null : JSON.parse(m[2]); if (v && v[0] && v[0] !== had) { had = v[0]; any = true; yield JSON.parse(had); }      // the last piece can come twice
+        if (m[1] === "complete") return;
+      }
+    }
+    if (!any) throw new Error("no answer");
   }
+  async function call(...a) { for await (const v of parts(...a)) return v; throw new Error("no answer"); }
   const sound = b64 => b64 ? URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type:"audio/mpeg" })) : null;
   let awake = false, app = null;
   (async () => {                                           // it sleeps when nobody has used it for two days: this wakes it
     for (let i = 0; i < 40 && !awake; i++) {
       if (i) await new Promise(f => setTimeout(f, 15000));
       const say = await call("hello", null, AbortSignal.timeout(12000)).catch(() => null);
-      if (say) { awake = true; const go = () => { if (!app) return setTimeout(go, 200); for (const l in say) if (say[l]) app.withAnswer[l + app.thinking(l)] = sound(say[l]); app.setChat({ chat:true, open:true }); }; go(); }
+      if (say) { awake = true; const go = () => { if (!app) return setTimeout(go, 200); for (const l in say) if (say[l]) app.withAnswer[l + app.thinking(l)] = sound(say[l]); app.setChat({ chat:true, open:true, ask:think }); }; go(); }
     }
   })();
   async function forecast(w, signal) {                     // the few numbers the sentence needs, for the visitor's today or tomorrow
@@ -53,19 +65,20 @@
     const at = w.day === "tomorrow" ? hours.find(h => new Date(h.time).getHours() >= 12) || hours[0] : hours[0];
     return { now:temp[0], high:Math.max(...temp), low:Math.min(...temp), rain:hours.reduce((n, h) => n + ((next(h).details || {}).precipitation_amount || 0), 0), sky:next(at).summary.symbol_code || "cloudy" };
   }
-  async function think(q, signal) {
-    let v = await call("ask", { text:q.text, lang:q.lang, history:q.history, now:q.now, zone:q.zone }, signal);
-    if (v.weather) v = await call("weather", { lang:v.lang, place:v.weather.place, day:v.weather.day, ...await forecast(v.weather, signal) }, signal);
-    return { lang:v.lang, say:v.say, audio:sound(v.audio) };
+  async function think(q, signal) {                        // the first sentence, and next() for the ones after it
+    const all = parts("talk", { text:q.text, lang:q.lang, history:q.history, now:q.now, zone:q.zone }), late = ms => new Promise((_, no) => setTimeout(no, ms, new Error("too late")));
+    const next = async ms => { const { value:v } = await Promise.race([all.next(), late(ms)]); return v && { ...v, audio:sound(v.audio) }; };
+    let v = await next(25000); if (!v) return null;
+    if (v.weather) { v = await call("weather", { lang:v.lang, place:v.weather.place, day:v.weather.day, ...await forecast(v.weather, signal) }, signal); return { lang:v.lang, say:v.say, audio:sound(v.audio) }; }
+    return { ...v, next:() => next(12000).catch(() => null) };
   }
 
   const answer = v => new Response(JSON.stringify(v), { headers:{ "content-type":"application/json" } }), net = window.fetch.bind(window);
   window.fetch = async (url, o = {}) => {
     const u = String(url);
-    if (u.startsWith("/api/kimmy")) return answer(o.method === "POST" ? await think(JSON.parse(o.body), o.signal) : { chat:awake, open:true });
+    if (u.startsWith("/api/kimmy")) return answer({ chat:awake && !!app, open:true });
     if (!u.startsWith("/api/hear")) return net(url, o);
-    if (o.method !== "POST") return answer({ hear:!killed && !!window.Worker });
-    return answer(await hear(new URLSearchParams(u.split("?")[1]).get("lang"), Float32Array.from(new Int16Array(o.body, 44), v => v / 32768)));
+    return answer({ hear:!killed && !!window.Worker });
   };
 
   const SIZE = { en:71, nl:156, pt:156 };
