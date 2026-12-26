@@ -41,6 +41,8 @@ All of them run from `product/arm` as `python -m robotonic_arm <command>`.
 | `bench grip-force --joints grip` | Close on a part. Pass: ≤ 0.5 N·m at the thumb | 5 |
 | `first-move --port COM6 --box COM5` | Whole arm, one joint at a time, to the ready pose and back | 6 |
 | `limits [--payload 1]` | Torque caps compared with what the MuJoCo model needs to hold the arm | desk |
+| `rest-plan [--holding]` | The power-cut route from the mouth marker to rest: steps, seconds, energy from the backup bank | desk |
+| `power-cut --port COM6 --box COM5` | Power-cut drill: whole arm to the mouth marker, you pull the mains plug, it must reach rest on the bank. See hardware/power-loss/README.md | after 6 |
 
 Options used with every command:
 - `--joints shoulder` (or `shoulder,elbow`) picks the joints. The default is all six.

@@ -67,6 +67,30 @@ V6_JOINTS = [
     JointSpec("grip", 6, "sts3215", 1.667, 0, 61, 108, 30, 16, None, 0.0, "opens the fingers"),
 ]  # fmt: skip
 
+# Pose to wait in when the power is cut while he holds something and there is no known spot to set it down:
+# elbow folded, wrist keeps the hand level (safe_rest works the wrist out), well away from the face.
+REST_HOLDING_POSE = {"yaw": 0.0, "shoulder": -20.0, "elbow": -75.0, "roll": 0.0}
+
+# Backup bank for power cuts (hardware/power-loss/README.md). PLANNING numbers, not measured:
+# 10 x 2.7 V 300 F supercaps in series = 30 F, charged to ~23.5 V from the 24 V rail through a 2 A limiter (~6 min),
+# feeding the rail through an ideal diode. Usable down to 14 V (the 12 V buck needs ~13 V in):
+# 0.5 x 30 x (23.5^2 - 14^2) = 5.3 kJ. A typical cut near the face needs ~1 kJ (24 s), the worst corner ~2.4 kJ (61 s),
+# ~3.3 kJ once the Jetson (15 W) runs from the same rail.
+# Draw while moving slowly: servos holding + moving, two brake coils (5 W each, released), ESP32, relays, Jetson.
+# The laptop runs on its own battery in the proof of concept, so w_fixed leaves it out (Jetson later: +15 W).
+BACKUP = {
+    "farads": 30.0,
+    "v_full": 23.5,
+    "v_min": 14.0,
+    "w_sts3250": 4.0,  # holding a typical load at slow speed
+    "w_sts3215": 1.5,
+    "w_moving": 10.0,
+    "w_fixed": 13.0,  # 2 brake coils 10 W + ESP32/relays 3 W
+    "reserve_j": 300.0,  # kept back for the face step and the power-off
+    "face_speed_deg_s": 8.0,  # joint speed while backing out of the face zone (slow zone ~50 mm/s at the hand)
+    "rest_speed_fraction": 0.5,  # outside the face zone: half of each joint's normal speed cap
+}
+
 READY_POSE = {"yaw": 0.0, "shoulder": 10.0, "elbow": -60.0, "wrist": 40.0, "roll": 0.0, "grip": 20.0}
 
 

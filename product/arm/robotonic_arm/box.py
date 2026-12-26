@@ -10,12 +10,16 @@ Lines from the box (460800 baud, one per line):
     ESTOP <0|1>                             1 = stop chain open (e-stop pressed or hand stop pulled); on change and 5 Hz
     RELAY <0|1>                             servo power relay; on change and 5 Hz
     RAIL <v24> <v12> <v7>                   rail volts from the dividers, 0 = not wired (5 Hz)
+    MAINS <0|1>                             1 = the main 24 V supply is up (PSU side of the ideal diode); on change and 5 Hz
+    BANK <volts>                            backup supercap bank voltage (5 Hz), only if fitted
+    BRAKE <0|1>                             1 = brakes released (coils powered), only if fitted
     STOP / NEAR <mm> / TOF <ms> <64 x mm>   same as hardware/esp32/wrist_tof (retarget.tof reads them too)
 Lines to the box:
     ARM      self-test, then relays on (refused while the chain or clamp is open or a contact is welded); heartbeat needed
     EVENTS   dump the last 32 events
     HB       heartbeat: without one for 200 ms the box drops the relay by itself
     OFF      relay off
+    BRAKE ON / BRAKE OFF   close / release the brakes while armed (they close by themselves whenever the relays drop)
 """
 
 from __future__ import annotations
@@ -41,6 +45,9 @@ class BoxState:
     fb: bool | None = None
     clamp: bool | None = None
     events: list = field(default_factory=list)
+    mains: bool | None = None
+    bank_v: float | None = None
+    brake_released: bool | None = None
 
 
 def parse(line: str, st: BoxState, now: float, record: list | None = None) -> None:
@@ -75,6 +82,12 @@ def parse(line: str, st: BoxState, now: float, record: list | None = None) -> No
             st.fb = parts[1] == "1"
         elif key == "CLAMP" and len(parts) >= 2:
             st.clamp = parts[1] == "1"
+        elif key == "MAINS" and len(parts) >= 2:
+            st.mains = parts[1] == "1"
+        elif key == "BANK" and len(parts) >= 2:
+            st.bank_v = float(parts[1])
+        elif key == "BRAKE" and len(parts) >= 2:
+            st.brake_released = parts[1] == "1"
         elif key == "EVENT":
             st.events.append(" ".join(parts[1:]))
         elif key == "STOP":
@@ -160,6 +173,16 @@ class SafetyBox:
 
     def rails(self):
         return self.st.rails
+
+    def mains(self) -> bool | None:
+        """True = main supply up, False = running on the backup bank, None = box can't tell (not wired)."""
+        return self.st.mains
+
+    def bank_volts(self) -> float | None:
+        return self.st.bank_v
+
+    def brake(self, closed: bool) -> None:
+        self._send("BRAKE ON" if closed else "BRAKE OFF")
 
     def encoder(self, name: str, max_age_s: float = 0.3) -> float | None:
         with self._lock:
