@@ -1,0 +1,46 @@
+group,item,qty,unit_eur,status,source,note
+Motion,Feetech STS3250-C002 12 V servo (base; shoulder and elbow inside RA-1; wrist pitch; roll),5,93.45,checked 2026-12-25,https://openelab.io/products/feetech-sts3250-c002-servo-12v,Pre-order; ships from 7 Jan
+Motion,Feetech STS3215 7.4 V servo (gripper),1,20.00,est,https://openelab.io/collections/feetech-motor,Owned spares exist in the SO-101 for the prototype
+Motion,Bearings (61816; 4x 6810; 2x 6805; 2x 6802; 12x 683ZZ) and 2 HTD belts,1,130.00,checked 2026-12-22,hardware/arm-bom/2026-12-22-arm-v3-cost.md,Includes the 2 RA-1 gearbox bearing sets; belts are missing from the CAD buy list
+Motion,RA-1 dowels and long screws (2 gearboxes),1,10.00,est,hardware/gearbox/README.md,
+Motion,AS5600 encoder + magnet,2,3.00,checked 2026-12-22,https://www.tinytronics.nl,
+Motion,Shoulder springs ~1.7 N/mm,2,7.50,est,hardware/arm-bom/2026-12-22-arm-v3-cost.md,
+Motion,Elbow balance set (4 N/mm spring + 2x 624ZZ + Dyneema + pins),1,15.00,est,,
+Motion,Shoulder cord set (Dyneema + 2x 624 + M4 pins),1,8.00,est,hardware/arm-bom/2026-12-22-arm-v3-cost.md,
+Power and safety,Mean Well RPS-400-24-C medical 24 V supply (IEC 60601-1),1,96.58,checked 2026-12-26,https://www.digikey.nl/en/products/detail/mean-well-usa-inc/RPS-400-24-C/7706071,EUR 79.82 ex VAT; 70.56 ex VAT at 25+
+Power and safety,Schurter KMF medical IEC inlet (filter + switch + fuse holder) + fuse drawer,1,49.00,checked 2026-12-26,https://www.digikey.ch/en/products/detail/schurter-inc/KMF1-1193-11/642330,CHF 35.82 ex VAT at 1; 25.88 at 100
+Power and safety,XL4016 buck 24>12 V 8 A,2,7.00,checked 2026-12-22,https://www.tinytronics.nl,
+Power and safety,XL4016 buck 24>7.4 V 8 A (gripper),1,7.00,checked 2026-12-22,https://www.tinytronics.nl,
+Power and safety,Buck 24>19 V 5 A (Jetson),1,8.00,est,,
+Power and safety,Blade fuse holders + fuses,6,2.50,est,,
+Power and safety,Finder 50.12.9.024.5000 force-guided relay,2,17.86,checked 2026-12-26,https://benl.rs-online.com/web/p/force-guided-relays/7335108,8 A contacts
+Power and safety,Relay drivers (transistors + flyback diodes),1,2.00,est,,
+Power and safety,Schneider XB5AS8444 e-stop 2 NC (ISO 13850),1,45.69,checked 2026-12-26,https://nl.farnell.com/schneider-electric/xb5as8444/emergency-stop-sw-dpst-nc-6a-120vac/dp/2780588,EUR 37.76 ex VAT
+Power and safety,Off-delay timer relay 24 V 0.5 s,1,8.00,est,hardware/arm-bom/2026-12-22-arm-v3-cost.md,
+Power and safety,Hand-held stop button (NC) + 3.5 mm panel jack,1,12.00,est,,
+Power and safety,Clamp-sense plunger micro switch,1,3.00,est,,
+Power and safety,Clip-on ferrites 6-8 mm,4,2.00,est,,
+Power and safety,40 mm fans (one Noctua NF-A4x10 + one generic),1,25.00,est,,
+Control,ESP32 DevKit WROOM-32 (38 pin),1,9.00,est,https://www.tinytronics.nl,
+Control,Bus servo adapter (Waveshare style),2,5.75,checked 2026-12-22,https://www.tinytronics.nl,
+AI and sensing,NVIDIA Jetson Orin Nano Super Developer Kit,1,468.86,checked 2026-12-26,https://www.kiwi-electronics.com/en/single-board-computers-390/nvidia-jetson-orin-nano-super-developer-kit-11461,EUR 387.49 ex VAT; out of stock; module alone is USD 399 at 1k so no saving (https://www.notebookcheck.net/Nvidia-quietly-increases-Jetson-prices-by-up-to-101.1348323.0.html)
+AI and sensing,Seeed OV9732 100 deg USB wrist camera (decided 2026-12-26; replaces Orbbec Gemini 305),1,45.10,checked 2026-12-22,https://openelab.io/products/seeed-studio-rgb-usb-camera-100-degree-720p-ov9732-so-arm101,Gemini 305 was USD 229 (https://store.orbbec.com/products/gemini-305); depth gave no clear gain in sim; CAD v7.9 printed PETG-CF adapter ~20.5 g (inside the filament line)
+AI and sensing,High-flex USB-C camera cable 1 m,1,12.00,est,,
+AI and sensing,VL53L5CX ToF sensor (Pololu 3417),1,27.00,checked 2026-12-23,https://exp-tech.de/en/products/vl53l5cx-time-of-flight-8-8-zone-distance-sensor-carrier-with-voltage-regulator-400cm-max,
+AI and sensing,Seeed ReSpeaker XVF3800 4-mic array,1,55.85,checked 2026-12-21,https://openelab.io/a/s/products/seeed-studio-respeaker-xvf3800-usb-4-mic-array-aec-agc-noise-suppression,
+AI and sensing,40 mm speaker Ole Wolff OWS-4021TA-4,1,8.54,checked 2026-12-23,https://www.digikey.nl/en/products/detail/ole-wolff-electronics-inc/OWS-4021TA-4/16735143,
+AI and sensing,Latching 2-pole mute button with LED,1,6.00,est,https://www.sparkfun.com/metal-pushbutton-latching-16mm-red-1.html,
+AI and sensing,WS2812B strip 42 cm + 2x 3 mm privacy LEDs,1,6.00,est,,
+Cables and connectors,12-pin signal cable + IP67 socket pair,1,25.00,est,,
+Cables and connectors,4-pin 10 A power cable + locking socket pair,1,20.00,est,,
+Cables and connectors,IP67 USB-C panel sockets,2,12.00,est,,
+Cables and connectors,USB-C panel extension 0.3 m + 1.5 m cable,1,10.00,est,,
+Cables and connectors,Silicone wire 16/18/20 AWG + shielded 4-core 24 AWG,1,23.00,est,,
+Cables and connectors,Pogo pins + targets (gripper quick change),5,1.00,est,,
+Cables and connectors,Braided sleeve + M20 gland + ties + heat shrink,1,10.00,est,,
+Cables and connectors,Acoustic vent membranes,5,2.00,est,,
+Mechanical,Laser-cut 6 mm 6061-T6 base plate (one-off),1,45.00,est,,Shop quote needed
+Mechanical,Filament PETG-CF ~2 kg + PETG ~1 kg + TPU,1,95.00,est,https://eu.store.bambulab.com/en/collections/petg,
+Mechanical,PC FR filament ~0.5 kg (controller box),1,25.00,est,,Needs an enclosed printer or a print service
+Mechanical,Heat-set inserts + screws + nyloc nuts,1,25.00,est,,
+Mechanical,Bench clamps,4,5.00,est,,
