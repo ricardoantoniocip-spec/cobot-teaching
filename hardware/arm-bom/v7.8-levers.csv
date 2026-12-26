@@ -6,6 +6,6 @@ L4,Run the Jetson from a 12 V rail (its jack takes 9-20 V) and drop the 19 V buc
 L5,Base plate cut in batches of 25+,Laser-cut,18.00,,None,Yes (est.; get two shop quotes),
 L6,Filament on bulk spools (eSun PETG-CF USD 25.83/kg),Filament PETG-CF,75.00,,Maybe a little weaker; strength tests left 2.0+,After one test print,https://3djake.com/esun/epetg-cf-black
 L7,One small control PCB (ESP32 + relay drivers + fuses + bus) at 50 pieces,,,30.00,Needs a board design; recertify wiring,Later (after the prototype works),
-L8,Plain wrist camera (Seeed OV9732 100 deg) instead of the Gemini 305 depth camera,Orbbec Gemini 305,45.10,,Loses depth; colour-only Gemini was no better in sim (35 vs 37%),Decide on the depth-camera sim result,https://openelab.io/products/seeed-studio-rgb-usb-camera-100-degree-720p-ov9732-so-arm101
+L8,Plain wrist camera (Seeed OV9732 100 deg) instead of the Gemini 305 depth camera,Orbbec Gemini 305,45.10,,Loses depth for later uses; depth sims 26 Dec: 87 vs 81 of 240 lifts (no clear gain) and worse on crowded tables,Sim supports the swap; Ricardo's choice,https://openelab.io/products/seeed-studio-rgb-usb-camera-100-degree-720p-ov9732-so-arm101
 L9,Base yaw back to STS3215 (needs 1.6 N m at the joint vs ~3.6 rated through 1:7),STS3250,,73.00,Thin margin at the software cap; reverses the v7.6 upgrade,Not before a bench test,
 L10,AI off the arm (carer laptop or cloud) instead of the onboard Jetson,Jetson,0,,Breaks the offline-AI plan; needs Wi-Fi; stop word must stay local,Not for the product now; his call,
