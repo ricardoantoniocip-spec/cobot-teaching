@@ -1,0 +1,6 @@
+1.57 -0.03 0.0 lifted 0 clear 0 [('slipped while lifting', 13), ('IK: no grip pose in reach', 5), ('fingers missed or slipped', 2)] tilt [0, 0, 18, 18, 19, 21]
+1.57 -0.03 0.012 lifted 0 clear 0 [('slipped while lifting', 18), ('IK: no grip pose in reach', 2)] tilt [18, 19, 20, 21, 21, 21]
+1.57 -0.015 0.0 lifted 0 clear 6 [('tipped in the fingers', 6), ('fingers missed or slipped', 5), ('IK: no grip pose in reach', 5)] tilt [0, 0, 0, 0, 0, 27]
+1.57 -0.015 0.012 lifted 4 clear 14 [('tipped in the fingers', 10), ('slipped while lifting', 4), ('IK: no grip pose in reach', 1)] tilt [0, 20, 21, 22, 24, 27]
+1.57 0.0 0.0 lifted 4 clear 13 [('tipped in the fingers', 9), ('IK: no grip pose in reach', 4), ('slipped while lifting', 2)] tilt [0, 6, 19, 24, 24, 26]
+1.57 0.0 0.012 lifted 10 clear 19 [('tipped in the fingers', 9), ('fingers missed or slipped', 1)] tilt [0, 8, 8, 13, 17, 20]

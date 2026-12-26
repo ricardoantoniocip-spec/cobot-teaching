@@ -1,0 +1,20 @@
+{
+ "pick-rules": {
+  "requests": 150,
+  "lifted": 11,
+  "lifted_pct": 7.3,
+  "picks_tried": 56,
+  "wrong_object": 0,
+  "no_pick_right_call": 64,
+  "no_pick_but_should": 30
+ },
+ "pick-hybrid-qwen3-4b-q4": {
+  "requests": 150,
+  "lifted": 24,
+  "lifted_pct": 16.0,
+  "picks_tried": 91,
+  "wrong_object": 4,
+  "no_pick_right_call": 50,
+  "no_pick_but_should": 9
+ }
+}

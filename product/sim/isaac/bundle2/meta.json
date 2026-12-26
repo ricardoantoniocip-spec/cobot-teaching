@@ -1,0 +1,95 @@
+{
+ "model": "robotonic_arm_cad",
+ "arm_mass_kg": 6.428,
+ "ctrl_hz": 50,
+ "joints": [
+  {
+   "name": "shoulder_pan",
+   "limit_deg": [
+    -170,
+    170
+   ],
+   "speed_deg_s": 45.0,
+   "torque_nm": 5.0,
+   "armature": 0.02,
+   "kp": 286.4788975654116,
+   "kv": 9.574614729634384
+  },
+  {
+   "name": "shoulder_lift",
+   "limit_deg": [
+    -35,
+    100
+   ],
+   "speed_deg_s": 25.0,
+   "torque_nm": 16.7,
+   "armature": 0.1,
+   "kp": 956.8395178684748,
+   "kv": 39.127269628605056
+  },
+  {
+   "name": "elbow_flex",
+   "limit_deg": [
+    -140,
+    38
+   ],
+   "speed_deg_s": 60.0,
+   "torque_nm": 8.8,
+   "armature": 0.03,
+   "kp": 504.2028597151245,
+   "kv": 15.556907554628578
+  },
+  {
+   "name": "wrist_flex",
+   "limit_deg": [
+    -100,
+    100
+   ],
+   "speed_deg_s": 60.0,
+   "torque_nm": 4.5,
+   "armature": 0.01,
+   "kp": 257.8310078088704,
+   "kv": 6.422846818149976
+  },
+  {
+   "name": "wrist_roll",
+   "limit_deg": [
+    -170,
+    170
+   ],
+   "speed_deg_s": 180.0,
+   "torque_nm": 1.9,
+   "armature": 0.002,
+   "kp": 108.8619810748564,
+   "kv": 4.173477802981229
+  }
+ ],
+ "mujoco_timestep": 0.002,
+ "tool_offset_in_hand": [
+  0.128,
+  0.0,
+  -0.001
+ ],
+ "payload_pos": [
+  0.128,
+  0.0,
+  -0.0010000000000000009
+ ],
+ "shoulder_spring_nm": 6.5,
+ "tool_link": "gripper_frame_link",
+ "links_mass_kg": {
+  "base_link": 1.2637,
+  "turret": 2.3864,
+  "upper_arm": 1.4021,
+  "forearm": 0.7987,
+  "wrist": 0.2839,
+  "hand": 0.293,
+  "thumb": 0.0283,
+  "fingers": 0.0384
+ },
+ "grip_open": 0.2879793265790644,
+ "grip_closed": -0.7766715171374766,
+ "table_top_z": 0.0,
+ "n_picks": 39,
+ "n_shots": 0
+}

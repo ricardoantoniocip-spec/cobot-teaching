@@ -55,6 +55,7 @@ class FakeServo:
     out_offset_deg: float = 0.0  # backlash state: output lags the gear by up to backlash
     hand_pct: float = 0.0  # a person pushing the joint (joint direction, % of servo full torque); the servo resists
     load_noise_pct: float = 0.0  # random noise on Present_Load (the real STS reading is a jumpy PWM duty)
+    sag_deg_s: float = 0.0  # unpowered: how fast the joint sinks under its load (0 = gears/brake hold it)
 
     def __post_init__(self):
         self.reset_ram(eeprom=True)
@@ -94,6 +95,9 @@ class FakeServo:
 
     def step(self, dt: float):
         if not self.powered:
+            need = self.load_fn(self.output_deg()) if (self.load_fn and self.sag_deg_s) else 0.0
+            if need:
+                self.pos -= math.copysign(self.sag_deg_s * dt * self.tpd, need) * self.true_sign
             return
         need = self.load_fn(self.output_deg()) if self.load_fn else 0.0  # % to hold against gravity
         cap = self.regs[ft.TORQUE_LIMIT.addr] / 10.0
@@ -241,6 +245,11 @@ class FakeBox:
         self.welded = False  # fault injection: a relay contact welded -> the self-test fails
         self.clamped: bool | None = None  # None = no clamp switch fitted
         self._selftest = None
+        self._mains = True
+        self.bank_farads = 30.0
+        self.bank_v = 23.5
+        self.bank_w = 40.0  # what the arm draws from the bank while on backup (set by tests)
+        self.brake_closed = True
         world.box = self
 
     def hello(self):
@@ -269,6 +278,21 @@ class FakeBox:
 
     def selftest(self):
         return self._selftest
+
+    def mains(self):
+        return self._mains
+
+    def bank_volts(self):
+        return self.bank_v
+
+    def cut_mains(self):
+        self._mains = False
+
+    def restore_mains(self):
+        self._mains = True
+
+    def brake(self, closed: bool):
+        self.brake_closed = closed or not self._relay
 
     def feedback(self):
         return self._relay or self.welded
@@ -319,6 +343,7 @@ class FakeBox:
 
     def _set_relay(self, on: bool):
         self._relay = on
+        self.brake_closed = not on
         if self.relay_wired:
             for s in self.world.servos:
                 if on and not s.powered:
@@ -327,6 +352,17 @@ class FakeBox:
                     s.power_off()
 
     def advance(self, t: float):
+        dt = t - getattr(self, "_t_last", t)
+        self._t_last = t
+        if not self._mains and dt > 0:  # the bank feeds the rail: E = C V^2 / 2 drains at bank_w while the relays are on
+            w = self.bank_w if self._relay else 3.0
+            e = max(0.0, 0.5 * self.bank_farads * self.bank_v**2 - w * dt)
+            self.bank_v = math.sqrt(2 * e / self.bank_farads)
+            if self.bank_v < 13.0 and self._relay:  # bucks drop out: servo power gone
+                self._armed = False
+                self._set_relay(False)
+        elif self._mains and self.bank_v < 23.5 and dt > 0:  # recharge through the 2 A limiter
+            self.bank_v = min(23.5, self.bank_v + 2.0 * dt / self.bank_farads)
         for when, ev in list(self.scheduled):
             if t >= when:
                 self.scheduled.remove((when, ev))

@@ -1,0 +1,6 @@
+mujoco>=3.3
+numpy>=1.26
+pillow>=10
+anthropic>=2.25          # only for the Opus pilot (needs the fallbacks setting)
+opencv-python>=4.8       # only for --camera
+pytest>=8

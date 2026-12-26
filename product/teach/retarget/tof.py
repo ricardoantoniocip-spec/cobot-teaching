@@ -10,7 +10,8 @@ The ESP32 reads the sensor over I2C and sends one text line per frame over USB s
 
     TOF <ms> <d0> <d1> ... <d63>     distances in mm, row by row, -1 = no valid reading in that zone
     NEAR <mm>                        the ESP32's own check: something closer than its limit
-    STOP                             the stop button
+    STOP                             the stop button (repeated while it is held)
+    ALIVE <ms>                       heartbeat, 20 a second, also in "button only" mode (no sensor connected)
 
 Commands (from product/teach):
     python -m retarget.tof watch --port COM5                 live 8 x 8 map + nearest distance (wave a hand)
@@ -60,13 +61,18 @@ class Frame:
 
 
 def parse_line(line: str):
-    """One line from the ESP32 -> ("tof", Frame) / ("near", mm) / ("stop", None) / None (anything else)."""
+    """One line from the ESP32 -> ("tof", Frame) / ("near", mm) / ("stop", None) / ("alive", ms) / None (anything else)."""
     parts = line.strip().split()
     if not parts:
         return None
     key = parts[0].upper()
     if key == "STOP":
         return ("stop", None)
+    if key == "ALIVE" and len(parts) >= 2:
+        try:
+            return ("alive", int(parts[1]))
+        except ValueError:
+            return None
     if key == "NEAR" and len(parts) >= 2:
         try:
             return ("near", float(parts[1]))
@@ -220,6 +226,8 @@ class ToFReader:
         self.latest_at: float | None = None  # time.monotonic() when `latest` arrived
         self.stopped = False
         self.near_mm: float | None = None
+        self.alive_at: float | None = None  # time.monotonic() of the newest ALIVE line
+        self.stop_at: float | None = None  # time.monotonic() of the newest STOP or NEAR line
         self._run = True
         self._t = threading.Thread(target=self._loop, daemon=True)
         self._t.start()
@@ -238,9 +246,11 @@ class ToFReader:
             if kind == "tof":
                 self.latest, self.latest_at = val, time.monotonic()
             elif kind == "near":
-                self.near_mm, self.stopped = val, True
+                self.near_mm, self.stopped, self.stop_at = val, True, time.monotonic()
             elif kind == "stop":
-                self.stopped = True
+                self.stopped, self.stop_at = True, time.monotonic()
+            elif kind == "alive":
+                self.alive_at = time.monotonic()
 
     def age_s(self) -> float | None:
         """Seconds since the newest frame arrived (None = none yet)."""
@@ -256,16 +266,31 @@ class ToFReader:
             time.sleep(0.01)
         return None
 
-    def state(self, max_age_s: float = 0.5, **guard_args) -> str:
+    def state(self, max_age_s: float = 0.5, button_only: bool = False, **guard_args) -> str:
         """The safety state for a motion loop: "ok" / "slow" / "stop". Fails safe: a STOP or NEAR line from the
-        ESP32 (latched until `.stopped = False`), no frame yet, or no new frame for max_age_s (unplugged, crashed,
-        cable fault) all give "stop". The sensor sends 15 frames a second, so 0.5 s is about 7 missed frames."""
+        ESP32 (latched until `clear_stop()`), no frame yet, or no new frame for max_age_s (unplugged, crashed,
+        cable fault) all give "stop". The sensor sends 15 frames a second, so 0.5 s is about 7 missed frames.
+
+        button_only: no distance sensor fitted yet (only the stop button). Then a fresh ALIVE heartbeat is enough
+        for "ok", so the button and an unplugged cable still stop the arm, but nothing measures distance."""
         if self.stopped:
             return "stop"
         age = self.age_s()
         if self.latest is None or age is None or age > max_age_s:
+            alive_at = getattr(self, "alive_at", None)
+            if button_only and alive_at is not None and time.monotonic() - alive_at <= max_age_s:
+                return "ok"
             return "stop"
         return guard(self.latest, **guard_args)
+
+    def clear_stop(self, quiet_s: float = 0.3) -> bool:
+        """Forget a STOP/NEAR line, on a person's say-so. Refused while the button is still held (a STOP line in the
+        last quiet_s) or something is still too near."""
+        stop_at = getattr(self, "stop_at", None)
+        if stop_at is not None and time.monotonic() - stop_at < quiet_s:
+            return False
+        self.stopped = False
+        return True
 
     def close(self):
         self._run = False
@@ -289,6 +314,13 @@ def cmd_watch(args) -> int:
     try:
         while True:
             f = rd.wait_frame(5.0, last)
+            if f is None and rd.alive_at is not None and time.monotonic() - rd.alive_at < 1.0:
+                # button only mode: no distance sensor, just the stop button and the heartbeat
+                state = "STOP (button)" if rd.stopped else "ok (button only, no distance sensor)"
+                rd.stopped = False
+                print(f"heartbeat ok -> {state}")
+                time.sleep(0.2)
+                continue
             if f is None:
                 print("no frames from the ESP32 (port, baud, sketch uploaded?)", file=sys.stderr)
                 return 1

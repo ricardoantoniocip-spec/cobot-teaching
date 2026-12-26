@@ -14,6 +14,8 @@
     python -m robotonic_arm teach learn --port COM6 --box COM5         one time: gravity correction + load noise
     python -m robotonic_arm teach play NAME --port COM6 --box COM5     play a saved path
     python -m robotonic_arm teach-sim                                  hand-guide test in the MuJoCo model (no hardware)
+    python -m robotonic_arm rest-plan  [--holding]                     desk: the power-cut route to rest, time + energy
+    python -m robotonic_arm power-cut  --port COM6 --box COM5          drill: pull the mains at the mouth marker
 
 Common options: --joints shoulder,elbow (default all six)  --ratio 7 (one joint, e.g. RA-1 without the belt)
 --port COM6:2,3,4 --port COM4:1,5,6 (two bus adapters)  --bench (one joint off the arm)  --rest (say the arm is at
@@ -184,7 +186,7 @@ def cmd_teach(a, arm, names, assume) -> int:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="python -m robotonic_arm", description=__doc__.split("\n")[0])
     p.add_argument("command", choices=["scan", "set-id", "box-check", "calibrate", "startup", "status", "bench", "first-move", "limits",
-                                        "teach", "teach-sim"])
+                                        "teach", "teach-sim", "rest-plan", "power-cut"])
     p.add_argument("test", nargs="?", help="bench test name; teach: learn or play")
     p.add_argument("name", nargs="?", help="teach play: the path name")
     p.add_argument("--port", action="append", default=[], help="COM6, or COM6:2,3,4 for the servos on that adapter")
@@ -204,6 +206,7 @@ def main(argv=None) -> int:
         p.add_argument(f"--{k}", type=float)
     p.add_argument("--cycles", type=int)
     p.add_argument("--payload", type=float, default=1.0, help="limits: kg in the hand")
+    p.add_argument("--holding", action="store_true", help="rest-plan / power-cut: he holds something (no set-down spot)")
     a = p.parse_args(argv)
 
     if a.command == "limits":
@@ -214,6 +217,16 @@ def main(argv=None) -> int:
         from .handguide_sim import main as teach_sim
 
         return teach_sim(payload_kg=a.payload if "--payload" in (argv or sys.argv) else 0.0)
+    if a.command == "rest-plan":
+        from .safe_rest import DRILL_WAY_IN, Breadcrumbs, print_plan
+
+        crumbs = Breadcrumbs()
+        for pose, near in DRILL_WAY_IN:
+            crumbs.add(pose, near)
+        start = {**DRILL_WAY_IN[-1][0], "grip": 10.0}
+        print("Power cut at the mouth marker, " + ("holding a cup:" if a.holding else "hand empty:"))
+        print_plan(start, {s.name: s for s in joints()}, crumbs, a.holding, None)
+        return 0
     if a.command == "scan":
         return cmd_scan(a)
     if a.command == "set-id":
@@ -270,6 +283,10 @@ def main(argv=None) -> int:
             return first_move(arm, names, input, print, assume, log_folder)
         if a.command == "teach":
             return cmd_teach(a, arm, names, assume)
+        if a.command == "power-cut":
+            from .safe_rest import drill
+
+            return drill(arm, names, input, print, assume, a.holding)
         if a.command == "bench":
             from .bench import TESTS, run
 

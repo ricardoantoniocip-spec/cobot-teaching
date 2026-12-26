@@ -1,0 +1,7 @@
+bowl {'round': 0, 'best': 0.26, 'mean_score': 0.181, 'current': 0.178, 'params': [0.0119, -0.0217, 0.0124], 'minutes': 4.5}
+bowl {'round': 1, 'best': 0.262, 'mean_score': 0.197, 'current': 0.242, 'params': [0.0116, -0.0239, 0.0002], 'minutes': 4.5}
+bowl {'round': 2, 'best': 0.304, 'mean_score': 0.27, 'current': 0.304, 'params': [0.0116, -0.0251, 0.023], 'minutes': 4.0}
+bowl {'round': 3, 'best': 0.207, 'mean_score': 0.193, 'current': 0.194, 'params': [0.011, -0.0259, 0.0508], 'minutes': 3.9}
+bowl {'round': 4, 'best': 0.256, 'mean_score': 0.233, 'current': 0.249, 'params': [0.0114, -0.0254, 0.0514], 'minutes': 4.0}
+bowl {'round': 5, 'best': 0.283, 'mean_score': 0.247, 'current': 0.257, 'params': [0.0115, -0.0253, 0.0261], 'minutes': 4.3}
+bowl held-out fast tables: before 0.0 after 0.0

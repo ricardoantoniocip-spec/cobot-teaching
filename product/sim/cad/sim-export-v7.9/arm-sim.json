@@ -1,0 +1,716 @@
+{
+ "version": "v7.9",
+ "units": "metres, kilograms; limits in degrees",
+ "frame": "arm global frame at the model pose: x forward, z up, origin under the base centre on the mounting face; meshes already placed (no per-link offset)",
+ "model_pose": {
+  "yaw": 0,
+  "shoulder": 0,
+  "elbow": 0,
+  "wrist": 0,
+  "roll": 0,
+  "grip_deg": 38.5
+ },
+ "mass_note": "printed parts scaled from solid volume by 0.721 (filament estimate 4863 g / solid printed mass); bought parts at their stated mass. Uniform density per body for centre of mass and inertia. Estimates, untested.",
+ "links": {
+  "base": {
+   "bodies": [
+    "plate",
+    "servo_pillar",
+    "shell",
+    "light_ring",
+    "estop",
+    "mic_array",
+    "speaker",
+    "mute_switch",
+    "yaw_servo",
+    "yaw_pinion"
+   ],
+   "mesh": "meshes/base.stl",
+   "mass_kg": 1.2653,
+   "com_m": [
+    0.00388,
+    -0.00306,
+    0.03123
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.0048814,
+     0.000241461,
+     -0.000106772
+    ],
+    [
+     0.000241461,
+     0.0100605,
+     0.000107314
+    ],
+    [
+     -0.000106772,
+     0.000107314,
+     0.0113988
+    ]
+   ]
+  },
+  "turret": {
+   "bodies": [
+    "turret",
+    "turret_gear",
+    "gearbox_pod",
+    "shoulder_gearbox",
+    "shoulder_bearing",
+    "shoulder_pulley_small",
+    "shoulder_belt",
+    "shoulder_cap",
+    "shoulder_guard",
+    "turret_cover"
+   ],
+   "mesh": "meshes/turret.stl",
+   "mass_kg": 2.3947,
+   "com_m": [
+    -0.04553,
+    -0.00344,
+    0.18738
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.00947849,
+     -0.000824623,
+     0.0020885
+    ],
+    [
+     -0.000824623,
+     0.0180248,
+     0.000494352
+    ],
+    [
+     0.0020885,
+     0.000494352,
+     0.0145129
+    ]
+   ]
+  },
+  "upper_arm": {
+   "bodies": [
+    "shoulder_plate_l",
+    "shoulder_plate_r",
+    "shoulder_pulley_big",
+    "upper_arm",
+    "elbow_gearbox",
+    "elbow_cap",
+    "upper_cover"
+   ],
+   "mesh": "meshes/upper_arm.stl",
+   "mass_kg": 1.4061,
+   "com_m": [
+    0.0,
+    -0.00055,
+    0.34524
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.0118796,
+     4.01452e-08,
+     4.2601e-07
+    ],
+    [
+     4.01452e-08,
+     0.01072,
+     -0.00101973
+    ],
+    [
+     4.2601e-07,
+     -0.00101973,
+     0.00356937
+    ]
+   ]
+  },
+  "forearm": {
+   "bodies": [
+    "elbow_plate_l",
+    "elbow_plate_r",
+    "forearm",
+    "wrist_servo",
+    "wrist_pulley_small",
+    "wrist_belt",
+    "wrist_pin_a",
+    "wrist_pin_b",
+    "wrist_guard",
+    "hook_pulley",
+    "return_pulley",
+    "elbow_spring",
+    "spring_bracket",
+    "forearm_cover"
+   ],
+   "mesh": "meshes/forearm.stl",
+   "mass_kg": 0.8016,
+   "com_m": [
+    0.08716,
+    -0.0077,
+    0.41685
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.00189096,
+     0.000163092,
+     3.20524e-05
+    ],
+    [
+     0.000163092,
+     0.0029517,
+     0.000103022
+    ],
+    [
+     3.20524e-05,
+     0.000103022,
+     0.00410731
+    ]
+   ]
+  },
+  "wrist_yoke": {
+   "bodies": [
+    "yoke",
+    "wrist_pulley_big",
+    "roll_servo",
+    "wrist_cover",
+    "roll_chamber"
+   ],
+   "mesh": "meshes/wrist_yoke.stl",
+   "mass_kg": 0.2848,
+   "com_m": [
+    0.20842,
+    -0.0042,
+    0.41828
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.000265149,
+     -5.06562e-05,
+     -1.55345e-05
+    ],
+    [
+     -5.06562e-05,
+     0.00046032,
+     -3.92164e-06
+    ],
+    [
+     -1.55345e-05,
+     -3.92164e-06,
+     0.000422578
+    ]
+   ]
+  },
+  "tool": {
+   "bodies": [
+    "tool_flange",
+    "camera",
+    "cam_adapter",
+    "gripper",
+    "gripper_cover",
+    "gear_guard",
+    "grip_servo",
+    "grip_pinion",
+    "wrist_camera"
+   ],
+   "mesh": "meshes/tool.stl",
+   "mass_kg": 0.3015,
+   "com_m": [
+    0.29786,
+    -0.00015,
+    0.4408
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.000869818,
+     6.91227e-07,
+     -1.563e-05
+    ],
+    [
+     6.91227e-07,
+     0.000909051,
+     -2.85055e-06
+    ],
+    [
+     -1.563e-05,
+     -2.85055e-06,
+     0.000221425
+    ]
+   ],
+   "note": "v7.9: Gemini 305 (68 g) replaced by OV9732 (about 9 g) in a 20.5 g printed adapter with the same outer box, so the mesh is unchanged; mass lowered, CoM and inertia kept from v7.8 (small change)."
+  },
+  "thumb": {
+   "bodies": [
+    "thumb",
+    "pad_thumb"
+   ],
+   "mesh": "meshes/thumb.stl",
+   "mass_kg": 0.029,
+   "com_m": [
+    0.35328,
+    -0.02573,
+    0.40939
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     1.41796e-05,
+     8.65264e-06,
+     -3.42312e-06
+    ],
+    [
+     8.65264e-06,
+     2.58068e-05,
+     1.97502e-06
+    ],
+    [
+     -3.42312e-06,
+     1.97502e-06,
+     2.27763e-05
+    ]
+   ],
+   "note": "v7.8: 9 mm hook on the thumb tip, bent a further 55 deg inward, for lifting bowls by the rim (thumb under the near rim, fingers inside, hand rolled 90 deg). Mass and inertia kept from v7.6 (a few grams' difference). Thumb strength test passes 2.08 against 2."
+  },
+  "fingers": {
+   "bodies": [
+    "fingers",
+    "pad_low",
+    "pad_high"
+   ],
+   "mesh": "meshes/fingers.stl",
+   "mass_kg": 0.0393,
+   "com_m": [
+    0.35903,
+    0.02907,
+    0.41157
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     2.84005e-05,
+     -1.22186e-05,
+     -4.79963e-06
+    ],
+    [
+     -1.22186e-05,
+     4.53918e-05,
+     -2.76402e-06
+    ],
+    [
+     -4.79963e-06,
+     -2.76402e-06,
+     3.24358e-05
+    ]
+   ]
+  },
+  "controller_box": {
+   "bodies": [
+    "box",
+    "box_lid",
+    "jetson",
+    "power_board",
+    "esp32_board",
+    "bus_board",
+    "fan",
+    "psu",
+    "psu_fan",
+    "io_hood"
+   ],
+   "mesh": "meshes/controller_box.stl",
+   "mass_kg": 1.5247,
+   "com_m": [
+    -0.01234,
+    0.19807,
+    0.02565
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.0076745,
+     -0.00079712,
+     -4.62862e-05
+    ],
+    [
+     -0.00079712,
+     0.00580437,
+     0.000173748
+    ],
+    [
+     -4.62862e-05,
+     0.000173748,
+     0.0128485
+    ]
+   ]
+  },
+  "wheelchair_mount": {
+   "bodies": [
+    "chair_plate",
+    "chair_receiver",
+    "chair_bracket",
+    "chair_tube_upper",
+    "chair_tube_lower"
+   ],
+   "mesh": "meshes/wheelchair_mount.stl",
+   "mass_kg": 3.0471,
+   "com_m": [
+    -0.01832,
+    -0.04422,
+    -0.05172
+   ],
+   "inertia_kgm2_about_com": [
+    [
+     0.0247376,
+     -0.000899773,
+     -0.000848882
+    ],
+    [
+     -0.000899773,
+     0.0230049,
+     -0.0086366
+    ],
+    [
+     -0.000848882,
+     -0.0086366,
+     0.0256445
+    ]
+   ],
+   "note": "only on the wheelchair version; fixed to the base. Leave out for a table setup."
+  }
+ },
+ "joints": [
+  {
+   "name": "yaw",
+   "parent": "base",
+   "child": "turret",
+   "point_on_axis_m": [
+    0.0,
+    0.0,
+    0.11
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "limits_deg": [
+    -170,
+    170
+   ],
+   "max_speed_deg_s": 45,
+   "drive": "STS3250 (12 V, v7.6, was STS3215 7.4 V) + 1:6 ring gear; software cap 6 N m at the joint"
+  },
+  {
+   "name": "shoulder",
+   "parent": "turret",
+   "child": "upper_arm",
+   "point_on_axis_m": [
+    0.0,
+    0.0,
+    0.215
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "limits_deg": [
+    -35,
+    100
+   ],
+   "max_speed_deg_s": 25,
+   "drive": "STS3250 in RA-1 1:7 + HTD5M 1:2 belt = 1:14; 25 deg/s suggested cap (estimate, bench-proof needed); balance springs, see note"
+  },
+  {
+   "name": "elbow",
+   "parent": "upper_arm",
+   "child": "forearm",
+   "point_on_axis_m": [
+    0.0,
+    0.0,
+    0.415
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "limits_deg": [
+    -140,
+    38
+   ],
+   "max_speed_deg_s": null,
+   "drive": "STS3250 in RA-1 1:7; no cap set (about 64 deg/s no-load at the joint); elbow spring assist"
+  },
+  {
+   "name": "wrist",
+   "parent": "forearm",
+   "child": "wrist_yoke",
+   "point_on_axis_m": [
+    0.17,
+    0.0,
+    0.415
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "limits_deg": [
+    -100,
+    100
+   ],
+   "max_speed_deg_s": 60,
+   "drive": "STS3250 + HTD3M 1:3 belt"
+  },
+  {
+   "name": "roll",
+   "parent": "wrist_yoke",
+   "child": "tool",
+   "point_on_axis_m": [
+    0.262,
+    0.0,
+    0.415
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "limits_deg": [
+    -170,
+    170
+   ],
+   "max_speed_deg_s": 180,
+   "drive": "STS3250 (12 V, v7.6, was STS3215 7.4 V) direct; software cap 1.5 N m"
+  },
+  {
+   "name": "grip",
+   "parent": "tool",
+   "child": "thumb",
+   "point_on_axis_m": [
+    0.3347,
+    -0.015,
+    0.415
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "limits_deg": [
+    -6,
+    75
+   ],
+   "max_speed_deg_s": 108,
+   "drive": "STS3215, 12T pinion on 20T thumb gear (1:1.667); 0.5 N m cap at the servo = highest safe grip (finger 2.0 and thumb 2.03 strength factors against a target of 2 at this force; 60% more crushes the thumb gear teeth to 1.26); 75 = fully open (v7.3)"
+  },
+  {
+   "name": "fingers_turn",
+   "parent": "tool",
+   "child": "fingers",
+   "point_on_axis_m": [
+    0.3347,
+    0.015,
+    0.415
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "limits_deg": [
+    -6,
+    75
+   ],
+   "max_speed_deg_s": 108,
+   "drive": "mimic of grip, ratio 1",
+   "mimic": {
+    "joint": "grip",
+    "ratio": 1
+   }
+  }
+ ],
+ "tcp": {
+  "parent": "tool",
+  "point_m": [
+   0.39,
+   0,
+   0.414
+  ],
+  "note": "grip point between the fingertips, 220 mm from the wrist pitch axis (208 in v6), 128 mm ahead of the roll frame"
+ },
+ "grip_opening": {
+  "note": "smallest gap between thumb and finger meshes (pads included) ahead of x 0.36 m, from the meshes; about 1 mm sampling error. 0 means they touch or cross. Below about 10 deg the value stays at 8 mm: the fingertips meet and pass each other, so treat 10 deg and less as closed. Above 55 deg the measure only counts parts ahead of x 0.36 m, so as the tips swing back it reads wider than the space a mug really has; mugs up to about 85-90 mm should fit (my estimate from the meshes).",
+  "table_deg_mm": [
+   [
+    -6,
+    8.0
+   ],
+   [
+    0,
+    8.0
+   ],
+   [
+    5,
+    8.0
+   ],
+   [
+    10,
+    8.1
+   ],
+   [
+    15,
+    15.1
+   ],
+   [
+    20,
+    27.0
+   ],
+   [
+    25,
+    33.5
+   ],
+   [
+    30,
+    37.8
+   ],
+   [
+    35,
+    42.8
+   ],
+   [
+    38.5,
+    46.3
+   ],
+   [
+    40,
+    47.9
+   ],
+   [
+    45,
+    54.0
+   ],
+   [
+    50,
+    60.5
+   ],
+   [
+    55,
+    68.1
+   ],
+   [
+    60,
+    78.3
+   ],
+   [
+    65,
+    90.9
+   ],
+   [
+    70,
+    108.1
+   ],
+   [
+    75,
+    118.4
+   ]
+  ]
+ },
+ "camera": {
+  "parent": "tool",
+  "model": "Seeed OV9732 USB camera, 1 MP, 100 deg, 720p (38 x 38 x 16 mm board), in a printed adapter the size of the Gemini 305 (https://www.seeedstudio.com/Camera-Module-OV9732-1MP-100-USB2-0-USB2-0-L38-W38-H16-05mm-p-6982.html)",
+  "lens_m": [
+   0.31413,
+   0.0,
+   0.50687
+  ],
+  "view_dir": [
+   0.7071,
+   0,
+   -0.7071
+  ],
+  "up_dir": [
+   0.7071,
+   0,
+   0.7071
+  ],
+  "tilt_deg_down": 45,
+  "resolution": [
+   1280,
+   720
+  ],
+  "colour": {
+   "fov_deg_diagonal": 100,
+   "fov_deg_h_v_estimate": [
+    87,
+    49
+   ]
+  },
+  "note": "v7.9: plain colour camera, no depth. Lens is at the front centre of the board (estimate). Same 45 deg tilt and pod as v7.4-v7.8. Fields of view: 100 deg diagonal from the maker; the h x v split (about 87 x 49) is the earlier sim estimate. "
+ },
+ "pads": {
+  "material": "TPU 85A (was 95A), printed",
+  "thickness_mm": 3.5,
+  "ribs": "3 grooves 1 mm deep along each pad, 2 mm ribs",
+  "friction_note": "no measured value; sim friction 1.5 is likely already above printed TPU on glazed ceramic, so test by bench (10 lifts each of mug, apple, banana, v7.4 vs v7.5 pads)."
+ },
+ "grip_force": {
+  "safe_max_servo_torque_Nm": 0.5,
+  "note": "0.5 N m at the STS3215 through 12T:20T (1:1.667) is the highest the printed fingers and thumb gear take with a safety factor of 2 (CAD strength tests). Do not test above it in a way that implies the real hand can do it; a stronger grip needs thicker fingers and a stronger thumb gear first."
+ },
+ "clash_limits": {
+  "found_by": "3D Builds joint sweep (each joint through its range from the model pose); combined poses not swept",
+  "known": [
+   {
+    "pose": "shoulder 100 deg with elbow 0",
+    "bodies": [
+     "wrist_guard",
+     "plate",
+     "chair_plate"
+    ],
+    "action": "software limit needed; keep shoulder under about 90 deg unless the elbow is bent (the 90 is my estimate, not checked)"
+   }
+  ],
+  "note": "covers added in v7.2 showed no new clash in the sweep."
+ },
+ "balance_spring": {
+  "note": "shoulder: 2 extension springs about 1.4-1.7 N/mm on cords over turret pulleys; elbow: 4 N/mm spring on a 2:1 cord along the forearm -y side. With 1 kg at full reach the 3D Builds sim needs shoulder 6.5, elbow 4.4, wrist 2.8 N m. Model as joint torque assists, not geometry."
+ },
+ "fixed_extras": {
+  "controller_box": "separate fixed body; on a table it stands against the base +y side, on a wheelchair it goes under the seat",
+  "wheelchair_mount": "optional, fixed under the base"
+ },
+ "servos": {
+  "STS3250_12V": {
+   "stall_Nm": 4.9,
+   "rated_Nm": 1.57,
+   "no_load_s_per_60deg": 0.133,
+   "stall_A": 4.2,
+   "mass_g": 74.5,
+   "source": "https://openelab.io/products/feetech-sts3250-c001-ttl-servo"
+  },
+  "STS3215_7V4": {
+   "stall_Nm": 1.86,
+   "rated_Nm_estimate": 0.6,
+   "note": "19 kg cm stall per seller; rated is my estimate at about a third of stall, like the 12 V version (10 of 30 kg cm)",
+   "source": "https://eu.robotshop.com/products/magnetic-encoding-servo-sts3215-74v-19kgcm"
+  },
+  "by_joint": {
+   "yaw": "STS3250",
+   "shoulder": "STS3250",
+   "elbow": "STS3250",
+   "wrist": "STS3250",
+   "roll": "STS3250",
+   "grip": "STS3215 (kept: fingers limit the grip to 0.5 N m)"
+  }
+ },
+ "tof": {
+  "parent": "tool",
+  "model": "VL53L5CX 8x8-zone time-of-flight (Pololu 3417), 63 deg diagonal field (maker), up to 4 m",
+  "sensor_m_approx": [
+   0.31406,
+   0.032,
+   0.50694
+  ],
+  "view_dir": [
+   0.7071,
+   0,
+   -0.7071
+  ],
+  "note": "v7.9: on the camera pod, 32 mm to the +y side of the camera, looking the same way. Position approximate (chip spot on the board estimated)."
+ }
+}

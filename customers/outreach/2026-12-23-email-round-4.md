@@ -1,12 +1,12 @@
 # Round 4: 36 more emails (2026-12-23)
 
-**APPROVED by Ricardo on 23 December 2026, 20:38 Dutch time, as written.** Scheduled, not sent yet.
+**APPROVED by Ricardo on 23 December 2026, 20:38 Dutch time, as written.** Scheduled from 13 to 15 January 2027 (moved earlier at his request, 23 December). Not sent yet.
 
 Sender: ricardo.cipriano@robotonic.eu. 22 sent + 22 scheduled + 58 in round 3 + these 36 = 138. Same country rules and opt-out line as round 3.
 
 ## 1. Midland Centre for Spinal Injuries, Oswestry
 
-18 Jan, United Kingdom, hospital or clinic. [Address source](https://www.rjah.nhs.uk/our-services/midland-centre-for-spinal-injuries/)
+13 Jan, United Kingdom, hospital or clinic. [Address source](https://www.rjah.nhs.uk/our-services/midland-centre-for-spinal-injuries/)
 
 **To:** rjah.mcsisecretaries@nhs.net  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -34,7 +34,7 @@ https://robotonic.eu
 
 ## 2. Brain and Spine Foundation
 
-18 Jan, United Kingdom, patient organisation. [Address source](https://register-of-charities.charitycommission.gov.uk/en/about-the-register-of-charities/-/charity-details/3997404/contact-information)
+13 Jan, United Kingdom, patient organisation. [Address source](https://register-of-charities.charitycommission.gov.uk/en/about-the-register-of-charities/-/charity-details/3997404/contact-information)
 
 **To:** info@brainandspine.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -62,7 +62,7 @@ https://robotonic.eu
 
 ## 3. Salisbury FES Centre
 
-18 Jan, United Kingdom, equipment advice or maker. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+13 Jan, United Kingdom, equipment advice or maker. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** enquiries@salisburyfes.com  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -90,7 +90,7 @@ https://robotonic.eu
 
 ## 4. Spinal Injuries Ireland
 
-18 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
+13 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
 
 **To:** info@spinalinjuries.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -118,7 +118,7 @@ https://robotonic.eu
 
 ## 5. CICAT (AVIQ), Wallonia
 
-18 Jan, Belgium, equipment advice or maker. [Address source](https://www.wallonie.be/fr/demarches/obtenir-un-conseil-pour-choisir-une-aide-technique-ou-adapter-mon-logement)
+13 Jan, Belgium, equipment advice or maker. [Address source](https://www.wallonie.be/fr/demarches/obtenir-un-conseil-pour-choisir-une-aide-technique-ou-adapter-mon-logement)
 
 **To:** cicat@aviq.be  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -146,7 +146,7 @@ https://robotonic.eu
 
 ## 6. LifeTec, Queensland
 
-18 Jan, Australia, equipment advice or maker. [Address source](https://www.qld.gov.au/disability/adults/getting-help/aids-equipment-assistive-technologies/aids-equipment-providers)
+13 Jan, Australia, equipment advice or maker. [Address source](https://www.qld.gov.au/disability/adults/getting-help/aids-equipment-assistive-technologies/aids-equipment-providers)
 
 **To:** mail@lifetec.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -175,7 +175,7 @@ https://robotonic.eu
 
 ## 7. Stroke Association of Victoria
 
-18 Jan, Australia, patient organisation. [Address source](https://enableme.org.au/Community/What-Helps/s/Stroke-Association-of-Victoria)
+13 Jan, Australia, patient organisation. [Address source](https://enableme.org.au/Community/What-Helps/s/Stroke-Association-of-Victoria)
 
 **To:** info@strokeassociation.com.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -204,7 +204,7 @@ https://robotonic.eu
 
 ## 8. Northcott, New South Wales
 
-19 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
+13 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
 
 **To:** northcott@northcott.com.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -233,7 +233,7 @@ https://robotonic.eu
 
 ## 9. WestMARC environmental control service (NHS, Glasgow)
 
-19 Jan, United Kingdom, hospital or clinic. [Address source](https://www.rightdecisions.scot.nhs.uk/ggc-westmarc/environmental-control-service)
+13 Jan, United Kingdom, hospital or clinic. [Address source](https://www.rightdecisions.scot.nhs.uk/ggc-westmarc/environmental-control-service)
 
 **To:** westmarc@ggc.scot.nhs.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -261,7 +261,7 @@ https://robotonic.eu
 
 ## 10. Ace Centre
 
-19 Jan, United Kingdom, equipment advice or maker. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+13 Jan, United Kingdom, equipment advice or maker. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** enquiries@acecentre.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -289,7 +289,7 @@ https://robotonic.eu
 
 ## 11. Disability Rights UK
 
-19 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+14 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** enquiries@disabilityrightsuk.org  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -317,7 +317,7 @@ https://robotonic.eu
 
 ## 12. Croí
 
-19 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
+14 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
 
 **To:** info@croi.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -345,7 +345,7 @@ https://robotonic.eu
 
 ## 13. Ligue Nationale Belge de la Sclérose en Plaques
 
-19 Jan, Belgium, patient organisation. [Address source](https://www.efna.net/country/belgium/)
+14 Jan, Belgium, patient organisation. [Address source](https://www.efna.net/country/belgium/)
 
 **To:** info@ms-sep.be  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -373,7 +373,7 @@ https://robotonic.eu
 
 ## 14. Yooralla, Victoria
 
-19 Jan, Australia, equipment advice or maker. [Address source](https://yooralla.com.au/assistive-technology)
+14 Jan, Australia, equipment advice or maker. [Address source](https://yooralla.com.au/assistive-technology)
 
 **To:** yooralla@yooralla.com.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -402,7 +402,7 @@ https://robotonic.eu
 
 ## 15. Brain Injury Australia
 
-20 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
+14 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
 
 **To:** admin@braininjuryaustralia.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -431,7 +431,7 @@ https://robotonic.eu
 
 ## 16. Barnsley Assistive Technology Team
 
-20 Jan, United Kingdom, hospital or clinic. [Address source](https://assistivetech.barnsleyhospital.nhs.uk/wp-content/uploads/2025/03/EC-for-local-services-Resource-Pack.pdf)
+14 Jan, United Kingdom, hospital or clinic. [Address source](https://assistivetech.barnsleyhospital.nhs.uk/wp-content/uploads/2025/03/EC-for-local-services-Resource-Pack.pdf)
 
 **To:** Barnsley.AT@nhs.net  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -459,7 +459,7 @@ https://robotonic.eu
 
 ## 17. Ataxia UK
 
-20 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+14 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** office@ataxia.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -487,7 +487,7 @@ https://robotonic.eu
 
 ## 18. Polio Survivors Network
 
-20 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+14 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** admin@poliosurvivorsnetwork.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -515,7 +515,7 @@ https://robotonic.eu
 
 ## 19. Irish Heart Foundation
 
-20 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
+14 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
 
 **To:** info@irishheart.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -543,7 +543,7 @@ https://robotonic.eu
 
 ## 20. Plateforme Nouvelles Technologies, Hôpital Raymond-Poincaré, Garches
 
-20 Jan, France, hospital or clinic. [Address source](https://informations.handicap.fr/a-handicap-moteur-une-consultation-pour-optimiser-la-new-tech-37615.php)
+14 Jan, France, hospital or clinic. [Address source](https://informations.handicap.fr/a-handicap-moteur-une-consultation-pour-optimiser-la-new-tech-37615.php)
 
 **To:** pfnt.garches.rpc@aphp.fr  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -571,7 +571,7 @@ https://robotonic.eu
 
 ## 21. Youngcare
 
-20 Jan, Australia, patient organisation. [Address source](https://youngcare.com.au/wp-content/uploads/2025/08/Capability-Statement-2023.pdf) (address from a 2023 document)
+14 Jan, Australia, patient organisation. [Address source](https://youngcare.com.au/wp-content/uploads/2025/08/Capability-Statement-2023.pdf) (address from a 2023 document)
 
 **To:** ydevelopment@youngcare.com.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -600,7 +600,7 @@ https://robotonic.eu
 
 ## 22. Brain Injury Association of Tasmania
 
-21 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
+14 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
 
 **To:** enquiries@biat.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -629,7 +629,7 @@ https://robotonic.eu
 
 ## 23. Kent and Medway Communication and Assistive Technology Service
 
-21 Jan, United Kingdom, hospital or clinic. [Address source](https://www.kentcht.nhs.uk/service/communication-and-assistive-technology-acat-service/)
+14 Jan, United Kingdom, hospital or clinic. [Address source](https://www.kentcht.nhs.uk/service/communication-and-assistive-technology-acat-service/)
 
 **To:** acat.service@nhs.net  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -657,7 +657,7 @@ https://robotonic.eu
 
 ## 24. UK Acquired Brain Injury Forum
 
-21 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+15 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** info@ukabif.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -685,7 +685,7 @@ https://robotonic.eu
 
 ## 25. Transverse Myelitis Society
 
-21 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+15 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** info@myelitis.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -713,7 +713,7 @@ https://robotonic.eu
 
 ## 26. MS Ireland
 
-21 Jan, Ireland, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+15 Jan, Ireland, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** info@ms-society.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -741,7 +741,7 @@ https://robotonic.eu
 
 ## 27. Independent Living Institute
 
-21 Jan, Sweden, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2024/07/Sweden-Disability-Resources-6-2024-A.pdf) (address from a 2024 list)
+15 Jan, Sweden, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2024/07/Sweden-Disability-Resources-6-2024-A.pdf) (address from a 2024 list)
 
 **To:** info@independentliving.org  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -769,7 +769,7 @@ https://robotonic.eu
 
 ## 28. AQA Victoria
 
-21 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
+15 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
 
 **To:** admin@aqavic.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -798,7 +798,7 @@ https://robotonic.eu
 
 ## 29. The MND and Me Foundation
 
-22 Jan, Australia, patient organisation. [Address source](https://www.als-mnd.org/find-als-mnd-association/)
+15 Jan, Australia, patient organisation. [Address source](https://www.als-mnd.org/find-als-mnd-association/)
 
 **To:** admin@mndandme.com.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -827,7 +827,7 @@ https://robotonic.eu
 
 ## 30. Headway
 
-22 Jan, United Kingdom, patient organisation. [Address source](https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/1025852/contact-information)
+15 Jan, United Kingdom, patient organisation. [Address source](https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/1025852/contact-information)
 
 **To:** enquiries@headway.org.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -855,7 +855,7 @@ https://robotonic.eu
 
 ## 31. MASCIP
 
-22 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+15 Jan, United Kingdom, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** mascipsecretary@hotmail.co.uk  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -883,7 +883,7 @@ https://robotonic.eu
 
 ## 32. Acquired Brain Injury Ireland
 
-22 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
+15 Jan, Ireland, patient organisation. [Address source](https://www.nrh.ie/wp-content/uploads/2026/05/Life-Beyond-the-NRH.pdf)
 
 **To:** hello@abiireland.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -911,7 +911,7 @@ https://robotonic.eu
 
 ## 33. Post-Polio Support Group
 
-22 Jan, Ireland, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
+15 Jan, Ireland, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2026/12/UK-Disability-Resources-11-2026.pdf)
 
 **To:** info@polio.ie  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -939,7 +939,7 @@ https://robotonic.eu
 
 ## 34. Austin Health Upper Limb Program, Melbourne
 
-22 Jan, Australia, hospital or clinic. [Address source](https://www.austin.org.au/nerve-tendon-transfer-surgery)
+15 Jan, Australia, hospital or clinic. [Address source](https://www.austin.org.au/nerve-tendon-transfer-surgery)
 
 **To:** Upper.Limb.Program@austin.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -968,7 +968,7 @@ https://robotonic.eu
 
 ## 35. Muscular Dystrophy NSW
 
-22 Jan, Australia, patient organisation. [Address source](https://mdnsw.org.au/contact-us)
+15 Jan, Australia, patient organisation. [Address source](https://mdnsw.org.au/contact-us)
 
 **To:** info@mdnsw.org.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -997,7 +997,7 @@ https://robotonic.eu
 
 ## 36. Friedreich's Ataxia Network
 
-22 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
+15 Jan, Australia, patient organisation. [Address source](https://www.christopherreeve.org/wp-content/uploads/2025/07/Australian-Disability-Resources-7-2025-A.pdf) (address from a 2025 list)
 
 **To:** info@fan.asn.au  
 **Subject:** Request for a conversation: low-cost robotic arm for drinking and eating
@@ -1026,7 +1026,7 @@ https://robotonic.eu
 
 # LinkedIn requests (12)
 
-Found on 2026-12-23 with a few searches from Ricardo's laptop and public search; no profile opened, nothing sent. 2 to 3 a day, without a note.
+**SENT on 23 December 2026, evening, from Ricardo's laptop, without a note**, after he asked to do all the LinkedIn requests now. Checked on LinkedIn's list of sent requests.
 
 - [Simon Judge](https://www.linkedin.com/in/simon-judge-53b04aa/), leads the Barnsley Assistive Technology Team and does research at the University of Sheffield, UK. Knows what the NHS supplies and what people keep using.
 - [James Perry](https://www.linkedin.com/in/james-perry-k1802612/), clinical scientist in rehabilitation engineering, North Bristol NHS Trust, UK. Sets up assistive technology for patients.

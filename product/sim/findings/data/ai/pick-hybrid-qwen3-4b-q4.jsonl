@@ -1,0 +1,150 @@
+{"seed": 1000, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -30", "err2_mm": 8.3}
+{"seed": 1001, "category": "direct", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 9.1}
+{"seed": 1002, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 43.7}
+{"seed": 1003, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "above -75", "err2_mm": 3.7}
+{"seed": 1004, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -45", "err2_mm": 1.0}
+{"seed": 1005, "category": "indirect", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1006, "category": "indirect", "action": "pick", "result": "fail", "reason": "wrong object"}
+{"seed": 1007, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 42.1}
+{"seed": 1008, "category": "indirect", "action": "pick", "result": "success", "reason": null, "grip": "above -75", "err2_mm": 38.2}
+{"seed": 1009, "category": "indirect", "action": "pick", "result": "fail", "reason": "wrong object"}
+{"seed": 1010, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1011, "category": "colour", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1012, "category": "colour", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 43.9}
+{"seed": 1013, "category": "colour", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 13.4}
+{"seed": 1014, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1015, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1016, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1017, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1018, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1019, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1020, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "side -45", "err2_mm": 5.1}
+{"seed": 1021, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 9.6}
+{"seed": 1022, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 28.8}
+{"seed": 1023, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "above -75", "err2_mm": 40.1}
+{"seed": 1024, "category": "generic", "action": "pick", "result": "fail", "reason": "wrong object"}
+{"seed": 1025, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "side -45", "err2_mm": 111.9}
+{"seed": 1026, "category": "direct", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 6.1}
+{"seed": 1027, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 40.7}
+{"seed": 1028, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -45", "err2_mm": 7.6}
+{"seed": 1029, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -45", "err2_mm": 0.4}
+{"seed": 1030, "category": "indirect", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1031, "category": "indirect", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 13.6}
+{"seed": 1032, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 58.8}
+{"seed": 1033, "category": "indirect", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 15.3}
+{"seed": 1034, "category": "indirect", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 1.2}
+{"seed": 1035, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1036, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1037, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1038, "category": "colour", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -45", "err2_mm": 3.4}
+{"seed": 1039, "category": "colour", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1040, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1041, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1042, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1043, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1044, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1045, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "side -45", "err2_mm": 7.0}
+{"seed": 1046, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 9.0}
+{"seed": 1047, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 48.7}
+{"seed": 1048, "category": "generic", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 7.4}
+{"seed": 1049, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "side -45", "err2_mm": 1.2}
+{"seed": 1050, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "side 0", "err2_mm": 2.9}
+{"seed": 1051, "category": "direct", "action": "pick", "result": "fail", "reason": "IK: no grip pose in reach", "grip": null, "err2_mm": 4.2}
+{"seed": 1052, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 29.1}
+{"seed": 1053, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 18.2}
+{"seed": 1054, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -15", "err2_mm": 1.5}
+{"seed": 1055, "category": "indirect", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1056, "category": "indirect", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 16.0}
+{"seed": 1057, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 40.2}
+{"seed": 1058, "category": "indirect", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 9.5}
+{"seed": 1059, "category": "indirect", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1060, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1061, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1062, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1063, "category": "colour", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -75", "err2_mm": 5.4}
+{"seed": 1064, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1065, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1066, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1067, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1068, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1069, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1070, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "side -15", "err2_mm": 3.0}
+{"seed": 1071, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 10.7}
+{"seed": 1072, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 34.8}
+{"seed": 1073, "category": "generic", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 28.0}
+{"seed": 1074, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 1.7}
+{"seed": 1075, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -30", "err2_mm": 7.5}
+{"seed": 1076, "category": "direct", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 14.4}
+{"seed": 1077, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 28.3}
+{"seed": 1078, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 14.7}
+{"seed": 1079, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "side 0", "err2_mm": 0.6}
+{"seed": 1080, "category": "indirect", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1081, "category": "indirect", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1082, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 49.6}
+{"seed": 1083, "category": "indirect", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 8.3}
+{"seed": 1084, "category": "indirect", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 1.2}
+{"seed": 1085, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1086, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1087, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1088, "category": "colour", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -75", "err2_mm": 12.1}
+{"seed": 1089, "category": "colour", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1090, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1091, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1092, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1093, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1094, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1095, "category": "generic", "action": "pick", "result": "fail", "reason": "wrong object"}
+{"seed": 1096, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 12.4}
+{"seed": 1097, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 32.5}
+{"seed": 1098, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "above -75", "err2_mm": 2.1}
+{"seed": 1099, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "side -30", "err2_mm": 0.9}
+{"seed": 1100, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -70", "err2_mm": 93.9}
+{"seed": 1101, "category": "direct", "action": "pick", "result": "fail", "reason": "IK: no grip pose in reach", "grip": null, "err2_mm": 6.0}
+{"seed": 1102, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 46.0}
+{"seed": 1103, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 6.6}
+{"seed": 1104, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 1.1}
+{"seed": 1105, "category": "indirect", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1106, "category": "indirect", "action": "pick", "result": "fail", "reason": "IK: no grip pose in reach", "grip": null, "err2_mm": 9.2}
+{"seed": 1107, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 30.2}
+{"seed": 1108, "category": "indirect", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -75", "err2_mm": 40.8}
+{"seed": 1109, "category": "indirect", "action": "pick", "result": "success", "reason": null, "grip": "side -15", "err2_mm": 0.2}
+{"seed": 1110, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1111, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1112, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1113, "category": "colour", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -45", "err2_mm": 19.5}
+{"seed": 1114, "category": "colour", "action": "pick", "result": "other right object (not simulated)", "reason": ""}
+{"seed": 1115, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1116, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1117, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1118, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1119, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1120, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 10.7}
+{"seed": 1121, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 15.9}
+{"seed": 1122, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 35.7}
+{"seed": 1123, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "above -60", "err2_mm": 17.5}
+{"seed": 1124, "category": "generic", "action": "pick", "result": "other right object (not simulated)", "reason": ""}
+{"seed": 1125, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -30", "err2_mm": 3.1}
+{"seed": 1126, "category": "direct", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 16.5}
+{"seed": 1127, "category": "direct", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -90", "err2_mm": 54.6}
+{"seed": 1128, "category": "direct", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -75", "err2_mm": 12.9}
+{"seed": 1129, "category": "direct", "action": "pick", "result": "success", "reason": null, "grip": "side -15", "err2_mm": 1.7}
+{"seed": 1130, "category": "indirect", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1131, "category": "indirect", "action": "pick", "result": "fail", "reason": "IK: no grip pose in reach", "grip": null, "err2_mm": 5.8}
+{"seed": 1132, "category": "indirect", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 30.7}
+{"seed": 1133, "category": "indirect", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -45", "err2_mm": 13.2}
+{"seed": 1134, "category": "indirect", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 2.2}
+{"seed": 1135, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1136, "category": "colour", "action": "pick", "result": "other right object (not simulated)", "reason": ""}
+{"seed": 1137, "category": "colour", "action": "ask", "result": "no pick", "right_call": false}
+{"seed": 1138, "category": "colour", "action": "pick", "result": "success", "reason": null, "grip": "above -60", "err2_mm": 24.0}
+{"seed": 1139, "category": "colour", "action": "ask", "result": "no pick", "right_call": true}
+{"seed": 1140, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1141, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1142, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1143, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1144, "category": "missing", "action": "not_here", "result": "no pick", "right_call": true}
+{"seed": 1145, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "side 0", "err2_mm": 3.7}
+{"seed": 1146, "category": "generic", "action": "pick", "result": "fail", "reason": "tipped in the fingers", "grip": "rim -75", "err2_mm": 7.7}
+{"seed": 1147, "category": "generic", "action": "pick", "result": "fail", "reason": "slipped while lifting", "grip": "rim -75", "err2_mm": 32.3}
+{"seed": 1148, "category": "generic", "action": "pick", "result": "fail", "reason": "fingers missed or slipped", "grip": "above -60", "err2_mm": 16.3}
+{"seed": 1149, "category": "generic", "action": "pick", "result": "success", "reason": null, "grip": "above -70", "err2_mm": 0.4}

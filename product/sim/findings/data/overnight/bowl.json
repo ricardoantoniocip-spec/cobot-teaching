@@ -1,0 +1,107 @@
+{
+ "bowl": {
+  "names": [
+   "inset",
+   "z_off",
+   "roll_off"
+  ],
+  "mean": [
+   0.0115,
+   -0.0253,
+   0.0261
+  ],
+  "std": [
+   0.0009,
+   0.0009,
+   0.035
+  ],
+  "params": {
+   "inset": 0.0115,
+   "z_off": -0.0253,
+   "roll_off": 0.0261
+  },
+  "history": [
+   {
+    "round": 0,
+    "best": 0.26,
+    "mean_score": 0.181,
+    "current": 0.178,
+    "params": [
+     0.0119,
+     -0.0217,
+     0.0124
+    ],
+    "minutes": 4.5
+   },
+   {
+    "round": 1,
+    "best": 0.262,
+    "mean_score": 0.197,
+    "current": 0.242,
+    "params": [
+     0.0116,
+     -0.0239,
+     0.0002
+    ],
+    "minutes": 4.5
+   },
+   {
+    "round": 2,
+    "best": 0.304,
+    "mean_score": 0.27,
+    "current": 0.304,
+    "params": [
+     0.0116,
+     -0.0251,
+     0.023
+    ],
+    "minutes": 4.0
+   },
+   {
+    "round": 3,
+    "best": 0.207,
+    "mean_score": 0.193,
+    "current": 0.194,
+    "params": [
+     0.011,
+     -0.0259,
+     0.0508
+    ],
+    "minutes": 3.9
+   },
+   {
+    "round": 4,
+    "best": 0.256,
+    "mean_score": 0.233,
+    "current": 0.249,
+    "params": [
+     0.0114,
+     -0.0254,
+     0.0514
+    ],
+    "minutes": 4.0
+   },
+   {
+    "round": 5,
+    "best": 0.283,
+    "mean_score": 0.247,
+    "current": 0.257,
+    "params": [
+     0.0115,
+     -0.0253,
+     0.0261
+    ],
+    "minutes": 4.3
+   }
+  ],
+  "done": true,
+  "test_before": 0.0,
+  "test_after": 0.0,
+  "test_tables": 100,
+  "default": {
+   "inset": 0.012,
+   "z_off": -0.015,
+   "roll_off": 0.0
+  }
+ }
+}

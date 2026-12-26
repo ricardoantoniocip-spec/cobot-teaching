@@ -1,0 +1,7 @@
+mug {'round': 0, 'best': 0.708, 'mean_score': 0.456, 'current': 0.542, 'params': [0.5732, 0.0024], 'minutes': 5.0}
+mug {'round': 1, 'best': 0.792, 'mean_score': 0.721, 'current': 0.75, 'params': [0.5877, 0.0026], 'minutes': 5.3}
+mug {'round': 2, 'best': 0.792, 'mean_score': 0.76, 'current': 0.75, 'params': [0.5914, 0.0036], 'minutes': 5.3}
+mug {'round': 3, 'best': 0.708, 'mean_score': 0.641, 'current': 0.625, 'params': [0.5898, 0.0017], 'minutes': 5.6}
+mug {'round': 4, 'best': 0.583, 'mean_score': 0.529, 'current': 0.542, 'params': [0.5975, 0.0029], 'minutes': 5.5}
+mug {'round': 5, 'best': 0.583, 'mean_score': 0.56, 'current': 0.583, 'params': [0.5926, 0.0031], 'minutes': 5.3}
+mug held-out fast tables: before 0.5 after 0.61

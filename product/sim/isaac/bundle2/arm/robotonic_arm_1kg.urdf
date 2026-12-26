@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot name="robotonic_arm_cad">
+  <link name="base_link">
+    <inertial><origin xyz="0.00387 -0.00306 0.03118" rpy="0 0 0"/><mass value="1.2637"/><inertia ixx="0.00487173" ixy="0.000241496" ixz="-0.000107081" iyy="0.0100452" iyz="0.000107485" izz="0.0113826"/></inertial>
+    <visual><origin xyz="-0 -0 -0" rpy="0 0 0"/><geometry><mesh filename="meshes/base.stl"/></geometry></visual>
+    <collision><origin xyz="-0 -0 -0" rpy="0 0 0"/><geometry><mesh filename="meshes/base.stl"/></geometry></collision>
+  </link>
+  <link name="turret">
+    <inertial><origin xyz="-0.04561 -0.00344 0.07741" rpy="0 0 0"/><mass value="2.3864"/><inertia ixx="0.00944297" ixy="-0.00082098" ixz="0.00208427" iyy="0.0179689" iyz="0.000492358" izz="0.0144701"/></inertial>
+    <visual><origin xyz="-0 -0 -0.11" rpy="0 0 0"/><geometry><mesh filename="meshes/turret.stl"/></geometry></visual>
+    <collision><origin xyz="-0 -0 -0.11" rpy="0 0 0"/><geometry><mesh filename="meshes/turret.stl"/></geometry></collision>
+  </link>
+  <link name="upper_arm">
+    <inertial><origin xyz="0 -0.00054 0.13034" rpy="0 0 0"/><mass value="1.4021"/><inertia ixx="0.0118421" ixy="4.00021e-08" ixz="4.24466e-07" iyy="0.0106871" iyz="-0.00101588" izz="0.00355784"/></inertial>
+    <visual><origin xyz="-0 -0 -0.215" rpy="0 0 0"/><geometry><mesh filename="meshes/upper_arm.stl"/></geometry></visual>
+    <collision><origin xyz="-0 -0 -0.215" rpy="0 0 0"/><geometry><mesh filename="meshes/upper_arm.stl"/></geometry></collision>
+  </link>
+  <link name="forearm">
+    <inertial><origin xyz="0.08716 -0.00772 0.00186" rpy="0 0 0"/><mass value="0.7987"/><inertia ixx="0.00188415" ixy="0.000161912" ixz="3.20829e-05" iyy="0.00293995" iyz="0.000102937" izz="0.00409166"/></inertial>
+    <visual><origin xyz="-0 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/forearm.stl"/></geometry></visual>
+    <collision><origin xyz="-0 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/forearm.stl"/></geometry></collision>
+  </link>
+  <link name="wrist">
+    <inertial><origin xyz="0.03844 -0.0042 0.00329" rpy="0 0 0"/><mass value="0.2839"/><inertia ixx="0.000264084" ixy="-5.04618e-05" ixz="-1.55131e-05" iyy="0.00045855" iyz="-3.91429e-06" izz="0.000420921"/></inertial>
+    <visual><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/wrist_yoke.stl"/></geometry></visual>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c0.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c1.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c2.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c3.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c4.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c5.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c6.stl"/></geometry></collision>
+    <collision><origin xyz="-0.17 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/wrist_c7.stl"/></geometry></collision>
+  </link>
+  <link name="hand">
+    <inertial><origin xyz="0.03409 -0.00017 0.01542" rpy="0 0 0"/><mass value="0.293"/><inertia ixx="0.000608208" ixy="6.91804e-07" ixz="3.12381e-05" iyy="0.000656014" iyz="-2.61773e-06" izz="0.000206894"/></inertial>
+    <visual><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/tool.stl"/></geometry></visual>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c0.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c1.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c2.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c3.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c4.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c5.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c6.stl"/></geometry></collision>
+    <collision><origin xyz="-0.262 -0 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/hand_c7.stl"/></geometry></collision>
+  </link>
+  <link name="thumb">
+    <inertial><origin xyz="0.01807 -0.01061 -0.00575" rpy="0 0 0"/><mass value="0.0283"/><inertia ixx="1.40337e-05" ixy="8.47397e-06" ixz="-3.30636e-06" iyy="2.51235e-05" iyz="1.9433e-06" izz="2.21029e-05"/></inertial>
+    <visual><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/thumb.stl"/></geometry></visual>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c0.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c1.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c2.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c3.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c4.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c5.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c6.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/thumb_c7.stl"/></geometry></collision>
+  </link>
+  <link name="fingers">
+    <inertial><origin xyz="0.02393 0.01403 -0.00357" rpy="0 0 0"/><mass value="0.0384"/><inertia ixx="2.78079e-05" ixy="-1.20563e-05" ixz="-4.67669e-06" iyy="4.42354e-05" iyz="-2.74042e-06" izz="3.17321e-05"/></inertial>
+    <visual><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="meshes/fingers.stl"/></geometry></visual>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c0.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c1.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c2.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c3.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c4.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c5.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c6.stl"/></geometry></collision>
+    <collision><origin xyz="-0.3347 -0.015 -0.415" rpy="0 0 0"/><geometry><mesh filename="collision/fingers_c7.stl"/></geometry></collision>
+  </link>
+  <joint name="shoulder_pan" type="revolute"><parent link="base_link"/><child link="turret"/><origin xyz="0 0 0.11" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-2.967060" upper="2.967060" effort="5.0" velocity="0.7854"/><dynamics damping="0.5" friction="0.05"/></joint>
+  <joint name="shoulder_lift" type="revolute"><parent link="turret"/><child link="upper_arm"/><origin xyz="0 0 0.105" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.610865" upper="1.745329" effort="16.7" velocity="0.4363"/><dynamics damping="0.5" friction="0.05"/></joint>
+  <joint name="elbow_flex" type="revolute"><parent link="upper_arm"/><child link="forearm"/><origin xyz="0 0 0.2" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-2.443461" upper="0.663225" effort="8.8" velocity="1.0472"/><dynamics damping="0.5" friction="0.05"/></joint>
+  <joint name="wrist_flex" type="revolute"><parent link="forearm"/><child link="wrist"/><origin xyz="0.17 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.745329" upper="1.745329" effort="4.5" velocity="1.0472"/><dynamics damping="0.5" friction="0.05"/></joint>
+  <joint name="wrist_roll" type="revolute"><parent link="wrist"/><child link="hand"/><origin xyz="0.092 0 0" rpy="0 0 0"/><axis xyz="1 0 0"/><limit lower="-2.967060" upper="2.967060" effort="1.9" velocity="3.1416"/><dynamics damping="0.5" friction="0.05"/></joint>
+  <joint name="grip" type="revolute"><parent link="hand"/><child link="thumb"/><origin xyz="0.0727 -0.015 0" rpy="0 0 0"/><axis xyz="0 0 -1"/><limit lower="-0.776672" upper="0.637045" effort="0.8335" velocity="1.8850"/></joint>
+  <joint name="fingers_turn" type="revolute"><parent link="hand"/><child link="fingers"/><origin xyz="0.0727 0.015 0" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.776672" upper="0.637045" effort="0.8335" velocity="1.8850"/><mimic joint="grip" multiplier="1" offset="0"/></joint>
+  <link name="payload"><inertial><origin xyz="0 0 0"/><mass value="1.0"/><inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/></inertial></link>
+  <joint name="payload_fix" type="fixed"><parent link="hand"/><child link="payload"/><origin xyz="0.128 0 -0.001" rpy="0 0 0"/></joint>
+  <link name="gripper_frame_link"/>
+  <joint name="tool" type="fixed"><parent link="hand"/><child link="gripper_frame_link"/><origin xyz="0.128 0 -0.001" rpy="0 1.5707963267948966 0"/></joint>
+</robot>
