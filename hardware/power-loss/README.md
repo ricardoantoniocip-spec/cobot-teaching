@@ -55,7 +55,7 @@ What it has to cover (from `python -m robotonic_arm rest-plan`, ~40 W draw, lapt
 
 So the bank covers the worst case with the Jetson, with margin. A 15 F bank would cover the normal cases only.
 
-Size and cost (my estimate, check at order): 10 cans of about 35 × 62 mm, in a clip-on pack of about 140 × 190 × 45 mm
+Size and cost (my estimate, check at order): 10 cans of about 35 × 62 mm, in a clip-on pack of about 170 × 190 × 45 mm
 next to the control box (it doesn't fit inside). Caps ~€50-80, balancing board, ideal diode and limiter ~€25-40. About **€75-120** in total.
 
 ## 2. Passive hold: do we need brakes?
@@ -122,7 +122,7 @@ The skill code (fetch, drink) has to add a breadcrumb at every waypoint, marked 
 CAD checks done on v7.9 (26 Dec):
 1. Rest path (elbow first, then shoulder, then wrist): no clash in 8 static poses along it.
 2. The bank doesn't fit in the control box (49 mm under the lid). Plan: a separate clip-on pack of about
-   140 × 190 × 45 mm in PC-FR, with a short lead. To be drawn.
+   170 × 190 × 45 mm in PC-FR, with a short lead. Drawn as a proposal: project files arm-full-cad/backup-pack-proposal/ (heat, insulation between cans, fuse and lead size not checked yet).
 3. Brakes: no rear shaft on the STS3250. Only possible on the shoulder pulley axis or the elbow output, and too big for
    now. No brake space in v1; revisit only if the sag test fails.
 
