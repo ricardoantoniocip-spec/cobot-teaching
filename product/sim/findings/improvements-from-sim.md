@@ -251,3 +251,17 @@ What we learned:
 - Verdict: **don't switch depth on for picking yet**. About 3 of 4 failures are slips and missed grips, so the next gains are in the grip (pads, finger force, grip training with real objects), not the camera.
 
 Hardware: no CAD change from this test. Keep the Gemini 305 for later depth uses (obstacles, the mouth/face distance, crowded tables with segmentation).
+
+### 26 Dec, last 1 h: the grip (free simulator)
+
+Where the 240-scene failures are: plates slip (92; no plate grip was ever designed), bananas missed (74), bowls tip in the fingers (36), mugs slip while lifting (19).
+
+| Change | Result |
+|---|---|
+| Mug lift at half speed (60 mixed-size mugs) | 29 vs 31: no help |
+| Retrain mug and bowl grips for v7.8 on mixed sizes (`griptrain --grip --size-var`) | Mug practice tables 57% -> 65% (grip ~9 mm deeper, `grip_v78b.json`); bowl 45% -> 45% |
+| 9 extra mug grip poses (`kitchen --more-poses`) | Mugs with no reachable grip 11 -> 3 of 60 |
+| Both, same 60 mugs | 31 -> 36 |
+| Both, the same 240 mixed scenes as hour 4 | **81 -> 82**: the mug gain doesn't hold up on new scenes |
+
+Verdict: software tuning of the grip has reached its limit in the sim. Rescued poses mostly still slip. The next gains need the real hand on the bench: pad material and friction on real mugs, a plate method (slide to the table edge, or a flat finger under the rim), and banana fingertips. Both options stay in the code, off by default.

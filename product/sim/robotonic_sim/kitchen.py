@@ -34,6 +34,7 @@ SNAP_DIR: Path | None = None
 SMART_PICK = False
 LIFT_V = 0.05
 DEPTH3D = False  # 26 Dec: use the depth camera's 3D points for position, size and banana direction
+MORE_POSES = False  # 26 Dec: extra grip poses for mugs/apples when none of the usual ones is reachable
 SIZE_VAR = 0.0  # 26 Dec: real mugs/bowls differ in size: scale each scanned object by 1 ± this (uniform)
 DEPTH_SIZE = False  # 26 Dec: grip at the depth-measured height and rim instead of the assumed size
 DEPTH_CLOSE = "height"  # close-up: "height" = picture position with depth height, "points" = 3D points centre
@@ -361,6 +362,17 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None, size: tupl
         p = math.radians(-45)
         along = np.array([*(radial * math.cos(p)), math.sin(p)])
         opts.append((-45, 0.0, g - along * 0.045, g, "side"))
+        if MORE_POSES:  # 26 Dec: 1 in 5 mugs had no reachable grip; a round object can be taken from a slant too
+            for pdeg in (-55, -65, 10):
+                p = math.radians(pdeg)
+                along = np.array([*(radial * math.cos(p)), math.sin(p)])
+                opts.append((pdeg, 0.0, g - along * 0.045, g, "side"))
+            for hf in (0.8, 1.2):  # a little lower or higher on the body
+                gz = np.array([*g[:2], g[2] * hf])
+                for pdeg in (0, -30, -45):
+                    p = math.radians(pdeg)
+                    along = np.array([*(radial * math.cos(p)), math.sin(p)])
+                    opts.append((pdeg, 0.0, gz - along * 0.045, gz, "side"))
     elif kind == "banana":
         bearing = math.atan2(est2[1], est2[0])
         rel = 0.0 if img_axis is None else img_axis - bearing  # banana axis relative to the arm's bearing
@@ -377,7 +389,7 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None, size: tupl
         for pdeg in (0, -15, -30, -45, -60, -75):  # near rims are close to the base: steeper pitches reach them
             p = math.radians(pdeg)
             along = np.array([*(radial * math.cos(p)), math.sin(p)])
-            opts.append((pdeg, gp["side_roll"], g - along * 0.05, g, "side rim"))
+            opts.append((pdeg, gp["side_roll"] + gp.get("roll_off", 0.0), g - along * 0.05, g, "side rim"))
     else:  # bowl / plate: pinch the near rim from above
         rim = est2 - radial * (rr - gp["inset"])
         g = np.array([*rim, max(h + gp["z_off"], 0.004) if kind == "bowl" else max(0.010 + gp["z_off"], 0.004)])
@@ -663,6 +675,7 @@ def main(argv=None) -> int:
     ap.add_argument("--smart-pick", action="store_true", help="round 3: all names at once, skip contested boxes, ask when unsure")
     ap.add_argument("--grip-servo-nm", type=float, help="grip servo torque cap (default 0.5 N m)")
     ap.add_argument("--lift-v", type=float, default=0.05, help="lift speed m/s")
+    ap.add_argument("--more-poses", action="store_true", help="extra mug/apple grip poses (steeper, lower, higher)")
     ap.add_argument("--size-var", type=float, default=0.0, help="scale each object by 1 ± this (real sizes differ)")
     ap.add_argument("--depth-size", action="store_true", help="grip at the depth-measured height and rim")
     ap.add_argument("--depth3d", action="store_true", help="26 Dec: depth points for position, size and banana direction")
@@ -674,6 +687,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     global SNAP_DIR, SMART_PICK, LIFT_V, USE_DEPTH, DEPTH3D, SIZE_VAR, DEPTH_SIZE
     SIZE_VAR, DEPTH_SIZE = a.size_var, a.depth_size
+    global MORE_POSES
+    MORE_POSES = a.more_poses
     USE_DEPTH = a.depth
     DEPTH3D = a.depth3d
     SNAP_DIR = a.snap
