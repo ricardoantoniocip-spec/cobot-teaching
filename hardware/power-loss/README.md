@@ -55,8 +55,8 @@ What it has to cover (from `python -m robotonic_arm rest-plan`, ~40 W draw, lapt
 
 So the bank covers the worst case with the Jetson, with margin. A 15 F bank would cover the normal cases only.
 
-Size and cost (my estimate, check at order): 10 cans of about 35 × 62 mm, a 2 × 5 block of about 75 × 180 × 65 mm in the
-control box. Caps ~€50-80, balancing board, ideal diode and limiter ~€25-40. About **€75-120** in total.
+Size and cost (my estimate, check at order): 10 cans of about 35 × 62 mm, in a clip-on pack of about 140 × 190 × 45 mm
+next to the control box (it doesn't fit inside). Caps ~€50-80, balancing board, ideal diode and limiter ~€25-40. About **€75-120** in total.
 
 ## 2. Passive hold: do we need brakes?
 
@@ -69,13 +69,15 @@ springs (elbow spring not in the model, so elbow is on the high side):
 | 0.3 kg cup | 4.3 N·m | 3.6 N·m | 1.3 N·m |
 | 1 kg | 6.5 N·m | 6.3 N·m | 2.8 N·m |
 
-A brake works best on the fast side of the gear, where the torque is small. Divided by the gear between the servo and the
-joint (shoulder 14, elbow 7, wrist 3), holding a 0.3 kg cup with 25 % margin needs about **0.4 N·m at the shoulder servo,
-0.65 at the elbow and 0.55 at the wrist**. Small 24 V spring-applied brakes for NEMA 17 motors hold 0.25 N·m and draw
-5 W when released, about $100 each ([VXB](https://vxb.com/products/compact-24v-dc-electromagnetic-brake-compatible-wi),
+A brake works best on the fast side of the gear, where the torque is small. But the STS3250 has no rear shaft, so a
+brake can't sit on the servo (CAD check, 26 Dec). The shafts that are free are the shoulder's small belt-pulley axis
+(after the RA-1, 1:2 to the joint) and the elbow gearbox output (joint torque). Holding a 0.3 kg cup with 25 % margin
+there needs about **2.7 N·m on the shoulder pulley axis and 4.5 N·m at the elbow**. Small 24 V spring-applied brakes for
+NEMA 17 motors hold only 0.25 N·m and draw 5 W when released, about $100 each
+([VXB](https://vxb.com/products/compact-24v-dc-electromagnetic-brake-compatible-wi),
 [StepperOnline range](https://www.omc-stepperonline.com/nema-17-stepper-0-65nm-92oz-in-w-brake-friction-torque-0-25nm-35-4oz-in-17hs24-2104d-b025)).
-That is not enough on its own. With the servo's own gear friction it might be. Nobody knows yet how much the STS3250
-and the printed RA-1 resist being turned with no power.
+So a brake strong enough would be a much bigger, heavier one, which goes against the slim, light arm. Nobody knows yet
+how much the STS3250 and the printed RA-1 resist being turned with no power. It may well be enough with the springs.
 
 **Proposal for the proof of concept:** don't build brakes in yet. Measure first (bench action A1 from the design
 review):
@@ -83,8 +85,8 @@ review):
 1. Stage 1A/1B: `python -m robotonic_arm bench sag --deg 45 --seconds 60` on the shoulder and the elbow, with a 0.3 kg
    weight at the hand position. Pass: under 2° in 60 s.
 2. If it passes: no brakes in v1. The ESP32 brake output stays unused.
-3. If it fails: first stiffen the springs (cheapest), then add spring-applied brakes on the shoulder and elbow inputs,
-   sized from the sag test. The CAD should keep room for them now (below).
+3. If it fails: first stiffen the springs (cheapest), then look at a brake on the shoulder pulley axis and the elbow
+   output, sized from the sag test.
 
 Whatever the outcome, the arm should be designed so that if it does sink, it sinks **down and away from the face**,
 towards rest. The elbow spring already pulls that way.
@@ -117,10 +119,12 @@ The skill code (fetch, drink) has to add a breadcrumb at every waypoint, marked 
 
 ## For the CAD thread
 
-1. Room in the control box for the bank (about 75 × 180 × 65 mm), the ideal diode and the limiter, plus two dividers.
-2. Keep room for a NEMA 17 size brake (about 42 × 42 × 30 mm) on the shoulder and elbow inputs, with a manual release
-   lever a carer can reach. Not fitted unless the sag test fails.
-3. Rest pose check: elbow folded first, then shoulder, so the hand comes in towards the arm. No clash on that path.
+CAD checks done on v7.9 (26 Dec):
+1. Rest path (elbow first, then shoulder, then wrist): no clash in 8 static poses along it.
+2. The bank doesn't fit in the control box (49 mm under the lid). Plan: a separate clip-on pack of about
+   140 × 190 × 45 mm in PC-FR, with a short lead. To be drawn.
+3. Brakes: no rear shaft on the STS3250. Only possible on the shoulder pulley axis or the elbow output, and too big for
+   now. No brake space in v1; revisit only if the sag test fails.
 
 ## Open points
 
