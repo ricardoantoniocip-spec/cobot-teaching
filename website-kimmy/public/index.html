@@ -21,6 +21,7 @@
     <canvas id="overlay"></canvas>
     <div id="pipFrame"></div><div id="pipLabel"></div>
     <button id="swap"></button>
+    <button id="camBtn"></button>
     <div id="status"></div>
     <div id="loading">Setting the table…</div>
   </div>
@@ -40,7 +41,7 @@
     <p id="hint"></p>
     <div id="chips"></div>
     <div id="tools">
-      <button id="voiceBtn"></button><button id="spk" aria-label="Kimmy's voice on or off"></button>
+      <button id="spk" aria-label="Kimmy's voice on or off"></button>
       <span id="privacy"><span id="privacyChat"></span><a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a></span>
     </div>
   </section>
@@ -49,9 +50,14 @@
   <h2 id="askH"></h2><p id="askP"></p>
   <button id="askYes"></button><button id="askNo"></button>
 </dialog>
+<dialog id="ai">
+  <h2 id="aiH"></h2><p id="aiP"></p>
+  <button id="aiYes"></button><button id="aiNo"></button>
+</dialog>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script src="speech.js"></script>
+<script src="ears.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

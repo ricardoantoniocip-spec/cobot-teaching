@@ -43,7 +43,7 @@ S/P before = without controls. S/P after = with the listed controls, still an es
 | H7 | Power loss mid-move | Arm or cup drops onto user | 3/3 | Shoulder springs; elbow balance or self-locking stage (design) | Power-off sag test with 1 kg | 3/1 |
 | H8 | Wrong object or wrong target from vision | Fright, spill, sharp object handed over | 3/3 | Confirm before first pick; blocked-object list (knife, scissors, glass bottle); target must lie in the work area (protective) | Vision tests on real objects | 3/1 |
 | H9 | AI misreads speech or invents a command | Unwanted motion | 3/3 | Fixed command list; confirm before moving; LLM never sends joint angles; cloud has no motion path (design) | Software tests; threat model | 3/1 |
-| H10 | Mute button pressed, then stop word ignored | Can't stop by voice | 4/2 | Mute affects chat only; stop word always on (design) | Software test | 4/1 |
+| H10 | Mute button pressed, then stop word ignored | Can't stop by voice | 4/2 | Since CAD v7.7 mute is a hard mute (2-pole switch cuts mic power, second pole to ESP32): arm may only move while muted if a physical stop input is connected and healthy, else it holds (design, PR-06; replaces the v7 rule "mute never cuts the stop word") | Software test; switch test | 4/1 |
 | H11 | Arm or wheelchair tips | Fall, bruising | 3/2 | Clamp or bracket required; reach and payload limits; unclamped use forbidden (design, information) | Tip test on table and two wheelchairs | 3/1 |
 | H12 | Electric shock or leakage current via mains supply | Shock | 4/2 | Medical-rated supply with 2 x MOPP (design) | Lab leakage test | 4/1 |
 | H13 | Fire in control box (buck converter, relay, battery) | Burns, smoke | 4/2 | Fuses per rail; V-0 or metal enclosure; no own battery in version 1 (design) | Lab check; temperature test | 4/1 |
@@ -52,8 +52,11 @@ S/P before = without controls. S/P after = with the listed controls, still an es
 | H16 | Electromagnetic interference makes the arm move or ignore a stop | Unwanted motion | 4/2 | Filtering, shielding, ground plan (design); stop chain is hard-wired (protective) | EMC pre-scan and lab test | 4/1 |
 | H17 | Carer teaches an unsafe path | H1, H2 | 4/3 | Taught paths checked against keep-out zones before saving; teach at low speed (protective); carer training (information) | Software tests; usability test with carers | 4/1 |
 | H18 | Person with dementia or confusion in a care home | Misuse, fright, grabbing the arm | 3/3 | Contact stop; slow speeds; staff decide who may use it (information) | Care-home usability study | 3/2 (ALARP) |
-| H19 | Camera and cloud data leak | Privacy harm | 2/3 | Vision on the device, no images saved by default; cloud companion opt-in, chat only (design) | Threat model; data-flow review | 2/1 |
+| H19 | Camera and cloud data leak | Privacy harm | 2/3 | Vision on the device, no images saved by default; cloud companion opt-in, chat only; cloud AI gets text descriptions, never pictures (design, PR-01 to PR-03) | Threat model; data-flow review | 2/1 |
 | H20 | Unhygienic surfaces shared between residents | Infection | 2/3 | Wipe-clean surfaces, cleaning instructions, materials resistant to alcohol wipes (design, information) | Cleaning test | 2/1 |
+| H21 | Hard mic mute removes the voice stop | Can't stop by voice | 4/2 | Arm holds unless a physical stop switch is connected and tested (PR-06) | Software test | 4/1 |
+| H22 | Kimmy pushes a lonely or confused user (sales, dependency) | Psychological harm, money | 3/2 | No upsell by voice, AI disclosure, points to people (PR-10, PR-11) | Script review; usability test | 3/1 |
+| H23 | Visitors, staff or other residents filmed without knowing | Privacy harm, complaints | 2/3 | Camera light wired to power, cover, reach-zone masking, nothing saved, notices (PR-04, PR-05, PR-09, PR-20) | Data-flow review; light test | 2/1 |
 
 ## 4. Overall residual risk
 

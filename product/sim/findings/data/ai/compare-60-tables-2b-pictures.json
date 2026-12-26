@@ -1,0 +1,108 @@
+{
+ "tables": 60,
+ "qwen3vl-2b-q4": {
+  "good_pct": 55.0,
+  "right_pick": 15,
+  "wrong_pick": 3,
+  "needless_question": 24,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "5/15",
+   "indirect": "4/15",
+   "colour": "9/10",
+   "missing": "10/10",
+   "generic": "5/10"
+  },
+  "seconds_median_ai": 11.25
+ },
+ "hybrid+qwen3vl-2b-q4": {
+  "good_pct": 85.0,
+  "right_pick": 33,
+  "wrong_pick": 2,
+  "needless_question": 7,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "15/15",
+   "indirect": "9/15",
+   "colour": "9/10",
+   "missing": "10/10",
+   "generic": "8/10"
+  },
+  "seconds_median_ai": 10.0
+ },
+ "rules": {
+  "good_pct": 76.7,
+  "right_pick": 26,
+  "wrong_pick": 0,
+  "needless_question": 14,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "15/15",
+   "indirect": "8/15",
+   "colour": "6/10",
+   "missing": "10/10",
+   "generic": "7/10"
+  },
+  "seconds_median_ai": 0.0
+ },
+ "qwen3-1.7b-q8": {
+  "good_pct": 61.7,
+  "right_pick": 18,
+  "wrong_pick": 7,
+  "needless_question": 11,
+  "said_not_here_wrongly": 5,
+  "by_category": {
+   "direct": "7/15",
+   "indirect": "5/15",
+   "colour": "8/10",
+   "missing": "10/10",
+   "generic": "7/10"
+  },
+  "seconds_median_ai": 2.96
+ },
+ "hybrid+qwen3-1.7b-q8": {
+  "good_pct": 85.0,
+  "right_pick": 32,
+  "wrong_pick": 1,
+  "needless_question": 8,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "15/15",
+   "indirect": "9/15",
+   "colour": "8/10",
+   "missing": "10/10",
+   "generic": "9/10"
+  },
+  "seconds_median_ai": 2.51
+ },
+ "qwen3-4b-q4": {
+  "good_pct": 68.3,
+  "right_pick": 25,
+  "wrong_pick": 13,
+  "needless_question": 6,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "8/15",
+   "indirect": "7/15",
+   "colour": "8/10",
+   "missing": "10/10",
+   "generic": "8/10"
+  },
+  "seconds_median_ai": 5.63
+ },
+ "hybrid+qwen3-4b-q4": {
+  "good_pct": 86.7,
+  "right_pick": 36,
+  "wrong_pick": 3,
+  "needless_question": 5,
+  "said_not_here_wrongly": 0,
+  "by_category": {
+   "direct": "15/15",
+   "indirect": "10/15",
+   "colour": "8/10",
+   "missing": "10/10",
+   "generic": "9/10"
+  },
+  "seconds_median_ai": 4.97
+ }
+}

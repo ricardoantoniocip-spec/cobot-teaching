@@ -49,3 +49,14 @@ def test_cad_export_if_present():
             assert peak < r["rated_torque_nm"][name], name
     finally:
         importlib.reload(model)
+
+
+def test_care_jobs_reach_verdicts():
+    from robotonic_sim import jobs
+
+    ik = speedtest._ik()
+    by = {j.key: j for j in jobs.JOBS}
+    _, cup = jobs.plan_job(ik, by["cup"])
+    _, floor = jobs.plan_job(ik, by["floor"])
+    assert cup == []  # bringing a cup is reachable
+    assert floor  # the floor is far out of reach from a table (and a wheelchair) mount
