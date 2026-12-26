@@ -32,6 +32,7 @@ ROLL_ACROSS = 0.0  # wrist roll at which the fingers close across a long thing s
 SCENES = ("normal", "dim", "side", "clutter")
 SNAP_DIR: Path | None = None
 SMART_PICK = False
+GRIP_PLANNER = None  # aigrip: f(sim, kind, est2, axis, name) -> grip options, replacing grip_options (AI-planned grips)
 LIFT_V = 0.05
 DEPTH3D = False  # 26 Dec: use the depth camera's 3D points for position, size and banana direction
 MORE_POSES = False  # 26 Dec: extra grip poses for mugs/apples when none of the usual ones is reachable
@@ -443,7 +444,9 @@ def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, 
     estimate is nearest to (0 = the asked one)."""
     t0 = time.perf_counter() if t0 is None else t0
     plan = None
-    for pdeg, roll, pre, g, how in grip_options(target.kind, est2, axis, size):
+    opts = (GRIP_PLANNER(sim, target.kind, est2, axis, ask_name(target)) if GRIP_PLANNER
+            else grip_options(target.kind, est2, axis, size))
+    for pdeg, roll, pre, g, how in opts:
         pitch = math.radians(pdeg)
         if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
                for p in (pre + [0, 0, 0.10], pre, g, g + [0, 0, 0.08])):
@@ -499,8 +502,9 @@ def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, 
     return res
 
 
-def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", sim_cls=None) -> dict:
-    """One pick. sim_cls: pickbench.Sim (MuJoCo) or the Isaac adapter; both have the same methods."""
+def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", sim_cls=None, start_xy=None) -> dict:
+    """One pick. sim_cls: pickbench.Sim (MuJoCo) or the Isaac adapter; both have the same methods.
+    start_xy: skip the start-up scan and go straight to the close-up looks there (a decision brain chose it)."""
     from retarget.find import find_object
 
     t0 = time.perf_counter()
@@ -567,6 +571,9 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
 
     est = None
     poses = [(r, a) for r, angs in pb.STARTUP_SCAN for a in angs]
+    if start_xy is not None:
+        est, poses = np.asarray(start_xy, float), []
+        res["scan_look"] = -1
     for k, (rad, a) in enumerate(poses):
         sim.look_from(rad * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))]))
         f, _ = detect()
