@@ -264,10 +264,10 @@ function glassesMesh() {      // a glasses case
 }
 const polar = (r, deg) => [r*Math.cos(deg*D2R), r*Math.sin(deg*D2R)];
 const OBJECTS = [
-  { key:"red cup", words:["red cup","cup","glass","drink","juice","mug","copo","caneca","sumo","beker","glas","kopje","mok","sap"], width:69, h:150, pitch:0, roll:0, grip:[0,68], tip:[46,128], give:"mouth", eat:"sip", home:polar(485,-3), mesh:cupMesh() },
+  { key:"red cup", words:["red cup","cup","glass","drink","juice","mug","copo","caneca","sumo","copinho","beker","bekertje","glas","glaasje","kopje","mok","sap"], width:69, h:150, pitch:0, roll:0, grip:[0,68], tip:[46,128], give:"mouth", eat:"sip", home:polar(485,-3), mesh:cupMesh() },
   { key:"green box", words:["green box","pill box","box","pills","tablets","medicine","caixa verde","caixa","comprimidos","medicamentos","doos","pillen","medicijnen"], width:50, hold:57, h:95, pitch:0, roll:0, grip:[0,62], tip:[25,50], give:"hand", home:polar(470,-25), mesh:pillMesh() },
-  { key:"banana", words:["banana","bananas","banaan"], width:34, h:46, pitch:42, roll:0, grip:[-44,42], tip:[82,30], give:"mouth", eat:"bite", home:polar(445,20), lift:8, plate:112, mesh:bananaMesh() },
-  { key:"apple", words:["apple","apples","appel","maca"], back:10, width:71, h:74, pitch:25, roll:0, grip:[0,44], tip:[36,38], give:"mouth", eat:"bite", home:polar(455,43), mesh:appleMesh() },
+  { key:"banana", words:["banana","bananas","banaan","bananen","banaantje"], width:34, h:46, pitch:42, roll:0, grip:[-44,42], tip:[82,30], give:"mouth", eat:"bite", home:polar(445,20), lift:8, plate:112, mesh:bananaMesh() },
+  { key:"apple", words:["apple","apples","appel","appels","appeltje","maca","macas"], back:10, width:71, h:74, pitch:25, roll:0, grip:[0,44], tip:[36,38], give:"mouth", eat:"bite", home:polar(455,43), mesh:appleMesh() },
   { key:"bowl", words:["bowl","strawberries","strawberry","fruit","kom","schaaltje","schaal","aardbeien","tigela","taca","morangos","fruta"], width:9, open:34, h:75, pitch:55, roll:90, grip:[-58,46], tip:[70,66], give:"mouth", eat:"bite", home:polar(460,66), mesh:bowlMesh() },
   { key:"glasses", words:["glasses","reading glasses","glasses case","spectacles","bril","leesbril","brillenkoker","oculos","caixa dos oculos"], width:64, h:46, pitch:42, roll:0, grip:[-20,42], tip:[77,24], give:"hand", home:polar(450,132), mesh:glassesMesh() },
   { key:"blue bottle", back:3, words:["blue bottle","bottle","water","garrafa azul","garrafa","agua","blauwe fles","fles","flesje"], width:60, h:214, pitch:0, roll:0, grip:[0,106], tip:[46,214], give:"mouth", eat:"sip", home:polar(495,157), mesh:bottleMesh() },
@@ -628,10 +628,10 @@ function taskGrip(open) {
 const STOP_RE = /\b(stop|halt|freeze|pare|parar|stopp|wacht)\b/i;
 function plain(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
 // His name, also the way speech recognition tends to spell it; the odd ones only after a greeting.
-const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ol[aá]|oi)[\s,]+(?:kim\w*|quim\w*|quin[oa]|kin[oy]|kiwi|kemi|chimi|jimm?[yi]e?|timm?[yi]e?)|\w{0,4}kimm?(?:y|i|ie|ey|e|im|mie)?|quimm?[iy]|hoichemie|o\s?la\s?[qk]u?im\w*)\b[\s,!.?]*/i;
+const WAKE_RE = /\b(?:(?:hey|hi|he|ok|okay|hallo|hoi|ol[aá]|oi)[\s,]+(?:kim\w*|quim\w*|quinh?[oa]|kin[oy]|kiwi|kemi|chimi|jimm?[yi]e?|timm?[yi]e?)|\w{0,4}kimm?(?:y|i|ie|ey|e|im|mie)?|quimm?[iy]|hoichemie|o\s?la\s?[qk]u?im\w*)\b[\s,!.?]*/i;
 function isStop(text) {
   if (STOP_RE.test(text)) return true;
-  const w = plain(text.replace(WAKE_RE, " ")).split(" ").filter(Boolean);
+  const w = plain(text.replace(WAKE_RE, " ")).replace(/\bpara (?=(mim|que|onde|quem|quando|si|nos|ela|ele)\b)/g, " ").split(" ").filter(Boolean);      // "para mim" is "for me"
   return w.length > 0 && (/^(para|wait)$/.test(w[0]) || (w.length <= 3 && w.some(x => x === "para" || x === "wait")));
 }
 const HINTS = {
@@ -647,19 +647,57 @@ function guessLang(text) {
   return sc[best] - sc[lang] >= (w.size > 4 ? 2 : 1) ? best : lang;       // in a longer sentence one small word that two languages share proves nothing
 }
 const { LINES, tr, clipId, SPLIT } = KIMMY_SPEECH;
+// Asking for something on the table. Whatever these rules miss goes to the AI, which can only talk, so they must know many ways to ask.
+const TAKE = /\b(fetch|get|grab|pick|take|go for|pak|pakken|pegar|pega|pegas|pegue|apanha\w*|apanhe|agarr\w*)\b/;                               // he gets it and brings it; "pick up" and "grab" without "me": he only picks it up
+const GIVE = /\b(pass|give|hand|bring|reach|deliver|send|want|need|i'd (like|love)|would (like|love)|fancy|(can|could|may|let) (i|me) have|(how|what) about|to me|haal|halen|geef|geven|aangeven|breng|brengen|aanreiken|reik|wil|mag|nodig|graag|lust|gepakt|gehaald|gebracht|naar mij|traz\w*|trag\w*|trouxe\w*|buscar|busca|quer|quero|queria|passa|passe|passar|preciso|precisava|gostava|gostaria|leva|leve|levar|entreg\w*|alcanc\w*|dar|da me|de me|pode ser)\b/;
+const REFUSE = /\b(do not|don't|never|no longer) (\w+ )?(want|need|get|fetch|bring|grab|take|pick|give|like|touch)\b|\bno more\b|\b(niet|geen)\b|\b(nao|nunca) (me |lhe |o |a )?(quero|queria|preciso|trag\w*|busques?|apanhes?|pegues?|agarres?|des|de|mexas?|gosto)\b/;
+const ABOUT = /^((what|how)(?! about)|which|who|when|is|does|did you know|do you (know|like)|are (?!you)|tell|explain|wat|welke|hoeveel|hoe|wie|wanneer|vertel|is|zijn|weet je|hou je|qual|quais|quantos?|quantas?|como|quem|quando|o que|que cor|conta|fala|sabes|sabe|gostas?)\b|\b(take a look|to know|talk about|speak about|weten|praten over|falar (de|da|do|sobre)|saber)\b/;      // a question about it, not a request for it
+const NUDGE = /\bwhy (don't|do not|didn't) you\b|\b(waarom|kun je|kan je|wil je)\b.*\bniet\b|\bnog (steeds )?(niet|geen)\b|\bporque (e que )?nao\b/;                    // "why don't you get it?": that is asking, too
+const SMALL = new Set("a an the my some that this one and or yes yeah please now then ok okay so just well um uh er red blue green yellow kimmy ja de het een mijn die dat dan maar even en alsjeblieft graag nu rode blauwe groene sim o os as um uma meu minha esse essa aquele aquela e entao agora por favor se faz vermelho azul verde de com".split(" "));
+const IT = new RegExp("^((yes|yeah|sure|ok|okay|please|well|so|then|now|and|just|go|can you|could you|will you|would you|why don't you|you can|i said|ja|dan|nu|kun je|kan je|wil je|ga|sim|entao|vai|va|agora|pode|podes|por favor) )*"
+  + "((get|fetch|bring|grab|take|give|pick|do) (me |to me )?(it|that|this|them|one)( up)?|go( and)? (get|fetch) (it|that|them|one)|go ahead( and)? (get|bring|do) it"
+  + "|(pak|haal|breng|geef|doe|pakken|halen)( me)?( (hem|het|die|dat|ze))?|(hem|het|die|dat|ze) (maar |even |nu )*(pakken|halen|brengen|geven|doen)|doe (het|dat)"
+  + "|(traz|traga|trazer|tras|pega|pegue|pegar|apanha|apanhe|apanhar|agarra|busca|buscar|ir buscar|faz|faca|fazer|da|passa)( (me|lo|la|mo|ma|o|a|isso|ele|ela|esse|essa|la))*|vai la|va la)"
+  + "( (to me|for me|now|then|please|maar|even|nu|dan|graag|voor me|voor mij|naar mij|alsjeblieft|agora|entao|la|ca|por favor|para mim))*$");
+// His dictionary: speech recognition sometimes misses the words that he needs most. A long word that is one letter off one of his things is that thing;
+// the rest are slips that turned up in tests. All on the device, and what he made of it is shown in the chat.
+const SLIPS = [[/^(bak|pakt|pakte)(?= )/i, "pak"], [/^(zet het)( maar)? (toe|toen|door|through|terecht)(?=[.,!?]|$)/i, "$1$2 terug"], [/^(pune|punha|ponha|p[oô]r|one) no (lugar|garfo)\b/i, "põe no lugar"]];
+const REAL = new Set(["battle", "banaal", "canela"]);     // words of their own
+function oneOff(a, b) {                                  // the same but for one letter: changed, missing or extra
+  if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0; while (i < a.length && a[i] === b[i]) i++; while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
+  return Math.max(a.length, b.length) - i - j === 1;
+}
+function mend(t) {
+  const known = OBJECTS.flatMap(o => o.words).filter(w => w.length > 5 && !w.includes(" "));
+  t = t.replace(/[\p{L}]{5,}/gu, w => { const p = plain(w); return known.includes(p) || REAL.has(p) || findObj(p) ? w : known.find(k => oneOff(p, k)) || w; });
+  return SLIPS.reduce((x, [re, to]) => x.replace(re, to), t);
+}
+let topic = null;                                        // the one thing on the table that was named last: "it"
+function named(t) {                                      // everything on the table that is in this text
+  t = plain(t); return OBJECTS.filter(o => o.words.some(w => new RegExp("\\b" + w + "\\b").test(t)));
+}
+function mention(t) { const n = named(t); if (n.length === 1) topic = { o:n[0], at:Date.now() }; else if (n.length > 1) topic = null; }
+const theTopic = () => topic && Date.now() - topic.at < 60000 ? topic.o : null;
 function localParse(text) {
   const t = plain(text);
   const num = (text.match(/-?\d+(\.\d+)?/) || [])[0];   // plain() drops digits, so read numbers from the raw text
   const n = num ? parseFloat(num) : null;
   const o = findObj(t);
   const behind = /\b(behind you|behind|turn around|turn round|look around|look round|achter je|achter|omdraaien|draai je om|draai om|kijk rond|kijk om|atras|vira te|vire se|a tua volta|a sua volta|olha a volta)\b/.test(t);
-  const WANT = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|traz|traga|trazer|buscar|busca|passa|dar|pegar)\b/;
+  const refuse = REFUSE.test(t) && !NUDGE.test(t), take = !refuse && TAKE.test(t), give = !refuse && GIVE.test(t), WANT = { test:() => take || give };
+  const bring = x => x === holding ? [{ do:"mouth" }] : [{ do:"fetch", object:x.key }, { do:"mouth" }];
+  if (!o && IT.test(t)) { const x = theTopic(); if (x) return bring(x); if (!holding) return [{ do:"which" }]; }
   if (behind && !o && !WANT.test(t)) return [{ do:"look_around" }];
   if (/\b(what (do|can) you see|what is on the table|what's on the table|what else is there|wat zie je|wat staat er|wat ligt er|o que ves|o que ve|que e que (tu |voce )?(ves|ve)|o que ha na mesa|o que esta na mesa)\b/.test(t)) return [{ do:"see" }];
   if (o && !WANT.test(t) && (behind || /\b(where|find|waar|zoek|vind|onde|procura|encontra)\b/.test(t))) return [{ do:"find", object:o.key }];
   if (/\b(put|place|set)\b.*\b(back|down)\b|\bput it back\b|\bdevolve|terug|\bno lugar\b|\bpousa\b|\bacabei\b|\bklaar\b|\bi'?m done\b/.test(t) || (holding && /\b(thanks|thank you|obrigad[oa]|bedankt|dank je)\b/.test(t) && !/\b(fine|good|well|great|goed|prima|bem)\b/.test(t))) return [{ do:"put_back" }];
-  const FETCH = /\b(fetch|get|grab|pick|take|pass|give|hand|bring|want|i'd like|would like|can i have|could i have|pak|pakken|haal|halen|geef|geven|aangeven|breng|brengen|wil|mag|traz|traga|trazer|buscar|busca|quero|queria|passa|da|dar|pegar)\b/;
-  if (FETCH.test(t) && o) return (/\b(me|my|mij|mijn|i'd like|i have|ik|to me|mouth|drink|eat|meu|minha)\b/.test(t.replace(/\b(behind|see) (me|you)\b/g, " ")) || /traz|traga|trazer|geef|breng/.test(t)) ? [{ do:"fetch", object:o.key }, { do:"mouth" }] : [{ do:"fetch", object:o.key }];
+  if (o && !refuse && !ABOUT.test(t)) {
+    const other = named(text).reduce((x, k) => k.words.reduce((y, w) => y.replace(new RegExp("\\b" + w + "\\b", "g"), " "), x), t).split(" ").filter(w => w && !SMALL.has(w));
+    if (give || !other.length || take && !/\b(pick|grab|lift|hold)\b/.test(t)) return bring(o);      // "the banana, please" and "get the banana" are asking for it, too
+    if (take) return /\b(me|my|mouth|drink|eat)\b/.test(t) ? bring(o) : [{ do:"fetch", object:o.key }];      // "pick up the banana": only that
+  }
+  if (o && (refuse || ABOUT.test(t))) return /\btake a look\b|^(look|show)\b/.test(t) ? [{ do:"look", object:o.key }] : null;
   if (/\b(mouth|drink|to me|my face|bring)\b/.test(t) && (holding || !/\bdrink\b/.test(t))) return [{ do:"mouth" }];
   if (/\b(look|see|show|watch|camera)\b/.test(t)) return [{ do:"look", object:o ? o.key : null }];
   if (/\bhome\b|\brest\b|\bpark\b/.test(t)) return [{ do:"home" }];
@@ -785,8 +823,8 @@ const smallTalk = p => p.split(" ").length < 2 ? "sorry"
 const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 
 let busyText = false, offer = null, offerAt = 0;
-function line(id) { const L = LINES[id]; offer = L.offer || null; offerAt = Date.now(); bot(L[lang]); }
-function obey(cmds) { const r = runCommands(cmds); bot(tr(r.join(" "), lang)); }
+function line(id) { const L = LINES[id]; offer = L.offer || null; offerAt = Date.now(); bot(L[lang]); if (offer && offer[0].object) topic = { o:OBJECTS.find(o => o.key === offer[0].object), at:Date.now() }; }
+function obey(cmds) { if (cmds[0].do === "which") return line("which"); const r = runCommands(cmds); bot(tr(r.join(" "), lang)); }
 
 let chatOn = false, chatOpen = false, asked = 0;           // chatOn: the chat service is awake; chatOpen: it writes its own answers (and may still be waking up)
 let aiOk = null;                                         // did the visitor agree that an AI service gets their words? null: not asked yet
@@ -821,7 +859,7 @@ async function askAI(text) {
 
 async function handle(text) {
   text = (text || "").trim(); if (!text) return;
-  me(text);
+  me(text); mention(text);
   if (isStop(text)) { offer = null; doStop(T("stoppedWord")); bot(tr("Stopped.", lang)); return; }   // stop: no name needed
   text = text.replace(WAKE_RE, " ").trim();
   lang = guessLang(text);
@@ -829,7 +867,7 @@ async function handle(text) {
   if (stopped) resume();
   const p = plain(text), raw = p + " " + (text.match(/\d+/g) || []).join(" ");
   const live = offer && Date.now() - offerAt < 40000 ? offer : null; offer = null;
-  if (live && YES_RE.test(p)) return obey(live);
+  if (live && (YES_RE.test(p) || /^(yes|yeah|yep|sure|please|ja|graag|sim|claro|quero)\b/.test(p) && p.split(" ").length <= 5 && !named(p).length)) return obey(live);
   if (live && NO_RE.test(p)) return line("not_now");
   if (CHAT.slice(0, 4).some(([re]) => re.test(raw))) return line(CHAT.find(([re]) => re.test(raw))[1]);
   const local = localParse(text);
@@ -849,17 +887,23 @@ async function handle(text) {
   const cmds = v && Array.isArray(v.commands) ? v.commands : [];
   if (v && ["en", "nl", "pt"].includes(v.lang)) lang = v.lang;
   if (cmds.length) return obey(cmds);
-  if (v && typeof v.say === "string" && v.say) { if (v.audio) withAnswer[lang + v.say] = v.audio; const b = bot(v.say); if (v.next) sayOn(v, b, lang); return; }
+  if (v && typeof v.say === "string" && v.say) { if (v.audio) withAnswer[lang + v.say] = v.audio; const b = bot(v.say); offered(v.say); if (v.next) sayOn(v, b, lang); return; }
   if (!ids.length) return simple();
   offer = ids.map(id => LINES[id].offer).find(Boolean) || null; offerAt = Date.now();
   bot(ids.map(id => LINES[id][lang]).join(" "));
+}
+
+// The AI can't move the arm. When it asks "Shall I bring you the banana?", the visitor's own yes does it, by the fixed rules above.
+function offered(t) {
+  mention(t); const n = named(t);
+  if (n.length === 1 && /\?\s*$/.test(t) && /\b(bring|get|fetch|hand|pass|like|want|breng|brengen|pak|pakken|geven|wil|traga|traz|quer|deseja|busque)\b/.test(plain(t))) { offer = [{ do:"fetch", object:n[0].key }, { do:"mouth" }]; offerAt = Date.now(); }
 }
 
 async function sayOn(v, bubble, l) {                    // the rest of his answer comes sentence by sentence, while he says the first
   const mine = cut, said = history.at(-1); waiting++;
   for (let p; cut === mine && (p = await v.next()) && cut === mine;) {
     if (p.audio) withAnswer[l + p.say] = p.audio;
-    bubble.append(" " + p.say); said.text += " " + p.say; log.scrollTop = log.scrollHeight; speakOut(p.say, l);
+    bubble.append(" " + p.say); said.text += " " + p.say; offered(p.say); log.scrollTop = log.scrollHeight; speakOut(p.say, l);
   }
   waiting--; chain = chain.then(talked);
 }
@@ -1055,14 +1099,14 @@ function forHim(t, v = {}) {                              // the part that is me
 const moving = () => !stopped && !!(current || queue.length);
 function gotIt(t, v) {                                    // a whole sentence came in
   $("say").value = "";
-  if (!(moving() && isStop(t))) { t = forHim(t, v); if (t === null) { if (convo && !speaking) setTalk("listening"); return trace("not for him"); } if (v && v.level) near = v.level; awake(8000); }
+  if (!(moving() && isStop(t))) { t = forHim(t, v); if (t === null) { if (convo && !speaking) setTalk("listening"); return trace("not for him"); } t = mend(t); if (v && v.level) near = v.level; awake(8000); }
   lastHeard = performance.now(); micFails = 0; note(""); lang = hear; if (convo && !speaking) setTalk("thinking");
   handle(t).then(() => { if (convo && !speaking && !waiting) setTalk("listening"); });      // nothing to say out loud
 }
 function patience(t, v) {                                 // how long a pause ends what is being said; 0: not for him; -1: nor this, but stay sharp
   if (moving() && isStop(sentences(t).pop() || "")) { doStop(T("stoppedWord")); return 1; }                  // anyone may say stop, and it doesn't wait
   const mine = forHim(t, v); if (mine === null) return moving() ? -1 : 0;
-  if (!speaking) $("say").value = mine;
+  if (!speaking) $("say").value = mend(mine);
   return mine === "Kimmy" ? 1300 : /[.?!]$/.test(t) ? 300 : 750;
 }
 function makeEars() {
@@ -1099,7 +1143,7 @@ function makeRec() {
       const txt = e.results[i][0].transcript, final = e.results[i].isFinal;
       micFails = 0; recBegan = recBegan || performance.now();
       if (final) { heard(txt); continue; }
-      const mine = forHim(txt, { began:recBegan }); if (mine !== null) { lastHeard = performance.now(); personTalking(); $("say").value = mine; }
+      const mine = forHim(txt, { began:recBegan }); if (mine !== null) { lastHeard = performance.now(); personTalking(); $("say").value = mend(mine); }
       if (isStop(txt) && moving()) { doStop(T("stoppedWord")); try { r.abort(); } catch (x) {} }
     }
   };

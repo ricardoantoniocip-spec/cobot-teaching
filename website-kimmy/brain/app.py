@@ -9,7 +9,7 @@ import base64, contextvars, csv, io, json, queue, re, subprocess, tarfile, threa
 import gradio as gr
 import numpy as np
 
-from rules import RULES
+from rules import RULES, honest
 from think import think, took
 
 LANGS = ("en", "nl", "pt")
@@ -148,8 +148,11 @@ def talk(request: str) -> str:                             # (it gives several: 
         say, whole = clean(re.sub(r"\([^)]*\)|[*_#`<>\[\]{}|~]|https?://\S+|[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", part[0]), 400), part[1]
         if not re.search(r"\w", say) or n and not whole:    # cut off in the middle: leave it out
             continue
-        n, t1 = n + 1, time.time()
+        ask_first = honest(say, said, lang)                 # "I'll get the banana": he can't, so he asks, and the visitor's yes moves the arm
+        n, say, t1 = n + 1, ask_first or say, time.time()
         yield json.dumps({"lang": lang, "say": say, "audio": speak(say, lang), "by": ", ".join(f"{k} {v:.1f} s" for k, v in took.items()) + f", sentence {t1 - t0:.1f} s, voice {time.time() - t1:.1f} s"})
+        if ask_first:
+            return
 
 
 def ask(request: str) -> str:
