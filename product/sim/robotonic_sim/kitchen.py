@@ -34,6 +34,12 @@ SNAP_DIR: Path | None = None
 SMART_PICK = False
 GRIP_PLANNER = None  # aigrip: f(sim, kind, est2, axis, name) -> grip options, replacing grip_options (AI-planned grips)
 LIFT_V = 0.05
+DEPTH3D = False  # 26 Dec: use the depth camera's 3D points for position, size and banana direction
+MORE_POSES = False  # 26 Dec: extra grip poses for mugs/apples when none of the usual ones is reachable
+SIZE_VAR = 0.0  # 26 Dec: real mugs/bowls differ in size: scale each scanned object by 1 ± this (uniform)
+DEPTH_SIZE = False  # 26 Dec: grip at the depth-measured height and rim instead of the assumed size
+DEPTH_CLOSE = "height"  # close-up: "height" = picture position with depth height, "points" = 3D points centre
+DEPTH_DROPOUT = 0.03  # share of depth pixels with no reading (assumption)
 USE_DEPTH = False  # round 3: measure the object's height with the depth camera instead of assuming it
 DEPTH_NOISE = 0.01  # 1% of range per pixel, an assumption (not a Gemini 305 datasheet value)  # round 3: ask the detector with every object name at once, skip boxes that look like another thing
 ASK_NAMES = ["mug", "cup", "bowl", "plate", "banana", "apple"]  # debug: overview pictures at each stage of a MuJoCo pick
@@ -73,7 +79,8 @@ def make_scene(rng: np.random.Generator, ask: str, scene: str = "normal"):
                 r, h, mass = rng.uniform(0.030, 0.042), rng.uniform(0.08, 0.11), rng.uniform(0.25, 0.40)
             else:
                 m = mesh(k)
-                r, h, mass = m["r"], m["h"], m["mass"]
+                sc = float(rng.uniform(1 - SIZE_VAR, 1 + SIZE_VAR)) if SIZE_VAR else 1.0
+                r, h, mass = m["r"] * sc, m["h"] * sc, m["mass"] * sc**3
             if all(math.dist(xy, o.xy) > r + o.r + 0.02 for o in objs):
                 objs.append(Obj(col, xy, r, h, mass, kind=k, yaw=float(rng.uniform(-math.pi, math.pi))))
                 break
@@ -117,9 +124,20 @@ def scene_xml(objs, box, light, wood):
                 out.assets.append(f'<mesh name="{o.kind}_c{j}" vertex="{" ".join(f"{x:.5f}" for x in h.ravel())}"/>')
         from scipy.spatial import ConvexHull
 
+        sc = o.h / m["h"]
+        mn = o.kind
+        if abs(sc - 1) > 1e-4:  # own scaled copy of the meshes for this object
+            mn = f"{o.kind}_s{i}"
+            out.assets.append(f'<mesh name="{mn}_vis" scale="{sc:.4f} {sc:.4f} {sc:.4f}" '
+                              f'vertex="{" ".join(f"{x:.5f}" for x in m["v"].ravel())}" '
+                              f'texcoord="{" ".join(f"{x:.4f}" for x in (m["uv"] * [1, -1] + [0, 1]).ravel())}" '
+                              f'face="{" ".join(str(x) for x in m["f"].ravel())}"/>')
+            for j, h in enumerate(m["hulls"]):
+                out.assets.append(f'<mesh name="{mn}_c{j}" scale="{sc:.4f} {sc:.4f} {sc:.4f}" '
+                                  f'vertex="{" ".join(f"{x:.5f}" for x in h.ravel())}"/>')
         vols = np.array([ConvexHull(h).volume for h in m["hulls"]])
-        geoms = [f'<geom type="mesh" mesh="{o.kind}_vis" material="m_{o.kind}" contype="0" conaffinity="0" group="1" mass="0"/>']
-        geoms += [f'<geom type="mesh" mesh="{o.kind}_c{j}" mass="{o.mass * v / vols.sum():.5f}" rgba="0 0 0 0" group="3" '
+        geoms = [f'<geom type="mesh" mesh="{mn}_vis" material="m_{o.kind}" contype="0" conaffinity="0" group="1" mass="0"/>']
+        geoms += [f'<geom type="mesh" mesh="{mn}_c{j}" mass="{o.mass * v / vols.sum():.5f}" rgba="0 0 0 0" group="3" '
                   'condim="4" friction="1.0 0.02 0.002" solref="0.004 1"/>' for j, v in enumerate(vols)]
         out.append(f'<body name="cup{i}" pos="{o.xy[0]:.4f} {o.xy[1]:.4f} 0.001" quat="{q}"><freejoint/>{"".join(geoms)}</body>')
     return out
@@ -135,7 +153,7 @@ def fits(label: str, width_mm: float) -> bool:
     return lo <= width_mm <= hi
 
 
-def find_kind(img, name, detector, cam, base_to_cam, height_m):
+def find_kind(img, name, detector, cam, base_to_cam, height_m, depth_fn=None):
     """Smart pick: one detector run with all object names. Take the asked name's best box that no other name
     claims more strongly. Returns (Found or None, unsure: bool)."""
     from retarget.find import Found, locate
@@ -148,6 +166,9 @@ def find_kind(img, name, detector, cam, base_to_cam, height_m):
     for d in mine:
         c, size, method, _ = locate(d.box, cam, base_to_cam, 0.0, height_m)
         width = max(size[0], size[1])
+        dl = depth_fn(d.box) if depth_fn else None
+        if dl is not None:  # depth finds the object's middle (its width was tried for the size check: no gain)
+            c = np.array([*dl[0], 0.0])
         # the detector often calls a bowl a cup. When the measured width fits the asked object, a rival name counts
         # only if the width fits it too. Widths from slanted views can be far off: if the width fits nothing asked,
         # every rival counts (round 3 rule)
@@ -185,6 +206,70 @@ def in_view(sim, cam, o) -> float:
         v = cam.matrix[1, 1] * q[1] / q[2] + cam.matrix[1, 2]
         ok += 0 <= u < w_img and 0 <= v < h_img
     return round(ok / len(pts), 2)
+
+
+def depth_cloud(sim, box, cam, b2c, rng, z=None) -> np.ndarray | None:
+    """3D points (base frame, m) of the object in a detector box from the depth picture: whole box, table and far
+    background dropped (keep the depth cluster nearest the camera around the box's median). None if too few."""
+    z = sim.depth() if z is None else z
+    h_img, w_img = z.shape
+    x0, y0, x1, y1 = box
+    u0, u1 = int(max(0, x0)), int(min(w_img, x1))
+    v0, v1 = int(max(0, y0)), int(min(h_img, y1))
+    if u1 - u0 < 3 or v1 - v0 < 3:
+        return None
+    zz = z[v0:v1, u0:u1].astype(np.float64)
+    zz = zz * (1 + DEPTH_NOISE * rng.standard_normal(zz.shape))
+    zz[rng.random(zz.shape) < DEPTH_DROPOUT] = 0.0
+    uu, vv = np.meshgrid(np.arange(u0, u1) + 0.5, np.arange(v0, v1) + 0.5)
+    k = cam.matrix
+    pts = np.stack([(uu - k[0, 2]) / k[0, 0] * zz, (vv - k[1, 2]) / k[1, 1] * zz, zz, np.ones_like(zz)], -1).reshape(-1, 4)
+    ok = (zz.reshape(-1) > 0.09) & (zz.reshape(-1) < 1.5)  # nearer than 9 cm is the arm's own hand
+    pts, d = pts[ok], zz.reshape(-1)[ok]
+    w = (b2c @ pts.T).T[:, :3]
+    keep = w[:, 2] > 0.006
+    w, d = w[keep], d[keep]
+    if len(w) < 30:
+        return None
+    w = w[np.abs(d - np.percentile(d, 30)) < 0.12]  # one object: drop far background caught in the box
+    return w if len(w) >= 30 else None
+
+
+def depth_locate(pts: np.ndarray, b2c: np.ndarray, flat: bool = False):
+    """Object centre (x, y), width and height from its visible 3D points. Looking down, the top shows the middle;
+    from the side only the near face shows, so the centre is half a width behind it."""
+    cam_xy = b2c[:2, 3]
+    xy = pts[:, :2]
+    med = np.median(xy, axis=0)
+    d = med - cam_xy
+    d = d / (np.linalg.norm(d) + 1e-9)
+    n = np.array([-d[1], d[0]])
+    height = float(np.percentile(pts[:, 2], 95))
+    top = pts[:, 2] > 0.6 * height  # measure the width on the top part only (rim, not table edges or neighbours)
+    if top.sum() >= 20:
+        xy = xy[top]
+    s_, a_ = xy @ n, xy @ d
+    lo, hi = np.percentile(s_, [3, 97])
+    width = float(hi - lo)
+    view_down = -b2c[2, 2]  # camera z axis pointing down: 1 straight down
+    if view_down > 0.85 or flat:  # long or flat things: their top shows, so the middle of the points is the middle
+        along = float(np.median(a_))
+    else:
+        along = float(np.percentile(a_, 5)) + width / 2
+    centre = n * float((lo + hi) / 2) + d * along
+    return centre, width, height
+
+
+def depth_axis(pts: np.ndarray) -> float | None:
+    """Long-axis bearing (rad) of the object from its 3D points seen from above (banana direction)."""
+    xy = pts[:, :2] - pts[:, :2].mean(0)
+    if len(xy) < 30:
+        return None
+    w, v = np.linalg.eigh(np.cov(xy.T))
+    if w[-1] < 1.5 * w[0]:
+        return None  # round: no clear direction
+    a = v[:, -1]
+    return math.atan2(a[1], a[0])
 
 
 def measured_height(sim, box, cam, b2c, rng) -> float | None:
@@ -258,10 +343,12 @@ def use_grip(path) -> None:
             GRIP[kind].update(v["params"])
 
 
-def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
-    """(pitch_deg, roll_rad, pre, grasp, how) candidates in order of preference for this kind of object."""
+def grip_options(kind: str, est2: np.ndarray, img_axis: float | None, size: tuple | None = None):
+    """(pitch_deg, roll_rad, pre, grasp, how) candidates in order of preference for this kind of object.
+    size: (height, radius) measured with depth, used instead of the assumed size when given."""
     radial = est2 / np.linalg.norm(est2)
-    h = ASSUMED_H[kind]
+    h = ASSUMED_H[kind] if size is None else size[0]
+    rr = ASSUMED_R.get(kind) if size is None else size[1]
     gp = GRIP[kind]
     opts = []
     if kind in ("mug", "apple", "cup"):
@@ -276,23 +363,36 @@ def grip_options(kind: str, est2: np.ndarray, img_axis: float | None):
         p = math.radians(-45)
         along = np.array([*(radial * math.cos(p)), math.sin(p)])
         opts.append((-45, 0.0, g - along * 0.045, g, "side"))
+        if MORE_POSES:  # 26 Dec: 1 in 5 mugs had no reachable grip; a round object can be taken from a slant too
+            for pdeg in (-55, -65, 10):
+                p = math.radians(pdeg)
+                along = np.array([*(radial * math.cos(p)), math.sin(p)])
+                opts.append((pdeg, 0.0, g - along * 0.045, g, "side"))
+            for hf in (0.8, 1.2):  # a little lower or higher on the body
+                gz = np.array([*g[:2], g[2] * hf])
+                for pdeg in (0, -30, -45):
+                    p = math.radians(pdeg)
+                    along = np.array([*(radial * math.cos(p)), math.sin(p)])
+                    opts.append((pdeg, 0.0, gz - along * 0.045, gz, "side"))
     elif kind == "banana":
         bearing = math.atan2(est2[1], est2[0])
         rel = 0.0 if img_axis is None else img_axis - bearing  # banana axis relative to the arm's bearing
         roll = math.atan2(math.sin(rel), math.cos(rel)) + ROLL_ACROSS + gp["roll_off"]
         roll = math.atan2(math.sin(2 * roll), math.cos(2 * roll)) / 2  # a line has no direction: keep within ±90
+        if gp.get("flip"):  # the hand isn't symmetric (hooked thumb): try the thumb on the other side
+            roll += math.pi if roll < 0 else -math.pi
         g = np.array([*(est2 + radial * gp["push"]), gp["z"]])
         for pdeg in (-90, -75, -60, -45):
             opts.append((pdeg, roll, g + [0, 0, 0.10], g, "above"))
     elif gp.get("side"):  # bowl, two-contact trial: hand rolled so the thumb hooks under the near rim from the side
-        rim = est2 - radial * (ASSUMED_R[kind] - gp["inset"])
+        rim = est2 - radial * (rr - gp["inset"])
         g = np.array([*rim, max(h + gp["z_off"], 0.004)])
         for pdeg in (0, -15, -30, -45, -60, -75):  # near rims are close to the base: steeper pitches reach them
             p = math.radians(pdeg)
             along = np.array([*(radial * math.cos(p)), math.sin(p)])
-            opts.append((pdeg, gp["side_roll"], g - along * 0.05, g, "side rim"))
+            opts.append((pdeg, gp["side_roll"] + gp.get("roll_off", 0.0), g - along * 0.05, g, "side rim"))
     else:  # bowl / plate: pinch the near rim from above
-        rim = est2 - radial * (ASSUMED_R[kind] - gp["inset"])
+        rim = est2 - radial * (rr - gp["inset"])
         g = np.array([*rim, max(h + gp["z_off"], 0.004) if kind == "bowl" else max(0.010 + gp["z_off"], 0.004)])
         for pdeg in (-90, -75):
             opts.append((pdeg, ROLL_ACROSS + math.pi / 2 + gp["roll_off"], g + [0, 0, 0.08], g, "rim"))
@@ -338,13 +438,14 @@ def _on_table(sim) -> bool:
     return False
 
 
-def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, t0: float | None = None) -> dict:
+def grasp_and_lift(sim, target, est2, axis, idx: int, res: dict, seed: int = 0, t0: float | None = None,
+                   size: tuple | None = None) -> dict:
     """Plan a grip from the position estimate (and banana axis), grip, lift 8 cm, judge. idx: which object the
     estimate is nearest to (0 = the asked one)."""
     t0 = time.perf_counter() if t0 is None else t0
     plan = None
     opts = (GRIP_PLANNER(sim, target.kind, est2, axis, ask_name(target)) if GRIP_PLANNER
-            else grip_options(target.kind, est2, axis))
+            else grip_options(target.kind, est2, axis, size))
     for pdeg, roll, pre, g, how in opts:
         pitch = math.radians(pdeg)
         if all(np.linalg.norm(np.array(sim.ik.fk(sim.ik.solve(*p, pitch, roll))) - p) <= 0.003
@@ -423,13 +524,36 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
 
     def detect():
         img = sim.picture()
+        dfn = None
+        if DEPTH3D:
+            zimg, b2c0 = sim.depth(), sim.base_to_cam()
+
+            def dfn(box):
+                pts = depth_cloud(sim, box, cam, b2c0, depth_rng, z=zimg)
+                if pts is None:
+                    return None
+                c, w, h = depth_locate(pts, b2c0, flat=target.kind in ("banana", "plate"))
+                if last.get("stage") == "close" and DEPTH_CLOSE == "height":
+                    # close up the picture is already good: keep it, only correct its height guess with depth
+                    from retarget.find import locate
+
+                    c = np.asarray(locate(box, cam, b2c0, 0.0, min(h, 0.15))[0])[:2]
+                return c, w, h
         if SMART_PICK:
-            f, unsure = find_kind(img, name, detector, cam, sim.base_to_cam(), ASSUMED_H[target.kind])
+            f, unsure = find_kind(img, name, detector, cam, sim.base_to_cam(), ASSUMED_H[target.kind], depth_fn=dfn)
             if unsure:
                 last["unsure"] = last.get("unsure", 0) + 1
         else:
             f, _ = find_object(img, name, detector, cam=cam, base_to_cam=sim.base_to_cam(), height_m=ASSUMED_H[target.kind],
                                cross_check=False)
+        if DEPTH3D and f is not None and last.get("stage") == "close":  # size of the chosen object only
+            dl = dfn(f.box_px)
+            if dl is not None:
+                last.setdefault("sizes", []).append((dl[2], dl[1]))
+        if DEPTH3D and f is not None and not SMART_PICK:
+            dl = dfn(f.box_px)
+            if dl is not None:
+                f.xyz_mm = [dl[0][0] * 1000, dl[0][1] * 1000, 0.0]
         if USE_DEPTH and f is not None:
             from retarget.find import locate
 
@@ -462,6 +586,7 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
         res.update(result="fail", reason=why, seconds=round(time.perf_counter() - t0, 2))
         return res
     res["err1_mm"] = round(float(np.linalg.norm(est - truth)) * 1000, 1)
+    last["stage"] = "close"
     ests, axis = [], None
     for j in range(3):
         if not pb._learned_look(sim, est, jitter=bool(j)):
@@ -497,9 +622,23 @@ def trial(seed: int, detector, ask: str | None = None, scene: str = "normal", si
         f, img = detect()
         if f is not None:
             axis = long_axis(img, f.box_px, sim.base_to_cam())
+            if DEPTH3D:
+                pts = depth_cloud(sim, f.box_px, cam, sim.base_to_cam(), depth_rng)
+                ax3 = None if pts is None else depth_axis(pts)
+                axis = ax3 if ax3 is not None else axis
             res["banana_axis_err_deg"] = None if axis is None else round(
                 abs(math.degrees(math.atan2(math.sin(2 * (axis - target.yaw - math.pi / 2)), math.cos(2 * (axis - target.yaw - math.pi / 2))) / 2)), 1)
-    return grasp_and_lift(sim, target, est2, axis, idx, res, seed, t0)
+    size = None
+    if DEPTH3D and DEPTH_SIZE and last.get("sizes") and target.kind in ("mug", "apple", "bowl", "plate"):
+        hs, ws = np.array(last["sizes"]).T
+        hm, wm = float(np.median(hs)), float(np.median(ws))
+        # a bowl seen close up shows only part of its rim: never trust a width below the near-rim view
+        # hour 3: measured widths hurt (bowls 9 -> 5 of 24), so only the measured height is used; sane range only
+        rr = ASSUMED_R.get(target.kind)
+        size = (hm, rr) if 0.6 * ASSUMED_H[target.kind] < hm < 1.5 * ASSUMED_H[target.kind] else None
+        res["depth_size_mm"] = [round(hm * 1000, 1), round(wm * 1000, 1)]
+        res["true_size_mm"] = [round(target.h * 1000, 1), round(target.r * 2000, 1)]
+    return grasp_and_lift(sim, target, est2, axis, idx, res, seed, t0, size)
 
 
 def summary(lines: list[dict]) -> dict:
@@ -543,14 +682,22 @@ def main(argv=None) -> int:
     ap.add_argument("--smart-pick", action="store_true", help="round 3: all names at once, skip contested boxes, ask when unsure")
     ap.add_argument("--grip-servo-nm", type=float, help="grip servo torque cap (default 0.5 N m)")
     ap.add_argument("--lift-v", type=float, default=0.05, help="lift speed m/s")
+    ap.add_argument("--more-poses", action="store_true", help="extra mug/apple grip poses (steeper, lower, higher)")
+    ap.add_argument("--size-var", type=float, default=0.0, help="scale each object by 1 ± this (real sizes differ)")
+    ap.add_argument("--depth-size", action="store_true", help="grip at the depth-measured height and rim")
+    ap.add_argument("--depth3d", action="store_true", help="26 Dec: depth points for position, size and banana direction")
     ap.add_argument("--depth", action="store_true", help="round 3: measure object height with the depth camera")
     ap.add_argument("--cam-tilt", type=float, help="camera tilt below the fingers, degrees (v7.4: 45); the look pitch follows")
     ap.add_argument("--grip", type=Path, help="learned grip settings from griptrain (json)")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--snap", type=Path, help="debug: save overview pictures of each grip here")
     a = ap.parse_args(argv)
-    global SNAP_DIR, SMART_PICK, LIFT_V, USE_DEPTH
+    global SNAP_DIR, SMART_PICK, LIFT_V, USE_DEPTH, DEPTH3D, SIZE_VAR, DEPTH_SIZE
+    SIZE_VAR, DEPTH_SIZE = a.size_var, a.depth_size
+    global MORE_POSES
+    MORE_POSES = a.more_poses
     USE_DEPTH = a.depth
+    DEPTH3D = a.depth3d
     SNAP_DIR = a.snap
     SMART_PICK = a.smart_pick
     LIFT_V = a.lift_v

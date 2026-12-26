@@ -226,3 +226,42 @@ v7.6 (stronger STS3250 servos at the base turn and wrist roll): the joint caps a
 Fingertip trials from the CAD thread (25 Dec), 0.5 N m, the same 60 practice tables per object, v7.6 / curl / hook / long: mug 39/23/40/37, apple 51/52/53/52, banana 14/14/1/10, bowl 0/0/1/0. After retuning the grips for each shape: bowl still 0 on hook and on today's tips; banana on curl 23% -> 35% on practice tables, but in full picks only 18 vs 14 of 60 (within noise), and curl costs mugs (39 -> 23). No winner. Bowls fail because a one-point rim pinch lets them swing; that needs two contacts, not a tip shape. Also fixed: flat collision slices from new meshes (cad._solid).
 
 **Two-contact bowl grip (25 Dec, trial thumb from the CAD thread `sim-trial-fingertips/bowl-thumb`): first real fix for bowls.** The thumb has a 9 mm hook. The pose is the hand rolled 90° with the thumb under the near rim and the fingers on the inside wall, approached at -30 to -75° pitch because the near rim is close to the base (`kitchen.GRIP["bowl"]` with `side=1`; settings in `robotonic_sim/grip_bowlthumb_trial.json`: z_off 0, inset 28 mm). Bowls lifted level, 60 new practice tables: 0 -> 35 (same pose with today's thumb: 16, so the hook matters). Full picks with camera and detector: **32 of 60 (53%)**, was 0. Mugs 39 and apples 52 of 60 with the new thumb (unchanged); bananas 9 vs 14 (slightly worse, maybe noise). Remaining bowl failures: still tilting past 25° (25 of 60). The hook's strength is not yet checked.
+
+v7.8 (hooked thumb is now the main design, strength 2.08): bananas in full picks 8 of 60 (v7.6: 14). Retraining the banana grip for the new thumb gained little (practice tables 11 -> 13 of 60), and turning the hand 180° didn't help (9 vs 11). Net trade against v7.6 in full picks: bowls +32, bananas -6 of 60. Worth it. Bananas stay a bench question (pads, fingertip shape).
+
+## 26 Dec: does the depth camera help Kimmy pick things up? (free simulator, ~2.3 h)
+
+Ricardo's ask: use the Gemini 305's depth for finding objects and distances, rerun the sims, review every hour. v7.8 hand, 45° camera, smart pick, slow lift, trained grips. Same scenes with and without depth each time. Data: `findings/data/dec26_depth/`.
+
+New in `kitchen.py` (all off by default): `--depth3d` (3D points from the depth picture give the object's middle on the far look, its height close up, and the banana's direction), `--depth-size` (grip at the measured height), `--size-var 0.2` (objects up to 20% bigger or smaller, like real mugs and bowls).
+
+| Hour | Test | Lifted without depth | With depth |
+|---|---|---|---|
+| 1 | Middle, size and banana direction from depth, 120 scenes | 46 | 46 |
+| 2 | Fix: ignore points nearer than 9 cm (the arm's own fingers); depth only on the far look | 46 | 47 |
+| 3 | Objects ±20% in size; grip at depth height + width / height only | 45 | 40 / 42 |
+| 4 | 240 new scenes, ±20% sizes, depth on the far look | 81 (34%) | 87 (36%), won 13 lost 7, p≈0.26 |
+| Extra | Crowded tables (5-6 objects), 120 scenes | 38 | 34 (wrong object 9 -> 15) |
+
+What we learned:
+- Depth finds objects 20-40% more accurately on the first look from far away (mugs, bowls, apples). Close up the picture is already within ~8-10 mm, and that's enough.
+- It measures height within ~3 mm. Widths are unreliable (only part of a bowl's rim shows) and made grips worse.
+- On crowded tables a neighbour in front gets mixed into the depth points, so it picks the wrong object more often. Needs the object's outline (segmentation), not just its box.
+- The Gemini 305 sees from 4 cm ([Orbbec](https://store.orbbec.com/products/gemini-305)), so its depth picture includes Kimmy's own fingers. The software must mask them (done: nearer than 9 cm is ignored).
+- Verdict: **don't switch depth on for picking yet**. About 3 of 4 failures are slips and missed grips, so the next gains are in the grip (pads, finger force, grip training with real objects), not the camera.
+
+Hardware: no CAD change from this test. Keep the Gemini 305 for later depth uses (obstacles, the mouth/face distance, crowded tables with segmentation).
+
+### 26 Dec, last 1 h: the grip (free simulator)
+
+Where the 240-scene failures are: plates slip (92; no plate grip was ever designed), bananas missed (74), bowls tip in the fingers (36), mugs slip while lifting (19).
+
+| Change | Result |
+|---|---|
+| Mug lift at half speed (60 mixed-size mugs) | 29 vs 31: no help |
+| Retrain mug and bowl grips for v7.8 on mixed sizes (`griptrain --grip --size-var`) | Mug practice tables 57% -> 65% (grip ~9 mm deeper, `grip_v78b.json`); bowl 45% -> 45% |
+| 9 extra mug grip poses (`kitchen --more-poses`) | Mugs with no reachable grip 11 -> 3 of 60 |
+| Both, same 60 mugs | 31 -> 36 |
+| Both, the same 240 mixed scenes as hour 4 | **81 -> 82**: the mug gain doesn't hold up on new scenes |
+
+Verdict: software tuning of the grip has reached its limit in the sim. Rescued poses mostly still slip. The next gains need the real hand on the bench: pad material and friction on real mugs, a plate method (slide to the table edge, or a flat finger under the rim), and banana fingertips. Both options stay in the code, off by default.

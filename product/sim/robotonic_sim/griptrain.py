@@ -105,7 +105,12 @@ def main(argv=None) -> int:
     ap.add_argument("--look-pitch", type=float)
     ap.add_argument("--lift-v", type=float, default=0.03)
     ap.add_argument("--out", type=Path, required=True, help="json, rewritten after every round (resumes from it)")
+    ap.add_argument("--grip", type=Path, help="start from these grip settings (kitchen --grip file)")
+    ap.add_argument("--size-var", type=float, default=0.0, help="objects 1 ± this in size (kitchen --size-var)")
     a = ap.parse_args(argv)
+    if a.grip:
+        kt.use_grip(a.grip)
+    kt.SIZE_VAR = a.size_var
     pb.use_cad(a.cad)
     pb.scene_xml = kt.scene_xml
     if a.look_pitch is not None:
