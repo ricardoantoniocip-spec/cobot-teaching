@@ -712,6 +712,10 @@ def main(argv=None) -> int:
     if a.roll_across is not None:
         ROLL_ACROSS = math.radians(a.roll_across)
     pb.use_cad(a.cad)
+    from . import model as _model
+
+    if (USE_DEPTH or DEPTH3D) and _model.CAMERA and not _model.CAMERA.get("has_depth", True):
+        ap.error("this arm's camera has no depth (v7.9+ uses the OV9732): drop --depth / --depth3d, or pick --cad v7.8")
     if a.grip:
         use_grip(a.grip)
     if a.look:

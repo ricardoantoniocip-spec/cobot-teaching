@@ -131,22 +131,23 @@ def load(export_dir: str | Path) -> None:
         view = np.array(cam["view_dir"], float)
         up = np.array(cam.get("up_dir", [0.5, 0, 0.866]), float)
         right = np.cross(view, up)
-        wpx, hpx = cam.get("resolution_px", [640, 480])
-        diag = math.radians(cam.get("fov_deg", 60))  # seller figure, taken as the diagonal of a rectilinear lens
+        wpx, hpx = cam.get("resolution_px") or cam.get("resolution") or [640, 480]
+        diag = math.radians(cam.get("fov_deg") or cam.get("colour", {}).get("fov_deg_diagonal") or 60)  # seller figure, taken as the diagonal of a rectilinear lens
         t_half = math.tan(diag / 2) * hpx / math.hypot(wpx, hpx)
         fovy, aspect = math.degrees(2 * math.atan(t_half)), wpx / hpx
         if cam.get("colour", {}).get("fov_deg_h_v"):  # v7.4+: colour view given as horizontal x vertical degrees
             fh, fv = cam["colour"]["fov_deg_h_v"]
             fovy, aspect = fv, math.tan(math.radians(fh) / 2) / math.tan(math.radians(fv) / 2)
         model.CAMERA = {"pos": _sub(cam["lens_m"], frame["tool"]), "right": tuple(right), "up": tuple(up),
-                        "fovy_deg": fovy, "aspect": aspect}  # fmt: skip
+                        "fovy_deg": fovy, "aspect": aspect, "has_depth": "depth" in cam}  # fmt: skip
     model.MODEL_NAME = "robotonic_arm_cad"
 
 
 def default_export() -> Path | None:
     """The shared project folder's export, if this machine has it."""
-    here = Path(__file__).resolve().parents[1] / "cad" / "sim-export-v7.2"  # copy kept in the repo (laptop)
-    for p in (Path("/mnt/project-files/arm-full-cad/sim-export-v7.2"), here, Path("/mnt/project-files/arm-full-cad/sim-export")):
+    # v7.9 (26 Dec): OV9732 colour camera, no depth, is the default from here on
+    here = Path(__file__).resolve().parents[1] / "cad" / "sim-export-v7.9"  # copy kept in the repo
+    for p in (here, Path("/mnt/project-files/arm-full-cad/sim-export-v7.9"), Path("/mnt/project-files/arm-full-cad/sim-export")):
         if (p / "arm-sim.json").exists():
             return p
     return None
