@@ -15,3 +15,4 @@ Up: [[Robotonic]]
 - Portugal grants: [PT grants and leads](https://claude.ai/artifact/8SXX6nMSMowaCxfdx1u1WX)
 
 To do after the pivot: re-check grants for assistive and health tech (e.g. medical device and e-health calls). Ask Claude for the `grant-check` skill.
+- [[funding/2026-12-27-y-combinator-2027|Y Combinator in 2027: fit and plan]] (27 Dec 2026)
