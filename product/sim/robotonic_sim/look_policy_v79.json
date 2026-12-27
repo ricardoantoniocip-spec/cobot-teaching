@@ -1,0 +1,286 @@
+{
+ "0.25-0.32": {
+  "height_m": 0.277,
+  "pitch_deg": -50.6,
+  "stop_short_m": 0.078,
+  "learned_score": 0.5,
+  "old_score": 0.05,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.535,
+    "mean_score": 0.231,
+    "params": [
+     0.28,
+     -54.366,
+     0.075
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.58,
+    "mean_score": 0.382,
+    "params": [
+     0.275,
+     -51.168,
+     0.072
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.75,
+    "mean_score": 0.518,
+    "params": [
+     0.277,
+     -50.35,
+     0.073
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.625,
+    "mean_score": 0.385,
+    "params": [
+     0.278,
+     -49.721,
+     0.071
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.677,
+    "mean_score": 0.515,
+    "params": [
+     0.275,
+     -49.938,
+     0.071
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.75,
+    "mean_score": 0.466,
+    "params": [
+     0.277,
+     -50.636,
+     0.078
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 22.6
+ },
+ "0.32-0.38": {
+  "height_m": 0.252,
+  "pitch_deg": -46.1,
+  "stop_short_m": 0.063,
+  "learned_score": 0.532,
+  "old_score": 0.117,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.75,
+    "mean_score": 0.255,
+    "params": [
+     0.258,
+     -58.187,
+     0.072
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.875,
+    "mean_score": 0.477,
+    "params": [
+     0.255,
+     -48.904,
+     0.069
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.589,
+    "mean_score": 0.457,
+    "params": [
+     0.259,
+     -46.602,
+     0.063
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.625,
+    "mean_score": 0.312,
+    "params": [
+     0.251,
+     -46.544,
+     0.061
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.875,
+    "mean_score": 0.683,
+    "params": [
+     0.248,
+     -45.241,
+     0.065
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.7,
+    "mean_score": 0.523,
+    "params": [
+     0.252,
+     -46.087,
+     0.063
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 22.9
+ },
+ "0.38-0.43": {
+  "height_m": 0.289,
+  "pitch_deg": -44.9,
+  "stop_short_m": 0.086,
+  "learned_score": 0.82,
+  "old_score": 0.366,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.616,
+    "mean_score": 0.222,
+    "params": [
+     0.289,
+     -47.256,
+     0.093
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.625,
+    "mean_score": 0.438,
+    "params": [
+     0.288,
+     -45.041,
+     0.09
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.875,
+    "mean_score": 0.738,
+    "params": [
+     0.289,
+     -45.85,
+     0.09
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.625,
+    "mean_score": 0.399,
+    "params": [
+     0.289,
+     -44.929,
+     0.091
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.75,
+    "mean_score": 0.64,
+    "params": [
+     0.286,
+     -44.111,
+     0.089
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.75,
+    "mean_score": 0.676,
+    "params": [
+     0.289,
+     -44.855,
+     0.086
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 22.3
+ },
+ "0.43-0.50": {
+  "height_m": 0.296,
+  "pitch_deg": -47.5,
+  "stop_short_m": 0.092,
+  "learned_score": 0.648,
+  "old_score": 0.687,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.693,
+    "mean_score": 0.153,
+    "params": [
+     0.289,
+     -47.256,
+     0.093
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.75,
+    "mean_score": 0.688,
+    "params": [
+     0.291,
+     -47.663,
+     0.093
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.75,
+    "mean_score": 0.574,
+    "params": [
+     0.289,
+     -46.173,
+     0.087
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.625,
+    "mean_score": 0.434,
+    "params": [
+     0.289,
+     -46.504,
+     0.085
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.5,
+    "mean_score": 0.382,
+    "params": [
+     0.291,
+     -46.049,
+     0.087
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.75,
+    "mean_score": 0.599,
+    "params": [
+     0.296,
+     -47.531,
+     0.092
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 22.2
+ }
+}

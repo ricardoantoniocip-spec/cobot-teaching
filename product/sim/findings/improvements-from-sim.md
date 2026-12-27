@@ -265,3 +265,17 @@ Where the 240-scene failures are: plates slip (92; no plate grip was ever design
 | Both, the same 240 mixed scenes as hour 4 | **81 -> 82**: the mug gain doesn't hold up on new scenes |
 
 Verdict: software tuning of the grip has reached its limit in the sim. Rescued poses mostly still slip. The next gains need the real hand on the bench: pad material and friction on real mugs, a plate method (slide to the table edge, or a flat finger under the rim), and banana fingertips. Both options stay in the code, off by default.
+
+## 27 Dec: learned camera look for the v7.9 camera (free simulator)
+
+Retrained the second look (`lookrl --band ... --cad cad/sim-export-v7.9`, ~23 min per band, 4 in parallel) and saved it as `robotonic_sim/look_policy_v79.json`. Finding the cup on practice tables, learned vs the plain look: 25-32 cm 50% vs 5%, 32-38 cm 53% vs 12%, 38-43 cm 82% vs 37%, 43-50 cm no better (keeps the plain look).
+
+Same 120 kitchen tables, v7.9, v7.8 grips:
+
+| Second look | Lifted | Wrong object |
+|---|---|---|
+| None (plain look) | 41 | 10 |
+| Learned for the old camera (`look_policy_r3.json`) | 45 | 6 |
+| Learned for the new camera (`look_policy_v79.json`) | 44 | 6 |
+
+A learned look takes the wrong-object picks back to where they were with the Gemini camera (6 vs 5), and the new camera matches the Gemini's 46 lifts within noise. Retraining for the new camera gave no gain over the old policy, so `look_policy_r3.json` stays the standard `--look`. Note: the 26 Dec v7.9 check (41) ran without `--look`.
