@@ -1,0 +1,73 @@
+{
+ "0.43-0.50": {
+  "height_m": 0.296,
+  "pitch_deg": -47.5,
+  "stop_short_m": 0.092,
+  "learned_score": 0.648,
+  "old_score": 0.687,
+  "history": [
+   {
+    "iter": 0,
+    "best": 0.693,
+    "mean_score": 0.153,
+    "params": [
+     0.289,
+     -47.256,
+     0.093
+    ]
+   },
+   {
+    "iter": 1,
+    "best": 0.75,
+    "mean_score": 0.688,
+    "params": [
+     0.291,
+     -47.663,
+     0.093
+    ]
+   },
+   {
+    "iter": 2,
+    "best": 0.75,
+    "mean_score": 0.574,
+    "params": [
+     0.289,
+     -46.173,
+     0.087
+    ]
+   },
+   {
+    "iter": 3,
+    "best": 0.625,
+    "mean_score": 0.434,
+    "params": [
+     0.289,
+     -46.504,
+     0.085
+    ]
+   },
+   {
+    "iter": 4,
+    "best": 0.5,
+    "mean_score": 0.382,
+    "params": [
+     0.291,
+     -46.049,
+     0.087
+    ]
+   },
+   {
+    "iter": 5,
+    "best": 0.75,
+    "mean_score": 0.599,
+    "params": [
+     0.296,
+     -47.531,
+     0.092
+    ]
+   }
+  ],
+  "done": true,
+  "minutes": 22.2
+ }
+}
