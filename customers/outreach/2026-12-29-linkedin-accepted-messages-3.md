@@ -1,6 +1,6 @@
 # Messages to 5 more people who accepted on LinkedIn
 
-Drafted 2026-12-29. **NOT approved, nothing sent.** Proposed: Monday 4 January 2027, together with the 12 approved messages.
+Drafted 2026-12-29. **APPROVED by Ricardo 2026-12-29 09:38 UTC (decision card). Not sent yet.** Goes out Monday 4 January 2027 from his laptop, together with the first 12.
 
 ## Jeremy Linskell, assistive technology consultant, Dundee
 
