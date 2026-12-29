@@ -1,6 +1,6 @@
 # Messages to 5 more people who accepted on LinkedIn
 
-Drafted 2026-12-29. **APPROVED by Ricardo 2026-12-29 09:38 UTC (decision card). Not sent yet.** Goes out Monday 4 January 2027 from his laptop, together with the first 12.
+Drafted 2026-12-29. **APPROVED by Ricardo 2026-12-29 09:38 UTC (decision card; corrected line for Ethan approved 13:38 UTC). Not sent yet.** Goes out Monday 4 January 2027 from his laptop, together with the first 12.
 
 ## Jeremy Linskell, assistive technology consultant, Dundee
 
@@ -52,7 +52,7 @@ Thanks for connecting, Ethan. I read about Mio, your social robot for older peop
 
 I'm building Robotonic, a low-cost robot arm for people who can't use their arms. It helps them drink, eat and reach things, and it listens and talks back, so it's also company. So far it only runs in simulation, and I'm starting to build the first real one in January.
 
-I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on what surprised you most when you tested Mio with older people would already help a lot.
+I'm new to being a founder. Would you have 20 minutes for a call in January? If not, one line on the biggest thing you learned while building Mio would already help a lot.
 
 Ricardo Cipriano
 robotonic.eu
